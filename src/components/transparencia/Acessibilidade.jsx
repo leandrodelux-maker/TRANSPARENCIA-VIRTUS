@@ -108,11 +108,10 @@ export default function Acessibilidade() {
 
       <Button
         onClick={() => setOpen(true)}
-        className="fixed right-0 top-1/2 -translate-y-1/2 bg-green-700 hover:bg-green-800 text-white rounded-l-full rounded-r-none shadow-lg z-50 px-3 py-8 flex items-center gap-2"
-        style={{ writingMode: "vertical-rl" }}
+        className="fixed right-0 top-1/2 -translate-y-1/2 bg-green-700 hover:bg-green-800 text-white rounded-l-full rounded-r-none shadow-lg z-50 p-4"
+        title="Acessibilidade"
       >
-        <Eye className="w-5 h-5" />
-        <span className="font-semibold">Acessibilidade</span>
+        <Eye className="w-6 h-6" />
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
