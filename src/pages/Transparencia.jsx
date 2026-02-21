@@ -54,85 +54,87 @@ export default function Transparencia() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex flex-col overflow-x-hidden">
       <Acessibilidade />
       <TopNavbar config={config} />
       <div
-        className="text-white py-8 shadow-lg"
+        className="text-white py-4 md:py-8 shadow-lg"
         style={{
           backgroundColor: config.cor_fundo_topo,
           color: config.cor_texto_topo
         }}>
 
-        <div className="container mx-auto px-6">
-          <div className="flex items-start justify-between gap-6">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="flex flex-col md:flex-row items-start justify-between gap-4 md:gap-6">
             {/* Logo e Textos */}
-            <div className="flex items-center gap-6">
+            <div className="flex items-center gap-3 md:gap-6 w-full md:w-auto">
               {config.logo_url &&
               <img
                 src={config.logo_url}
                 alt="Logo"
                 style={{
-                  width: `${config.logo_largura}px`,
-                  height: `${config.logo_altura}px`,
+                  width: `${Math.min(config.logo_largura, 80)}px`,
+                  height: `${Math.min(config.logo_altura, 80)}px`,
                   objectFit: "contain"
                 }}
-                className="flex-shrink-0" />
+                className="flex-shrink-0 md:w-[120px] md:h-[120px]" />
 
               }
-              <div className="flex-1">
-                <h1 className="text-4xl font-bold mb-2">{config.titulo_principal}</h1>
-                <p className="text-lg opacity-90">
+              <div className="flex-1 min-w-0">
+                <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 truncate">{config.titulo_principal}</h1>
+                <p className="text-sm md:text-lg opacity-90 truncate">
                   {config.subtitulo}
                 </p>
-                <p className="text-sm mt-2 opacity-80">
+                <p className="text-xs md:text-sm mt-1 md:mt-2 opacity-80 line-clamp-2">
                   {config.descricao}
                 </p>
               </div>
             </div>
 
             {/* Busca e Botões */}
-            <div className="flex flex-col gap-3 flex-shrink-0">
+            <div className="flex flex-col gap-2 md:gap-3 w-full md:w-auto md:flex-shrink-0">
               {/* Campo de Pesquisa */}
               <div
                 className="relative group cursor-pointer"
                 onClick={() => setModalPesquisaAberto(true)}>
 
-                <div className="flex items-center gap-2 px-4 py-2.5 bg-white/95 backdrop-blur-sm rounded-lg border-2 border-white/50 shadow-lg hover:shadow-xl transition-all duration-200 min-w-[300px]">
-                  <Search className="w-5 h-5 text-gray-400" />
-                  <span className="text-gray-500 text-sm">Pesquisar no portal...</span>
-                  <kbd className="ml-auto px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded border border-gray-300">
+                <div className="flex items-center gap-2 px-3 md:px-4 py-2 md:py-2.5 bg-white/95 backdrop-blur-sm rounded-lg border-2 border-white/50 shadow-lg hover:shadow-xl transition-all duration-200 w-full md:min-w-[300px]">
+                  <Search className="w-4 h-4 md:w-5 md:h-5 text-gray-400 flex-shrink-0" />
+                  <span className="text-gray-500 text-xs md:text-sm truncate">Pesquisar no portal...</span>
+                  <kbd className="ml-auto px-1.5 md:px-2 py-0.5 md:py-1 text-xs bg-gray-100 text-gray-600 rounded border border-gray-300 flex-shrink-0 hidden sm:block">
                     Ctrl K
                   </kbd>
                 </div>
               </div>
 
               {/* Botões Externos */}
-              <div className="flex gap-3">
+              <div className="flex gap-2 md:gap-3 flex-wrap">
                 {config.botao1_url &&
                 <Button
-                  className="hover:opacity-90"
+                  size="sm"
+                  className="hover:opacity-90 text-xs md:text-sm flex-1 md:flex-none"
                   style={{
                     backgroundColor: config.cor_botoes_header || "#ffffff",
                     color: config.cor_texto_botoes_header || "#16a34a",
                     borderColor: config.cor_botoes_header || "#ffffff"
                   }}
                   onClick={() => window.open(config.botao1_url, "_blank")}>
-                    {config.botao1_nome}
-                    <ExternalLink className="w-4 h-4 ml-2" />
+                    <span className="truncate max-w-[120px] md:max-w-none">{config.botao1_nome}</span>
+                    <ExternalLink className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2 flex-shrink-0" />
                   </Button>
                 }
                 {config.botao2_url &&
                 <Button
-                  className="hover:opacity-90"
+                  size="sm"
+                  className="hover:opacity-90 text-xs md:text-sm flex-1 md:flex-none"
                   style={{
                     backgroundColor: config.cor_botoes_header || "#ffffff",
                     color: config.cor_texto_botoes_header || "#16a34a",
                     borderColor: config.cor_botoes_header || "#ffffff"
                   }}
                   onClick={() => window.open(config.botao2_url, "_blank")}>
-                    {config.botao2_nome}
-                    <ExternalLink className="w-4 h-4 ml-2" />
+                    <span className="truncate max-w-[120px] md:max-w-none">{config.botao2_nome}</span>
+                    <ExternalLink className="w-3 h-3 md:w-4 md:h-4 ml-1 md:ml-2 flex-shrink-0" />
                   </Button>
                 }
               </div>
@@ -141,58 +143,58 @@ export default function Transparencia() {
         </div>
       </div>
 
-      <div className="container mx-auto px-6 py-8">
+      <div className="container mx-auto px-4 md:px-6 py-4 md:py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-5 mb-8">
+          <TabsList className="grid w-full grid-cols-5 mb-4 md:mb-8 h-auto">
             <TabsTrigger
               value="unidades"
-              className="flex items-center gap-2"
+              className="flex flex-col md:flex-row items-center gap-1 md:gap-2 py-2 md:py-1.5 px-2"
               style={{
                 color: activeTab === "unidades" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Building2 className="text-teal-800 lucide lucide-building2 w-4 h-4" />
-              <span className="text-emerald-900 hidden sm:inline">Unidades</span>
+              <Building2 className="text-teal-800 lucide lucide-building2 w-4 h-4 md:w-4 md:h-4" />
+              <span className="text-emerald-900 text-xs md:text-sm">Unidades</span>
             </TabsTrigger>
             <TabsTrigger
               value="funcionarios"
-              className="flex items-center gap-2"
+              className="flex flex-col md:flex-row items-center gap-1 md:gap-2 py-2 md:py-1.5 px-2"
               style={{
                 color: activeTab === "funcionarios" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Users className="text-emerald-900 lucide lucide-users w-4 h-4" />
-              <span className="text-emerald-900 hidden sm:inline">Funcionários</span>
+              <Users className="text-emerald-900 lucide lucide-users w-4 h-4 md:w-4 md:h-4" />
+              <span className="text-emerald-900 text-xs md:text-sm">Funcionários</span>
             </TabsTrigger>
             <TabsTrigger
               value="frota"
-              className="flex items-center gap-2"
+              className="flex flex-col md:flex-row items-center gap-1 md:gap-2 py-2 md:py-1.5 px-2"
               style={{
                 color: activeTab === "frota" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Car className="text-emerald-900 lucide lucide-car w-4 h-4" />
-              <span className="bg-transparent text-green-900 hidden sm:inline">Frota</span>
+              <Car className="text-emerald-900 lucide lucide-car w-4 h-4 md:w-4 md:h-4" />
+              <span className="bg-transparent text-green-900 text-xs md:text-sm">Frota</span>
             </TabsTrigger>
             <TabsTrigger
               value="escalas"
-              className="flex items-center gap-2"
+              className="flex flex-col md:flex-row items-center gap-1 md:gap-2 py-2 md:py-1.5 px-2"
               style={{
                 color: activeTab === "escalas" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Calendar className="text-green-900 lucide lucide-calendar w-4 h-4" />
-              <span className="bg-transparent text-emerald-900 hidden sm:inline">Escalas</span>
+              <Calendar className="text-green-900 lucide lucide-calendar w-4 h-4 md:w-4 md:h-4" />
+              <span className="bg-transparent text-emerald-900 text-xs md:text-sm">Escalas</span>
             </TabsTrigger>
             <TabsTrigger
               value="medicamentos"
-              className="flex items-center gap-2"
+              className="flex flex-col md:flex-row items-center gap-1 md:gap-2 py-2 md:py-1.5 px-2"
               style={{
                 color: activeTab === "medicamentos" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Pill className="text-green-900 lucide lucide-pill w-4 h-4" />
-              <span className="text-green-900 hidden sm:inline">Medicamentos</span>
+              <Pill className="text-green-900 lucide lucide-pill w-4 h-4 md:w-4 md:h-4" />
+              <span className="text-green-900 text-xs md:text-sm">Medicamentos</span>
             </TabsTrigger>
           </TabsList>
 
