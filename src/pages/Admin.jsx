@@ -19,6 +19,7 @@ import AdminManutencoes from "../components/admin/AdminManutencoes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
 import AdminPerfis from "../components/admin/AdminPerfis";
 import AdminAuditoria from "../components/admin/AdminAuditoria";
+import AdminRelatorios from "../components/admin/AdminRelatorios";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 
 export default function Admin() {
@@ -380,6 +381,12 @@ export default function Admin() {
           {hasAccess("movimentacoes") && (
             <TabsContent value="movimentacoes">
               <AdminMovimentacoes canEdit={canEdit()} />
+            </TabsContent>
+          )}
+
+          {(hasAccess("unidades") || hasAccess("veiculos") || hasAccess("medicamentos")) && (
+            <TabsContent value="relatorios">
+              <AdminRelatorios user={user} hasAccess={hasAccess} />
             </TabsContent>
           )}
         </Tabs>
