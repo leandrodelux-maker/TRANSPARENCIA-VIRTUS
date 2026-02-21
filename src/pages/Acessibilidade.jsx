@@ -2,7 +2,8 @@ import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Keyboard, FileText, Phone, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Eye, Keyboard, FileText, Phone, Mail, Home, ExternalLink } from "lucide-react";
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
 import { Link } from "react-router-dom";
@@ -17,38 +18,106 @@ export default function Acessibilidade() {
   const config = configuracoes[0] || {
     titulo_principal: "Portal de Transparência",
     subtitulo: "Secretaria de Saúde de Moiporá - GO",
+    descricao: "Dados públicos para consulta do MP/TCM e cidadãos",
     cor_fundo_topo: "#16a34a",
     cor_texto_topo: "#ffffff",
+    cor_fundo_navbar: "#16a34a",
+    cor_texto_navbar: "#ffffff",
+    cor_botoes_header: "#ffffff",
+    cor_texto_botoes_header: "#16a34a",
     logo_url: "",
-    topnav_link1_nome: "Mapa do Site",
-    topnav_link2_nome: "Telefones",
-    topnav_link3_nome: "Acessibilidade",
+    logo_largura: 120,
+    logo_altura: 120,
+    botao1_nome: "Portal da Transparência",
+    botao1_url: "",
+    botao2_nome: "Site Oficial do Município",
+    botao2_url: ""
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex flex-col">
       <TopNavbar config={config} />
       
-      <div 
+      {/* Header igual ao da página de Ouvidoria */}
+      <div
         className="text-white py-8 shadow-lg"
-        style={{ 
+        style={{
           backgroundColor: config.cor_fundo_topo,
-          color: config.cor_texto_topo 
-        }}
-      >
-        <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-4xl font-bold mb-2">Acessibilidade</h1>
-              <p className="text-lg opacity-90">
-                {config.subtitulo}
-              </p>
+          color: config.cor_texto_topo
+        }}>
+        <div className="container mx-auto px-6">
+          <div className="flex items-start justify-between gap-6">
+            {/* Logo e Textos */}
+            <div className="flex items-center gap-6">
+              {config.logo_url &&
+                <img
+                  src={config.logo_url}
+                  alt="Logo"
+                  style={{
+                    width: `${config.logo_largura}px`,
+                    height: `${config.logo_altura}px`,
+                    objectFit: "contain"
+                  }}
+                  className="flex-shrink-0" />
+              }
+              <div className="flex-1">
+                <h1 className="text-4xl font-bold mb-2">Acessibilidade</h1>
+                <p className="text-lg opacity-90">
+                  {config.subtitulo}
+                </p>
+                <p className="text-sm mt-2 opacity-80">
+                  Compromisso com o acesso universal à informação
+                </p>
+              </div>
             </div>
-            <Link to={createPageUrl("Transparencia")}>
-              <button className="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors">
-                Voltar ao Portal
-              </button>
-            </Link>
+
+            {/* Botão Voltar e Botões Externos */}
+            <div className="flex flex-col gap-3 flex-shrink-0">
+              {/* Botão Voltar para Home */}
+              <Link to={createPageUrl("Transparencia")}>
+                <Button
+                  variant="outline"
+                  className="w-full hover:opacity-90"
+                  style={{
+                    backgroundColor: config.cor_botoes_header || "#ffffff",
+                    color: config.cor_texto_botoes_header || "#16a34a",
+                    borderColor: config.cor_botoes_header || "#ffffff"
+                  }}>
+                  <Home className="w-4 h-4 mr-2" />
+                  Voltar para a Página Inicial
+                </Button>
+              </Link>
+
+              {/* Botões Externos */}
+              <div className="flex gap-3">
+                {config.botao1_url &&
+                  <Button
+                    className="hover:opacity-90"
+                    style={{
+                      backgroundColor: config.cor_botoes_header || "#ffffff",
+                      color: config.cor_texto_botoes_header || "#16a34a",
+                      borderColor: config.cor_botoes_header || "#ffffff"
+                    }}
+                    onClick={() => window.open(config.botao1_url, "_blank")}>
+                    {config.botao1_nome}
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                }
+                {config.botao2_url &&
+                  <Button
+                    className="hover:opacity-90"
+                    style={{
+                      backgroundColor: config.cor_botoes_header || "#ffffff",
+                      color: config.cor_texto_botoes_header || "#16a34a",
+                      borderColor: config.cor_botoes_header || "#ffffff"
+                    }}
+                    onClick={() => window.open(config.botao2_url, "_blank")}>
+                    {config.botao2_nome}
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                }
+              </div>
+            </div>
           </div>
         </div>
       </div>
