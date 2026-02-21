@@ -44,6 +44,11 @@ export default function AdminViagens({ canEdit }) {
     queryFn: () => base44.entities.Funcionario.filter({ setor: "motorista" }),
   });
 
+  const { data: finalidades = [] } = useQuery({
+    queryKey: ["finalidades"],
+    queryFn: () => base44.entities.FinalidadeViagem.filter({ ativa: true }, "ordem"),
+  });
+
   const createMutation = useMutation({
     mutationFn: (data) => {
       const km_rodados = data.km_final - data.km_inicial;
@@ -169,7 +174,14 @@ export default function AdminViagens({ canEdit }) {
                   </div>
                   <div className="col-span-2">
                     <Label>Finalidade</Label>
-                    <Input value={formData.finalidade} onChange={(e) => setFormData({ ...formData, finalidade: e.target.value })} />
+                    <Select value={formData.finalidade} onValueChange={(value) => setFormData({ ...formData, finalidade: value })}>
+                      <SelectTrigger><SelectValue placeholder="Selecione a finalidade" /></SelectTrigger>
+                      <SelectContent>
+                        {finalidades.map(f => (
+                          <SelectItem key={f.id} value={f.nome}>{f.nome}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
                   <div className="col-span-2">
                     <Label>Observações</Label>

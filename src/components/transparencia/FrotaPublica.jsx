@@ -52,7 +52,7 @@ export default function FrotaPublica() {
     <div>
       <h2 className="text-2xl font-bold text-gray-800 mb-6">Gestão de Frota</h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <Card>
           <CardContent className="p-6">
             <div className="flex items-center gap-3">
@@ -93,19 +93,7 @@ export default function FrotaPublica() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center gap-3">
-              <MapPin className="w-8 h-8 text-purple-600" />
-              <div>
-                <p className="text-sm text-gray-500">Gasto Total</p>
-                <p className="text-2xl font-bold">
-                  R$ {estatisticasFrota.totalGasto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                </p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+
       </div>
 
       <Tabs defaultValue="veiculos">
@@ -169,9 +157,9 @@ export default function FrotaPublica() {
                     <TableHead>Veículo</TableHead>
                     <TableHead>Motorista</TableHead>
                     <TableHead>Destino</TableHead>
+                    <TableHead>Finalidade</TableHead>
                     <TableHead>KM</TableHead>
                     <TableHead>Combustível</TableHead>
-                    <TableHead>Valor</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -187,11 +175,11 @@ export default function FrotaPublica() {
                         {getFuncionarioNome(viagem.motorista_id)}
                       </TableCell>
                       <TableCell>{viagem.destino}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{viagem.finalidade || "-"}</Badge>
+                      </TableCell>
                       <TableCell>{viagem.km_rodados || 0} km</TableCell>
                       <TableCell>{viagem.litros_abastecidos || 0}L</TableCell>
-                      <TableCell>
-                        R$ {(viagem.valor_abastecimento || 0).toFixed(2)}
-                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
