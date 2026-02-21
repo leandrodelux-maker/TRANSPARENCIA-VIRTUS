@@ -1,0 +1,190 @@
+import React, { useState, useEffect } from "react";
+import { base44 } from "@/api/base44Client";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent } from "@/components/ui/card";
+import { Building2, Users, Car, Calendar, Pill, Shield } from "lucide-react";
+import AdminUnidades from "../components/admin/AdminUnidades";
+import AdminFuncionarios from "../components/admin/AdminFuncionarios";
+import AdminVeiculos from "../components/admin/AdminVeiculos";
+import AdminViagens from "../components/admin/AdminViagens";
+import AdminEscalas from "../components/admin/AdminEscalas";
+import AdminMedicamentos from "../components/admin/AdminMedicamentos";
+import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
+
+export default function Admin() {
+  const [user, setUser] = useState(null);
+  const [activeTab, setActiveTab] = useState("unidades");
+
+  useEffect(() => {
+    async function loadUser() {
+      try {
+        const currentUser = await base44.auth.me();
+        setUser(currentUser);
+      } catch (error) {
+        window.location.href = "/";
+      }
+    }
+    loadUser();
+  }, []);
+
+  // Verificar se o usuário tem permissão
+  const hasAccess = (setor) => {
+    if (!user) return false;
+    if (user.role === "admin" || user.role === "coordenador") return true;
+    if (user.role === "operador") {
+      return user.setor === "geral" || user.setor === setor;
+    }
+    return false;
+  };
+
+  const canEdit = user?.role !== "visualizador";
+
+  if (!user) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <p className="text-gray-500">Carregando...</p>
+      </div>
+    );
+  }
+
+  if (!["admin", "coordenador", "operador", "visualizador"].includes(user.role)) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="p-8 text-center">
+          <Shield className="w-16 h-16 text-red-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold mb-2">Acesso Negado</h2>
+          <p className="text-gray-600">
+            Você não tem permissão para acessar esta área.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <div className="bg-green-800 text-white py-6 shadow-lg">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold">Painel Administrativo</h1>
+              <p className="text-green-200 mt-1">
+                Secretaria de Saúde de Moiporá
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="text-sm text-green-200">Bem-vindo(a),</p>
+              <p className="font-semibold">{user.full_name}</p>
+              <p className="text-xs text-green-300">{user.role}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-6 py-8">
+        <Tabs value={activeTab} onValueChange={setActiveTab}>
+          <TabsList className="grid w-full grid-cols-7 mb-8">
+            <TabsTrigger
+              value="unidades"
+              disabled={!hasAccess("unidades")}
+              className="flex items-center gap-2"
+            >
+              <Building2 className="w-4 h-4" />
+              <span className="hidden sm:inline">Unidades</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="funcionarios"
+              disabled={!hasAccess("geral")}
+              className="flex items-center gap-2"
+            >
+              <Users className="w-4 h-4" />
+              <span className="hidden sm:inline">Funcionários</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="veiculos"
+              disabled={!hasAccess("frota")}
+              className="flex items-center gap-2"
+            >
+              <Car className="w-4 h-4" />
+              <span className="hidden sm:inline">Veículos</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="viagens"
+              disabled={!hasAccess("frota")}
+              className="flex items-center gap-2"
+            >
+              <Car className="w-4 h-4" />
+              <span className="hidden sm:inline">Viagens</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="escalas"
+              disabled={!hasAccess("escalas")}
+              className="flex items-center gap-2"
+            >
+              <Calendar className="w-4 h-4" />
+              <span className="hidden sm:inline">Escalas</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="medicamentos"
+              disabled={!hasAccess("farmacia")}
+              className="flex items-center gap-2"
+            >
+              <Pill className="w-4 h-4" />
+              <span className="hidden sm:inline">Medicamentos</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="movimentacoes"
+              disabled={!hasAccess("farmacia")}
+              className="flex items-center gap-2"
+            >
+              <Pill className="w-4 h-4" />
+              <span className="hidden sm:inline">Movimentações</span>
+            </TabsTrigger>
+          </TabsList>
+
+          {hasAccess("unidades") && (
+            <TabsContent value="unidades">
+              <AdminUnidades canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("geral") && (
+            <TabsContent value="funcionarios">
+              <AdminFuncionarios canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("frota") && (
+            <TabsContent value="veiculos">
+              <AdminVeiculos canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("frota") && (
+            <TabsContent value="viagens">
+              <AdminViagens canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("escalas") && (
+            <TabsContent value="escalas">
+              <AdminEscalas canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("farmacia") && (
+            <TabsContent value="medicamentos">
+              <AdminMedicamentos canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("farmacia") && (
+            <TabsContent value="movimentacoes">
+              <AdminMovimentacoes canEdit={canEdit} />
+            </TabsContent>
+          )}
+        </Tabs>
+      </div>
+    </div>
+  );
+}
