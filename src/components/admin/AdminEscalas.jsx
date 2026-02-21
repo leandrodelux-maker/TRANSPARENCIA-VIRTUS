@@ -174,7 +174,7 @@ export default function AdminEscalas({ canEdit }) {
               </DialogTrigger>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
-                <DialogTitle>Nova Escala</DialogTitle>
+                <DialogTitle>{editingItem ? "Editar Escala" : "Nova Escala"}</DialogTitle>
               </DialogHeader>
               <Tabs value={tipoEscala} onValueChange={setTipoEscala}>
                 <TabsList className="grid w-full grid-cols-2">
@@ -309,7 +309,9 @@ export default function AdminEscalas({ canEdit }) {
                     </div>
                     <div className="flex justify-end gap-3">
                       <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-                      <Button type="submit" className="bg-green-600 hover:bg-green-700">Criar</Button>
+                      <Button type="submit" className="bg-green-600 hover:bg-green-700">
+                        {editingItem ? "Atualizar" : "Criar"}
+                      </Button>
                     </div>
                   </form>
                 </TabsContent>
@@ -350,7 +352,31 @@ export default function AdminEscalas({ canEdit }) {
                       <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
                       {canEdit && (
                         <TableCell>
-                          <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteSaudeMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                          <div className="flex gap-2">
+                            <Button 
+                              size="icon" 
+                              variant="ghost" 
+                              onClick={() => {
+                                setEditingItem(item);
+                                setFormDataSaude({
+                                  funcionario_id: item.funcionario_id,
+                                  data: item.data,
+                                  categoria: item.categoria,
+                                  especialidade: item.especialidade || "",
+                                  turno: item.turno,
+                                  hora_entrada: item.hora_entrada,
+                                  hora_saida: item.hora_saida,
+                                  unidade_id: item.unidade_id,
+                                  observacoes: item.observacoes || "",
+                                });
+                                setTipoEscala("saude");
+                                setDialogOpen(true);
+                              }}
+                            >
+                              <Pencil className="w-4 h-4 text-blue-500" />
+                            </Button>
+                            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteSaudeMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                          </div>
                         </TableCell>
                       )}
                     </TableRow>
@@ -385,7 +411,30 @@ export default function AdminEscalas({ canEdit }) {
                       <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
                       {canEdit && (
                         <TableCell>
-                          <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMotoristaMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                          <div className="flex gap-2">
+                            <Button 
+                              size="icon" 
+                              variant="ghost" 
+                              onClick={() => {
+                                setEditingItem(item);
+                                setFormDataMotorista({
+                                  funcionario_id: item.funcionario_id,
+                                  data: item.data,
+                                  tipo: item.tipo,
+                                  turno: item.turno,
+                                  hora_entrada: item.hora_entrada,
+                                  hora_saida: item.hora_saida,
+                                  unidade_id: item.unidade_id,
+                                  observacoes: item.observacoes || "",
+                                });
+                                setTipoEscala("motorista");
+                                setDialogOpen(true);
+                              }}
+                            >
+                              <Pencil className="w-4 h-4 text-blue-500" />
+                            </Button>
+                            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMotoristaMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                          </div>
                         </TableCell>
                       )}
                     </TableRow>
