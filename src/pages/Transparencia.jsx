@@ -142,8 +142,8 @@ export default function Transparencia() {
                 color: activeTab === "frota" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Car className="w-4 h-4" />
-              <span className="hidden sm:inline">Frota</span>
+              <Car className="text-emerald-900 lucide lucide-car w-4 h-4" />
+              <span className="bg-transparent text-green-900 hidden sm:inline">Frota</span>
             </TabsTrigger>
             <TabsTrigger
               value="escalas"
@@ -152,8 +152,8 @@ export default function Transparencia() {
                 color: activeTab === "escalas" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Calendar className="w-4 h-4" />
-              <span className="hidden sm:inline">Escalas</span>
+              <Calendar className="text-green-900 lucide lucide-calendar w-4 h-4" />
+              <span className="bg-emerald-900 hidden sm:inline">Escalas</span>
             </TabsTrigger>
             <TabsTrigger
               value="medicamentos"
@@ -162,8 +162,8 @@ export default function Transparencia() {
                 color: activeTab === "medicamentos" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Pill className="w-4 h-4" />
-              <span className="hidden sm:inline">Medicamentos</span>
+              <Pill className="text-green-900 lucide lucide-pill w-4 h-4" />
+              <span className="text-green-900 hidden sm:inline">Medicamentos</span>
             </TabsTrigger>
           </TabsList>
 
