@@ -9,6 +9,8 @@ import FuncionariosPublicos from "../components/transparencia/FuncionariosPublic
 import FrotaPublica from "../components/transparencia/FrotaPublica";
 import EscalasPublicas from "../components/transparencia/EscalasPublicas";
 import MedicamentosPublicos from "../components/transparencia/MedicamentosPublicos";
+import TopNavbar from "../components/transparencia/TopNavbar";
+import Footer from "../components/transparencia/Footer";
 
 export default function Transparencia() {
   const [activeTab, setActiveTab] = useState("unidades");
@@ -34,7 +36,8 @@ export default function Transparencia() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex flex-col">
+      <TopNavbar config={config} />
       <div 
         className="text-white py-8 shadow-lg"
         style={{ 
@@ -144,6 +147,8 @@ export default function Transparencia() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <Footer config={config} />
     </div>
   );
 }
