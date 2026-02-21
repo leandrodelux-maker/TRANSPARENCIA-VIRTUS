@@ -81,9 +81,12 @@ export default function Transparencia() {
             <div className="flex gap-3 flex-shrink-0">
               {config.botao1_url && (
                 <Button
-                  variant="outline"
-                  className="border-white/30 hover:bg-white/10"
-                  style={{ color: config.cor_texto_topo }}
+                  className="hover:opacity-90"
+                  style={{ 
+                    backgroundColor: config.cor_botoes_header || "#ffffff",
+                    color: config.cor_texto_botoes_header || "#16a34a",
+                    borderColor: config.cor_botoes_header || "#ffffff"
+                  }}
                   onClick={() => window.open(config.botao1_url, "_blank")}
                 >
                   {config.botao1_nome}
@@ -92,9 +95,12 @@ export default function Transparencia() {
               )}
               {config.botao2_url && (
                 <Button
-                  variant="outline"
-                  className="border-white/30 hover:bg-white/10"
-                  style={{ color: config.cor_texto_topo }}
+                  className="hover:opacity-90"
+                  style={{ 
+                    backgroundColor: config.cor_botoes_header || "#ffffff",
+                    color: config.cor_texto_botoes_header || "#16a34a",
+                    borderColor: config.cor_botoes_header || "#ffffff"
+                  }}
                   onClick={() => window.open(config.botao2_url, "_blank")}
                 >
                   {config.botao2_nome}

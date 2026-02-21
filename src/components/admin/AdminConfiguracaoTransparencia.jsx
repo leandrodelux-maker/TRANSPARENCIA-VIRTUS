@@ -295,7 +295,7 @@ export default function AdminConfiguracaoTransparencia() {
             </div>
 
             <div>
-              <Label>Cor do Tema Principal (Botões)</Label>
+              <Label>Cor do Tema Principal (Abas)</Label>
               <div className="flex gap-2">
                 <Input
                   type="color"
@@ -306,6 +306,40 @@ export default function AdminConfiguracaoTransparencia() {
                 <Input
                   value={formData.cor_tema_principal || "#16a34a"}
                   onChange={(e) => setFormData({ ...formData, cor_tema_principal: e.target.value })}
+                  placeholder="#16a34a"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Cor de Fundo dos Botões do Cabeçalho</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_botoes_header || "#ffffff"}
+                  onChange={(e) => setFormData({ ...formData, cor_botoes_header: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_botoes_header || "#ffffff"}
+                  onChange={(e) => setFormData({ ...formData, cor_botoes_header: e.target.value })}
+                  placeholder="#ffffff"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Cor do Texto dos Botões do Cabeçalho</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_texto_botoes_header || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_botoes_header: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_texto_botoes_header || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_botoes_header: e.target.value })}
                   placeholder="#16a34a"
                 />
               </div>
