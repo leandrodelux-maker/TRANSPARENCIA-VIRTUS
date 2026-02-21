@@ -52,6 +52,7 @@ import Admin from './pages/Admin';
 import Registro from './pages/Registro';
 import Transparencia from './pages/Transparencia';
 import Ouvidoria from './pages/Ouvidoria';
+import PaginaDinamica from './pages/PaginaDinamica';
 
 
 export const PAGES = {
@@ -60,6 +61,7 @@ export const PAGES = {
     "Registro": Registro,
     "Transparencia": Transparencia,
     "Ouvidoria": Ouvidoria,
+    "PaginaDinamica": PaginaDinamica,
 }
 
 export const pagesConfig = {
