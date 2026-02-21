@@ -244,7 +244,9 @@ export default function AdminEscalas({ canEdit }) {
                     </div>
                     <div className="flex justify-end gap-3">
                       <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-                      <Button type="submit" className="bg-green-600 hover:bg-green-700">Criar</Button>
+                      <Button type="submit" className="bg-green-600 hover:bg-green-700">
+                        {editingItem ? "Atualizar" : "Criar"}
+                      </Button>
                     </div>
                   </form>
                 </TabsContent>
