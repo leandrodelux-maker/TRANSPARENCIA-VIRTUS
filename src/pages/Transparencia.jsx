@@ -1,6 +1,9 @@
 import React, { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Building2, Users, Car, Calendar, Pill } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Building2, Users, Car, Calendar, Pill, ExternalLink } from "lucide-react";
 import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
 import FuncionariosPublicos from "../components/transparencia/FuncionariosPublicos";
 import FrotaPublica from "../components/transparencia/FrotaPublica";
@@ -10,17 +13,88 @@ import MedicamentosPublicos from "../components/transparencia/MedicamentosPublic
 export default function Transparencia() {
   const [activeTab, setActiveTab] = useState("unidades");
 
+  const { data: configuracoes = [] } = useQuery({
+    queryKey: ["configuracao-transparencia"],
+    queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
+  });
+
+  const config = configuracoes[0] || {
+    titulo_principal: "Portal de Transparência",
+    subtitulo: "Secretaria de Saúde de Moiporá - GO",
+    descricao: "Dados públicos para consulta do MP/TCM e cidadãos",
+    cor_fundo_topo: "#16a34a",
+    cor_texto_topo: "#ffffff",
+    logo_url: "",
+    logo_largura: 120,
+    logo_altura: 120,
+    botao1_nome: "Portal da Transparência",
+    botao1_url: "",
+    botao2_nome: "Site Oficial do Município",
+    botao2_url: ""
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
-      <div className="bg-green-700 text-white py-8 shadow-lg">
+      <div 
+        className="text-white py-8 shadow-lg"
+        style={{ 
+          backgroundColor: config.cor_fundo_topo,
+          color: config.cor_texto_topo 
+        }}
+      >
         <div className="max-w-7xl mx-auto px-6">
-          <h1 className="text-4xl font-bold mb-2">Portal de Transparência</h1>
-          <p className="text-green-100 text-lg">
-            Secretaria de Saúde de Moiporá - GO
-          </p>
-          <p className="text-green-200 text-sm mt-2">
-            Dados públicos para consulta do MP/TCM e cidadãos
-          </p>
+          <div className="flex items-start justify-between gap-6">
+            {/* Logo e Textos */}
+            <div className="flex items-center gap-6">
+              {config.logo_url && (
+                <img 
+                  src={config.logo_url} 
+                  alt="Logo"
+                  style={{
+                    width: `${config.logo_largura}px`,
+                    height: `${config.logo_altura}px`,
+                    objectFit: "contain"
+                  }}
+                  className="flex-shrink-0"
+                />
+              )}
+              <div>
+                <h1 className="text-4xl font-bold mb-2">{config.titulo_principal}</h1>
+                <p className="text-lg opacity-90">
+                  {config.subtitulo}
+                </p>
+                <p className="text-sm mt-2 opacity-80">
+                  {config.descricao}
+                </p>
+              </div>
+            </div>
+
+            {/* Botões */}
+            <div className="flex gap-3 flex-shrink-0">
+              {config.botao1_url && (
+                <Button
+                  variant="outline"
+                  className="border-white/30 hover:bg-white/10"
+                  style={{ color: config.cor_texto_topo }}
+                  onClick={() => window.open(config.botao1_url, "_blank")}
+                >
+                  {config.botao1_nome}
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </Button>
+              )}
+              {config.botao2_url && (
+                <Button
+                  variant="outline"
+                  className="border-white/30 hover:bg-white/10"
+                  style={{ color: config.cor_texto_topo }}
+                  onClick={() => window.open(config.botao2_url, "_blank")}
+                >
+                  {config.botao2_nome}
+                  <ExternalLink className="w-4 h-4 ml-2" />
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
 

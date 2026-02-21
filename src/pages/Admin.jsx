@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -20,6 +20,7 @@ import AdminUsuarios from "../components/admin/AdminUsuarios";
 import AdminPerfis from "../components/admin/AdminPerfis";
 import AdminAuditoria from "../components/admin/AdminAuditoria";
 import AdminRelatorios from "../components/admin/AdminRelatorios";
+import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguracaoTransparencia";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 
 export default function Admin() {
@@ -304,6 +305,10 @@ export default function Admin() {
                       <FileText className="w-4 h-4 mr-2" />
                       Auditoria
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setActiveTab("config-transparencia")}>
+                      <Settings className="w-4 h-4 mr-2" />
+                      Config. Transparência
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -362,6 +367,9 @@ export default function Admin() {
               </TabsContent>
               <TabsContent value="auditoria">
                 <AdminAuditoria />
+              </TabsContent>
+              <TabsContent value="config-transparencia">
+                <AdminConfiguracaoTransparencia />
               </TabsContent>
             </>
           )}
