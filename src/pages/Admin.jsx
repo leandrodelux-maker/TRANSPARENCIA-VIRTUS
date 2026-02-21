@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings, MessageSquare } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -22,6 +22,7 @@ import AdminAuditoria from "../components/admin/AdminAuditoria";
 import AdminRelatorios from "../components/admin/AdminRelatorios";
 import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguracaoTransparencia";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
+import AdminOuvidoria from "../components/admin/AdminOuvidoria";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -177,6 +178,17 @@ export default function Admin() {
                   Relatórios
                 </Button>
               )}
+
+              {/* Ouvidoria */}
+              <Button
+                variant={activeTab === "ouvidoria" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("ouvidoria")}
+                className="flex items-center gap-2"
+              >
+                <MessageSquare className="w-4 h-4" />
+                Ouvidoria
+              </Button>
 
               {/* Gestão de Unidades */}
               {(hasAccess("unidades") || hasAccess("funcionarios") || hasAccess("escalas")) && (
@@ -397,6 +409,10 @@ export default function Admin() {
               <AdminRelatorios user={user} hasAccess={hasAccess} />
             </TabsContent>
           )}
+
+          <TabsContent value="ouvidoria">
+            <AdminOuvidoria canEdit={canEdit()} />
+          </TabsContent>
         </Tabs>
       </div>
     </div>
