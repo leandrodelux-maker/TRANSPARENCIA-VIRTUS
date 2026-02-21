@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import CriarEscalasMensais from "./CriarEscalasMensais";
 
 export default function AdminEscalas({ canEdit }) {
   const [tipoEscala, setTipoEscala] = useState("saude");
@@ -163,12 +164,14 @@ export default function AdminEscalas({ canEdit }) {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Escalas de Trabalho</h2>
         {canEdit && (
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-green-600 hover:bg-green-700">
-                <Plus className="w-4 h-4 mr-2" /> Nova Escala
-              </Button>
-            </DialogTrigger>
+          <div className="flex gap-2">
+            <CriarEscalasMensais />
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-green-600 hover:bg-green-700">
+                  <Plus className="w-4 h-4 mr-2" /> Nova Escala
+                </Button>
+              </DialogTrigger>
             <DialogContent className="max-w-2xl">
               <DialogHeader>
                 <DialogTitle>Nova Escala</DialogTitle>
@@ -312,7 +315,8 @@ export default function AdminEscalas({ canEdit }) {
                 </TabsContent>
               </Tabs>
             </DialogContent>
-          </Dialog>
+            </Dialog>
+          </div>
         )}
       </div>
 
