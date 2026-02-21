@@ -9,8 +9,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCircle, CheckCircle2, Clock, Shield } from "lucide-react";
+import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCircle, CheckCircle2, Clock, Shield, Home, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
@@ -30,8 +32,20 @@ export default function Ouvidoria() {
   const config = configuracoes[0] || {
     titulo_principal: "Portal de Transparência",
     subtitulo: "Secretaria de Saúde de Moiporá - GO",
+    descricao: "Dados públicos para consulta do MP/TCM e cidadãos",
     cor_fundo_topo: "#16a34a",
     cor_texto_topo: "#ffffff",
+    cor_fundo_navbar: "#16a34a",
+    cor_texto_navbar: "#ffffff",
+    cor_botoes_header: "#ffffff",
+    cor_texto_botoes_header: "#16a34a",
+    logo_url: "",
+    logo_largura: 120,
+    logo_altura: 120,
+    botao1_nome: "Portal da Transparência",
+    botao1_url: "",
+    botao2_nome: "Site Oficial do Município",
+    botao2_url: ""
   };
 
   const [formData, setFormData] = useState({
@@ -151,15 +165,95 @@ export default function Ouvidoria() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
       <Acessibilidade />
       <TopNavbar config={config} />
       
-      <div className="max-w-6xl mx-auto px-4 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-green-700 mb-2">Ouvidoria</h1>
-          <p className="text-gray-600">Registre sua manifestação e acompanhe o atendimento</p>
+      {/* Header igual ao da página de Transparência */}
+      <div
+        className="text-white py-8 shadow-lg"
+        style={{
+          backgroundColor: config.cor_fundo_topo,
+          color: config.cor_texto_topo
+        }}>
+        <div className="container mx-auto px-6">
+          <div className="flex items-start justify-between gap-6">
+            {/* Logo e Textos */}
+            <div className="flex items-center gap-6">
+              {config.logo_url &&
+                <img
+                  src={config.logo_url}
+                  alt="Logo"
+                  style={{
+                    width: `${config.logo_largura}px`,
+                    height: `${config.logo_altura}px`,
+                    objectFit: "contain"
+                  }}
+                  className="flex-shrink-0" />
+              }
+              <div className="flex-1">
+                <h1 className="text-4xl font-bold mb-2">Ouvidoria</h1>
+                <p className="text-lg opacity-90">
+                  {config.subtitulo}
+                </p>
+                <p className="text-sm mt-2 opacity-80">
+                  Registre sua manifestação e acompanhe o atendimento
+                </p>
+              </div>
+            </div>
+
+            {/* Botão Voltar e Botões Externos */}
+            <div className="flex flex-col gap-3 flex-shrink-0">
+              {/* Botão Voltar para Home */}
+              <Link to={createPageUrl("Transparencia")}>
+                <Button
+                  variant="outline"
+                  className="w-full hover:opacity-90"
+                  style={{
+                    backgroundColor: config.cor_botoes_header || "#ffffff",
+                    color: config.cor_texto_botoes_header || "#16a34a",
+                    borderColor: config.cor_botoes_header || "#ffffff"
+                  }}>
+                  <Home className="w-4 h-4 mr-2" />
+                  Voltar para a Página Inicial
+                </Button>
+              </Link>
+
+              {/* Botões Externos */}
+              <div className="flex gap-3">
+                {config.botao1_url &&
+                  <Button
+                    className="hover:opacity-90"
+                    style={{
+                      backgroundColor: config.cor_botoes_header || "#ffffff",
+                      color: config.cor_texto_botoes_header || "#16a34a",
+                      borderColor: config.cor_botoes_header || "#ffffff"
+                    }}
+                    onClick={() => window.open(config.botao1_url, "_blank")}>
+                    {config.botao1_nome}
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                }
+                {config.botao2_url &&
+                  <Button
+                    className="hover:opacity-90"
+                    style={{
+                      backgroundColor: config.cor_botoes_header || "#ffffff",
+                      color: config.cor_texto_botoes_header || "#16a34a",
+                      borderColor: config.cor_botoes_header || "#ffffff"
+                    }}
+                    onClick={() => window.open(config.botao2_url, "_blank")}>
+                    {config.botao2_nome}
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                }
+              </div>
+            </div>
+          </div>
         </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-4 py-8">
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           <Card className="lg:col-span-2">

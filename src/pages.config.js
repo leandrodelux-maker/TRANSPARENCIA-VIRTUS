@@ -49,19 +49,19 @@
  */
 import Acessibilidade from './pages/Acessibilidade';
 import Admin from './pages/Admin';
-import Registro from './pages/Registro';
-import Transparencia from './pages/Transparencia';
 import Ouvidoria from './pages/Ouvidoria';
 import PaginaDinamica from './pages/PaginaDinamica';
+import Registro from './pages/Registro';
+import Transparencia from './pages/Transparencia';
 
 
 export const PAGES = {
     "Acessibilidade": Acessibilidade,
     "Admin": Admin,
-    "Registro": Registro,
-    "Transparencia": Transparencia,
     "Ouvidoria": Ouvidoria,
     "PaginaDinamica": PaginaDinamica,
+    "Registro": Registro,
+    "Transparencia": Transparencia,
 }
 
 export const pagesConfig = {
