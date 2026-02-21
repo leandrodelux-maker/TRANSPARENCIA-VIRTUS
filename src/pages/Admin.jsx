@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, Users, Car, Calendar, Pill, Shield } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import AdminUnidades from "../components/admin/AdminUnidades";
 import AdminFuncionarios from "../components/admin/AdminFuncionarios";
 import AdminVeiculos from "../components/admin/AdminVeiculos";
@@ -14,6 +15,19 @@ import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
 export default function Admin() {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState("unidades");
+
+  const { data: medicamentos = [] } = useQuery({
+    queryKey: ["medicamentos"],
+    queryFn: () => base44.entities.Medicamento.filter({ ativo: true }),
+  });
+
+  const alertasFarmacia = React.useMemo(() => {
+    const estoqueZerado = medicamentos.filter(m => m.estoque_atual === 0).length;
+    const estoqueBaixo = medicamentos.filter(
+      m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0)
+    ).length;
+    return estoqueZerado + estoqueBaixo;
+  }, [medicamentos]);
 
   useEffect(() => {
     async function loadUser() {
@@ -127,10 +141,15 @@ export default function Admin() {
             <TabsTrigger
               value="medicamentos"
               disabled={!hasAccess("farmacia")}
-              className="flex items-center gap-2"
+              className="flex items-center gap-2 relative"
             >
               <Pill className="w-4 h-4" />
               <span className="hidden sm:inline">Medicamentos</span>
+              {alertasFarmacia > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                  {alertasFarmacia}
+                </span>
+              )}
             </TabsTrigger>
             <TabsTrigger
               value="movimentacoes"

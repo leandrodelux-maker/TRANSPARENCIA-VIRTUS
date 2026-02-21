@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import AlertasMedicamentos from "./AlertasMedicamentos";
 
 export default function AdminMedicamentos({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -95,6 +96,8 @@ export default function AdminMedicamentos({ canEdit }) {
 
   return (
     <div>
+      <AlertasMedicamentos />
+      
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Medicamentos</h2>
         {canEdit && (

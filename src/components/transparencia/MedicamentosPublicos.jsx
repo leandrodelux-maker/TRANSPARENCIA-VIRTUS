@@ -129,35 +129,53 @@ export default function MedicamentosPublicos() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {medicamentos.map((med) => (
-                    <TableRow key={med.id}>
-                      <TableCell className="font-medium">{med.nome}</TableCell>
-                      <TableCell className="text-sm">{med.principio_ativo}</TableCell>
-                      <TableCell>{med.dosagem}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{med.forma_farmaceutica}</Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            med.estoque_atual === 0
-                              ? "destructive"
-                              : med.estoque_atual <= (med.estoque_minimo || 0)
-                              ? "warning"
-                              : "success"
-                          }
+                  {medicamentos
+                    .sort((a, b) => {
+                      if (a.estoque_atual === 0 && b.estoque_atual !== 0) return -1;
+                      if (a.estoque_atual !== 0 && b.estoque_atual === 0) return 1;
+                      const aLow = a.estoque_atual <= (a.estoque_minimo || 0);
+                      const bLow = b.estoque_atual <= (b.estoque_minimo || 0);
+                      if (aLow && !bLow) return -1;
+                      if (!aLow && bLow) return 1;
+                      return 0;
+                    })
+                    .map((med) => {
+                      const isZero = med.estoque_atual === 0;
+                      const isLow = !isZero && med.estoque_atual <= (med.estoque_minimo || 0);
+                      
+                      return (
+                        <TableRow 
+                          key={med.id} 
+                          className={isZero ? "bg-red-50" : isLow ? "bg-orange-50" : ""}
                         >
-                          {med.estoque_atual} {med.unidade_medida}
-                        </Badge>
-                      </TableCell>
-                      <TableCell className="text-sm">{med.lote || "-"}</TableCell>
-                      <TableCell className="text-sm">
-                        {med.validade
-                          ? format(new Date(med.validade), "dd/MM/yyyy", { locale: ptBR })
-                          : "-"}
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                          <TableCell className="font-medium">{med.nome}</TableCell>
+                          <TableCell className="text-sm">{med.principio_ativo}</TableCell>
+                          <TableCell>{med.dosagem}</TableCell>
+                          <TableCell>
+                            <Badge variant="secondary">{med.forma_farmaceutica}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                isZero
+                                  ? "destructive"
+                                  : isLow
+                                  ? "warning"
+                                  : "success"
+                              }
+                            >
+                              {med.estoque_atual} {med.unidade_medida}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-sm">{med.lote || "-"}</TableCell>
+                          <TableCell className="text-sm">
+                            {med.validade
+                              ? format(new Date(med.validade), "dd/MM/yyyy", { locale: ptBR })
+                              : "-"}
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                 </TableBody>
               </Table>
             </CardContent>
