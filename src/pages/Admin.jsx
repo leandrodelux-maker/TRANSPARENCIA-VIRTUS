@@ -4,6 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Building2, Users, Car, Calendar, Pill, Shield, Bell } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
+import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
 import AdminFuncionarios from "../components/admin/AdminFuncionarios";
 import AdminVeiculos from "../components/admin/AdminVeiculos";
@@ -14,7 +15,7 @@ import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
-  const [activeTab, setActiveTab] = useState("unidades");
+  const [activeTab, setActiveTab] = useState("dashboard");
 
   const { data: medicamentos = [] } = useQuery({
     queryKey: ["medicamentos"],
@@ -97,7 +98,15 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-7 mb-8">
+          <TabsList className="grid w-full grid-cols-8 mb-8">
+            <TabsTrigger
+              value="dashboard"
+              disabled={!["admin", "coordenador"].includes(user?.role)}
+              className="flex items-center gap-2"
+            >
+              <Bell className="w-4 h-4" />
+              <span className="hidden sm:inline">Dashboard</span>
+            </TabsTrigger>
             <TabsTrigger
               value="unidades"
               disabled={!hasAccess("unidades")}
@@ -160,6 +169,12 @@ export default function Admin() {
               <span className="hidden sm:inline">Movimentações</span>
             </TabsTrigger>
           </TabsList>
+
+          {["admin", "coordenador"].includes(user?.role) && (
+            <TabsContent value="dashboard">
+              <Dashboard />
+            </TabsContent>
+          )}
 
           {hasAccess("unidades") && (
             <TabsContent value="unidades">
