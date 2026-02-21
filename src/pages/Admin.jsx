@@ -147,117 +147,128 @@ export default function Admin() {
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-13 mb-8">
-            <TabsTrigger
-              value="dashboard"
-              disabled={!hasAccess("dashboard")}
-              className="flex items-center gap-2"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="hidden sm:inline">Dashboard</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="unidades"
-              disabled={!hasAccess("unidades")}
-              className="flex items-center gap-2"
-            >
-              <Building2 className="w-4 h-4" />
-              <span className="hidden sm:inline">Unidades</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="funcionarios"
-              disabled={!hasAccess("funcionarios")}
-              className="flex items-center gap-2"
-            >
-              <Users className="w-4 h-4" />
-              <span className="hidden sm:inline">Funcionários</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="veiculos"
-              disabled={!hasAccess("veiculos")}
-              className="flex items-center gap-2"
-            >
-              <Car className="w-4 h-4" />
-              <span className="hidden sm:inline">Veículos</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="viagens"
-              disabled={!hasAccess("viagens")}
-              className="flex items-center gap-2"
-            >
-              <Car className="w-4 h-4" />
-              <span className="hidden sm:inline">Viagens</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="finalidades"
-              disabled={!hasAccess("finalidades")}
-              className="flex items-center gap-2"
-            >
-              <Car className="w-4 h-4" />
-              <span className="hidden sm:inline">Finalidades</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="manutencoes"
-              disabled={!hasAccess("manutencoes")}
-              className="flex items-center gap-2"
-            >
-              <Car className="w-4 h-4" />
-              <span className="hidden sm:inline">Manutenções</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="perfis"
-              disabled={user?.role !== "admin"}
-              className="flex items-center gap-2"
-            >
-              <Shield className="w-4 h-4" />
-              <span className="hidden sm:inline">Perfis</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="usuarios"
-              disabled={user?.role !== "admin"}
-              className="flex items-center gap-2"
-            >
-              <Users className="w-4 h-4" />
-              <span className="hidden sm:inline">Usuários</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="auditoria"
-              disabled={user?.role !== "admin"}
-              className="flex items-center gap-2"
-            >
-              <FileText className="w-4 h-4" />
-              <span className="hidden sm:inline">Auditoria</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="escalas"
-              disabled={!hasAccess("escalas")}
-              className="flex items-center gap-2"
-            >
-              <Calendar className="w-4 h-4" />
-              <span className="hidden sm:inline">Escalas</span>
-            </TabsTrigger>
-            <TabsTrigger
-              value="medicamentos"
-              disabled={!hasAccess("medicamentos")}
-              className="flex items-center gap-2 relative"
-            >
-              <Pill className="w-4 h-4" />
-              <span className="hidden sm:inline">Medicamentos</span>
-              {alertasFarmacia > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
-                  {alertasFarmacia}
-                </span>
-              )}
-            </TabsTrigger>
-            <TabsTrigger
-              value="movimentacoes"
-              disabled={!hasAccess("movimentacoes")}
-              className="flex items-center gap-2"
-            >
-              <Pill className="w-4 h-4" />
-              <span className="hidden sm:inline">Movimentações</span>
-            </TabsTrigger>
-          </TabsList>
+          <div className="mb-8 space-y-6">
+            {/* Dashboard */}
+            <div>
+              <TabsList className="w-full justify-start">
+                <TabsTrigger
+                  value="dashboard"
+                  disabled={!hasAccess("dashboard")}
+                  className="flex items-center gap-2"
+                >
+                  <Bell className="w-4 h-4" />
+                  Dashboard
+                </TabsTrigger>
+              </TabsList>
+            </div>
+
+            {/* Gestão de Unidades */}
+            {(hasAccess("unidades") || hasAccess("funcionarios") || hasAccess("escalas")) && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Gestão de Unidades</h3>
+                <TabsList className="w-full justify-start">
+                  {hasAccess("unidades") && (
+                    <TabsTrigger value="unidades" className="flex items-center gap-2">
+                      <Building2 className="w-4 h-4" />
+                      Unidades
+                    </TabsTrigger>
+                  )}
+                  {hasAccess("funcionarios") && (
+                    <TabsTrigger value="funcionarios" className="flex items-center gap-2">
+                      <Users className="w-4 h-4" />
+                      Funcionários
+                    </TabsTrigger>
+                  )}
+                  {hasAccess("escalas") && (
+                    <TabsTrigger value="escalas" className="flex items-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      Escalas
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+              </div>
+            )}
+
+            {/* Gestão de Frotas */}
+            {(hasAccess("veiculos") || hasAccess("viagens") || hasAccess("finalidades") || hasAccess("manutencoes")) && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Gestão de Frotas</h3>
+                <TabsList className="w-full justify-start">
+                  {hasAccess("veiculos") && (
+                    <TabsTrigger value="veiculos" className="flex items-center gap-2">
+                      <Car className="w-4 h-4" />
+                      Veículos
+                    </TabsTrigger>
+                  )}
+                  {hasAccess("viagens") && (
+                    <TabsTrigger value="viagens" className="flex items-center gap-2">
+                      <MapPin className="w-4 h-4" />
+                      Viagens
+                    </TabsTrigger>
+                  )}
+                  {hasAccess("finalidades") && (
+                    <TabsTrigger value="finalidades" className="flex items-center gap-2">
+                      <FileText className="w-4 h-4" />
+                      Finalidades
+                    </TabsTrigger>
+                  )}
+                  {hasAccess("manutencoes") && (
+                    <TabsTrigger value="manutencoes" className="flex items-center gap-2">
+                      <Activity className="w-4 h-4" />
+                      Manutenções
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+              </div>
+            )}
+
+            {/* Gestão Farmacêutica */}
+            {(hasAccess("medicamentos") || hasAccess("movimentacoes")) && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Gestão Farmacêutica</h3>
+                <TabsList className="w-full justify-start">
+                  {hasAccess("medicamentos") && (
+                    <TabsTrigger value="medicamentos" className="flex items-center gap-2 relative">
+                      <Pill className="w-4 h-4" />
+                      Medicamentos
+                      {alertasFarmacia > 0 && (
+                        <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
+                          {alertasFarmacia}
+                        </span>
+                      )}
+                    </TabsTrigger>
+                  )}
+                  {hasAccess("movimentacoes") && (
+                    <TabsTrigger value="movimentacoes" className="flex items-center gap-2">
+                      <Package className="w-4 h-4" />
+                      Movimentações
+                    </TabsTrigger>
+                  )}
+                </TabsList>
+              </div>
+            )}
+
+            {/* Admin */}
+            {user?.role === "admin" && (
+              <div>
+                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Admin</h3>
+                <TabsList className="w-full justify-start">
+                  <TabsTrigger value="usuarios" className="flex items-center gap-2">
+                    <Users className="w-4 h-4" />
+                    Usuários
+                  </TabsTrigger>
+                  <TabsTrigger value="perfis" className="flex items-center gap-2">
+                    <Shield className="w-4 h-4" />
+                    Perfis
+                  </TabsTrigger>
+                  <TabsTrigger value="auditoria" className="flex items-center gap-2">
+                    <FileText className="w-4 h-4" />
+                    Auditoria
+                  </TabsTrigger>
+                </TabsList>
+              </div>
+            )}
+          </div>
 
           {hasAccess("dashboard") && (
             <TabsContent value="dashboard">
