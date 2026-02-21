@@ -119,7 +119,7 @@ export default function Transparencia() {
               value="unidades" 
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "unidades" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+                color: activeTab === "unidades" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
               }}
             >
               <Building2 className="w-4 h-4" />
@@ -129,7 +129,7 @@ export default function Transparencia() {
               value="funcionarios" 
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "funcionarios" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+                color: activeTab === "funcionarios" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
               }}
             >
               <Users className="w-4 h-4" />
@@ -139,7 +139,7 @@ export default function Transparencia() {
               value="frota" 
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "frota" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+                color: activeTab === "frota" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
               }}
             >
               <Car className="w-4 h-4" />
@@ -149,7 +149,7 @@ export default function Transparencia() {
               value="escalas" 
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "escalas" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+                color: activeTab === "escalas" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
               }}
             >
               <Calendar className="w-4 h-4" />
@@ -159,7 +159,7 @@ export default function Transparencia() {
               value="medicamentos" 
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "medicamentos" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+                color: activeTab === "medicamentos" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
               }}
             >
               <Pill className="w-4 h-4" />

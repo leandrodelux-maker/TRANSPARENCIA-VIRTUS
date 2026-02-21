@@ -312,6 +312,23 @@ export default function AdminConfiguracaoTransparencia() {
             </div>
 
             <div>
+              <Label>Cor do Texto dos Botões do Menu (Abas Inativas)</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_texto_abas_inativas || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_abas_inativas: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_texto_abas_inativas || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_abas_inativas: e.target.value })}
+                  placeholder="#16a34a"
+                />
+              </div>
+            </div>
+
+            <div>
               <Label>Cor de Fundo dos Botões do Cabeçalho</Label>
               <div className="flex gap-2">
                 <Input
