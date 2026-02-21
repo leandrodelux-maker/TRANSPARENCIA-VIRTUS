@@ -114,7 +114,7 @@ export default function EscalasPublicas() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div>
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <div>

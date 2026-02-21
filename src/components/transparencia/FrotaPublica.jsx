@@ -49,7 +49,7 @@ export default function FrotaPublica() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto">
+    <div>
       <h2 className="text-2xl font-bold text-gray-800 mb-6">Gestão de Frota</h2>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
