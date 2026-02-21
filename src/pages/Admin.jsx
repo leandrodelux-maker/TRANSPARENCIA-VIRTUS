@@ -45,17 +45,18 @@ export default function Admin() {
     loadUser();
   }, []);
 
-  // Verificar se o usuário tem permissão
-  const hasAccess = (setor) => {
+  const hasAccess = (modulo) => {
     if (!user) return false;
-    if (user.role === "admin" || user.role === "coordenador") return true;
-    if (user.role === "operador") {
-      return user.setor === "geral" || user.setor === setor;
-    }
-    return false;
+    if (user.role === "admin") return true;
+    
+    const modulosPermitidos = user.modulos_permitidos || [];
+    return modulosPermitidos.includes(modulo);
   };
 
-  const canEdit = user?.role !== "visualizador";
+  const canEdit = () => {
+    if (!user) return false;
+    return user.role === "admin" || user.role === "gestor";
+  };
 
   if (!user) {
     return (
@@ -65,7 +66,21 @@ export default function Admin() {
     );
   }
 
-  if (!["admin", "coordenador", "operador", "visualizador"].includes(user.role)) {
+  if (user.ativo === false) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Card className="p-8 text-center">
+          <Shield className="w-16 h-16 text-orange-500 mx-auto mb-4" />
+          <h2 className="text-2xl font-bold mb-2">Conta Inativa</h2>
+          <p className="text-gray-600">
+            Sua conta foi desativada. Entre em contato com o administrador.
+          </p>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!["admin", "gestor", "funcionario", "visualizador"].includes(user.role)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Card className="p-8 text-center">
@@ -104,7 +119,7 @@ export default function Admin() {
           <TabsList className="grid w-full grid-cols-11 mb-8">
             <TabsTrigger
               value="dashboard"
-              disabled={!["admin", "coordenador"].includes(user?.role)}
+              disabled={!hasAccess("dashboard")}
               className="flex items-center gap-2"
             >
               <Bell className="w-4 h-4" />
@@ -120,7 +135,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="funcionarios"
-              disabled={!hasAccess("geral")}
+              disabled={!hasAccess("funcionarios")}
               className="flex items-center gap-2"
             >
               <Users className="w-4 h-4" />
@@ -136,7 +151,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="viagens"
-              disabled={!hasAccess("frota")}
+              disabled={!hasAccess("viagens")}
               className="flex items-center gap-2"
             >
               <Car className="w-4 h-4" />
@@ -176,7 +191,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="medicamentos"
-              disabled={!hasAccess("farmacia")}
+              disabled={!hasAccess("medicamentos")}
               className="flex items-center gap-2 relative"
             >
               <Pill className="w-4 h-4" />
@@ -189,7 +204,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="movimentacoes"
-              disabled={!hasAccess("farmacia")}
+              disabled={!hasAccess("movimentacoes")}
               className="flex items-center gap-2"
             >
               <Pill className="w-4 h-4" />
@@ -197,28 +212,22 @@ export default function Admin() {
             </TabsTrigger>
           </TabsList>
 
-          {["admin", "coordenador"].includes(user?.role) && (
-            {hasAccess("dashboard") && (
-              <TabsContent value="dashboard">
-                <Dashboard />
-              </TabsContent>
-            )}
+          {hasAccess("dashboard") && (
+            <TabsContent value="dashboard">
+              <Dashboard />
+            </TabsContent>
           )}
 
           {hasAccess("unidades") && (
-            {hasAccess("unidades") && (
-              <TabsContent value="unidades">
-                <AdminUnidades canEdit={canEdit()} />
-              </TabsContent>
-            )}
+            <TabsContent value="unidades">
+              <AdminUnidades canEdit={canEdit()} />
+            </TabsContent>
           )}
 
-          {hasAccess("geral") && (
-            {hasAccess("funcionarios") && (
-              <TabsContent value="funcionarios">
-                <AdminFuncionarios canEdit={canEdit()} />
-              </TabsContent>
-            )}
+          {hasAccess("funcionarios") && (
+            <TabsContent value="funcionarios">
+              <AdminFuncionarios canEdit={canEdit()} />
+            </TabsContent>
           )}
 
           {hasAccess("veiculos") && (
