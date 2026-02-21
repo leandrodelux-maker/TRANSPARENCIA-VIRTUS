@@ -18,7 +18,7 @@ export default function Transparencia() {
 
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
-    queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
+    queryFn: () => base44.entities.ConfiguracaoTransparencia.list()
   });
 
   const config = configuracoes[0] || {
@@ -43,29 +43,29 @@ export default function Transparencia() {
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex flex-col">
       <Acessibilidade />
       <TopNavbar config={config} />
-      <div 
+      <div
         className="text-white py-8 shadow-lg"
-        style={{ 
+        style={{
           backgroundColor: config.cor_fundo_topo,
-          color: config.cor_texto_topo 
-        }}
-      >
+          color: config.cor_texto_topo
+        }}>
+
         <div className="container mx-auto px-6">
           <div className="flex items-start justify-between gap-6">
             {/* Logo e Textos */}
             <div className="flex items-center gap-6">
-              {config.logo_url && (
-                <img 
-                  src={config.logo_url} 
-                  alt="Logo"
-                  style={{
-                    width: `${config.logo_largura}px`,
-                    height: `${config.logo_altura}px`,
-                    objectFit: "contain"
-                  }}
-                  className="flex-shrink-0"
-                />
-              )}
+              {config.logo_url &&
+              <img
+                src={config.logo_url}
+                alt="Logo"
+                style={{
+                  width: `${config.logo_largura}px`,
+                  height: `${config.logo_altura}px`,
+                  objectFit: "contain"
+                }}
+                className="flex-shrink-0" />
+
+              }
               <div>
                 <h1 className="text-4xl font-bold mb-2">{config.titulo_principal}</h1>
                 <p className="text-lg opacity-90">
@@ -79,34 +79,34 @@ export default function Transparencia() {
 
             {/* Botões */}
             <div className="flex gap-3 flex-shrink-0">
-              {config.botao1_url && (
-                <Button
-                  className="hover:opacity-90"
-                  style={{ 
-                    backgroundColor: config.cor_botoes_header || "#ffffff",
-                    color: config.cor_texto_botoes_header || "#16a34a",
-                    borderColor: config.cor_botoes_header || "#ffffff"
-                  }}
-                  onClick={() => window.open(config.botao1_url, "_blank")}
-                >
+              {config.botao1_url &&
+              <Button
+                className="hover:opacity-90"
+                style={{
+                  backgroundColor: config.cor_botoes_header || "#ffffff",
+                  color: config.cor_texto_botoes_header || "#16a34a",
+                  borderColor: config.cor_botoes_header || "#ffffff"
+                }}
+                onClick={() => window.open(config.botao1_url, "_blank")}>
+
                   {config.botao1_nome}
                   <ExternalLink className="w-4 h-4 ml-2" />
                 </Button>
-              )}
-              {config.botao2_url && (
-                <Button
-                  className="hover:opacity-90"
-                  style={{ 
-                    backgroundColor: config.cor_botoes_header || "#ffffff",
-                    color: config.cor_texto_botoes_header || "#16a34a",
-                    borderColor: config.cor_botoes_header || "#ffffff"
-                  }}
-                  onClick={() => window.open(config.botao2_url, "_blank")}
-                >
+              }
+              {config.botao2_url &&
+              <Button
+                className="hover:opacity-90"
+                style={{
+                  backgroundColor: config.cor_botoes_header || "#ffffff",
+                  color: config.cor_texto_botoes_header || "#16a34a",
+                  borderColor: config.cor_botoes_header || "#ffffff"
+                }}
+                onClick={() => window.open(config.botao2_url, "_blank")}>
+
                   {config.botao2_nome}
                   <ExternalLink className="w-4 h-4 ml-2" />
                 </Button>
-              )}
+              }
             </div>
           </div>
         </div>
@@ -115,53 +115,53 @@ export default function Transparencia() {
       <div className="container mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-5 mb-8">
-            <TabsTrigger 
-              value="unidades" 
+            <TabsTrigger
+              value="unidades"
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "unidades" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
-              }}
-            >
-              <Building2 className="w-4 h-4" />
-              <span className="hidden sm:inline">Unidades</span>
+                color: activeTab === "unidades" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
+              }}>
+
+              <Building2 className="text-teal-800 lucide lucide-building2 w-4 h-4" />
+              <span className="text-emerald-900 hidden sm:inline">Unidades</span>
             </TabsTrigger>
-            <TabsTrigger 
-              value="funcionarios" 
+            <TabsTrigger
+              value="funcionarios"
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "funcionarios" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
-              }}
-            >
+                color: activeTab === "funcionarios" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
+              }}>
+
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">Funcionários</span>
             </TabsTrigger>
-            <TabsTrigger 
-              value="frota" 
+            <TabsTrigger
+              value="frota"
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "frota" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
-              }}
-            >
+                color: activeTab === "frota" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
+              }}>
+
               <Car className="w-4 h-4" />
               <span className="hidden sm:inline">Frota</span>
             </TabsTrigger>
-            <TabsTrigger 
-              value="escalas" 
+            <TabsTrigger
+              value="escalas"
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "escalas" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
-              }}
-            >
+                color: activeTab === "escalas" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
+              }}>
+
               <Calendar className="w-4 h-4" />
               <span className="hidden sm:inline">Escalas</span>
             </TabsTrigger>
-            <TabsTrigger 
-              value="medicamentos" 
+            <TabsTrigger
+              value="medicamentos"
               className="flex items-center gap-2"
               style={{
-                color: activeTab === "medicamentos" ? "#ffffff" : (config.cor_texto_abas_inativas || "#16a34a")
-              }}
-            >
+                color: activeTab === "medicamentos" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
+              }}>
+
               <Pill className="w-4 h-4" />
               <span className="hidden sm:inline">Medicamentos</span>
             </TabsTrigger>
@@ -190,6 +190,6 @@ export default function Transparencia() {
       </div>
 
       <Footer config={config} />
-    </div>
-  );
+    </div>);
+
 }
