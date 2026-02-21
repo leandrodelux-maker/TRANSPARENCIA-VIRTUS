@@ -66,7 +66,8 @@ export default function CriarEscalasMensais() {
   });
 
   const diasDoMes = useMemo(() => {
-    const date = new Date(mesAno + "-01");
+    const [ano, mes] = mesAno.split('-').map(Number);
+    const date = new Date(ano, mes - 1, 1);
     return eachDayOfInterval({
       start: startOfMonth(date),
       end: endOfMonth(date)
