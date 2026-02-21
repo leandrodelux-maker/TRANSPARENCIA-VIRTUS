@@ -11,6 +11,7 @@ import EscalasPublicas from "../components/transparencia/EscalasPublicas";
 import MedicamentosPublicos from "../components/transparencia/MedicamentosPublicos";
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
+import Acessibilidade from "../components/transparencia/Acessibilidade";
 
 export default function Transparencia() {
   const [activeTab, setActiveTab] = useState("unidades");
@@ -37,6 +38,7 @@ export default function Transparencia() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50 flex flex-col">
+      <Acessibilidade />
       <TopNavbar config={config} />
       <div 
         className="text-white py-8 shadow-lg"

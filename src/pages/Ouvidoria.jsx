@@ -13,6 +13,7 @@ import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCirc
 import { toast } from "sonner";
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
+import Acessibilidade from "../components/transparencia/Acessibilidade";
 
 export default function Ouvidoria() {
   const [activeTab, setActiveTab] = useState("nova");
@@ -139,6 +140,7 @@ export default function Ouvidoria() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Acessibilidade />
       <TopNavbar />
       
       <div className="max-w-6xl mx-auto px-4 py-8">
