@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -17,6 +17,7 @@ import AdminFinalidades from "../components/admin/AdminFinalidades";
 import AdminManutencoes from "../components/admin/AdminManutencoes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
 import AdminPerfis from "../components/admin/AdminPerfis";
+import AdminAuditoria from "../components/admin/AdminAuditoria";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 
 export default function Admin() {
@@ -146,7 +147,7 @@ export default function Admin() {
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-12 mb-8">
+          <TabsList className="grid w-full grid-cols-13 mb-8">
             <TabsTrigger
               value="dashboard"
               disabled={!hasAccess("dashboard")}
@@ -218,6 +219,14 @@ export default function Admin() {
             >
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">Usuários</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="auditoria"
+              disabled={user?.role !== "admin"}
+              className="flex items-center gap-2"
+            >
+              <FileText className="w-4 h-4" />
+              <span className="hidden sm:inline">Auditoria</span>
             </TabsTrigger>
             <TabsTrigger
               value="escalas"
@@ -299,6 +308,9 @@ export default function Admin() {
               </TabsContent>
               <TabsContent value="usuarios">
                 <AdminUsuarios currentUser={user} />
+              </TabsContent>
+              <TabsContent value="auditoria">
+                <AdminAuditoria />
               </TabsContent>
             </>
           )}
