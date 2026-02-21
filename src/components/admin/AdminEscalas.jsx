@@ -1,0 +1,397 @@
+import React, { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Plus, Pencil, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { format } from "date-fns";
+
+export default function AdminEscalas({ canEdit }) {
+  const [tipoEscala, setTipoEscala] = useState("saude");
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [formDataSaude, setFormDataSaude] = useState({
+    funcionario_id: "",
+    data: format(new Date(), "yyyy-MM-dd"),
+    categoria: "enfermeiro",
+    especialidade: "",
+    turno: "manha",
+    hora_entrada: "07:00",
+    hora_saida: "13:00",
+    unidade_id: "",
+    observacoes: "",
+  });
+
+  const [formDataMotorista, setFormDataMotorista] = useState({
+    funcionario_id: "",
+    data: format(new Date(), "yyyy-MM-dd"),
+    tipo: "motorista",
+    turno: "manha",
+    hora_entrada: "07:00",
+    hora_saida: "13:00",
+    unidade_id: "",
+    observacoes: "",
+  });
+
+  const queryClient = useQueryClient();
+
+  const { data: escalasSaude = [] } = useQuery({
+    queryKey: ["escalas-saude"],
+    queryFn: () => base44.entities.EscalaSaude.list("-data", 100),
+  });
+
+  const { data: escalasMotorista = [] } = useQuery({
+    queryKey: ["escalas-motorista"],
+    queryFn: () => base44.entities.EscalaMotoristaGuarda.list("-data", 100),
+  });
+
+  const { data: funcionarios = [] } = useQuery({
+    queryKey: ["funcionarios"],
+    queryFn: () => base44.entities.Funcionario.list(),
+  });
+
+  const { data: unidades = [] } = useQuery({
+    queryKey: ["unidades"],
+    queryFn: () => base44.entities.UnidadeSaude.list(),
+  });
+
+  const createSaudeMutation = useMutation({
+    mutationFn: (data) => base44.entities.EscalaSaude.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
+      toast.success("Escala criada!");
+      resetForm();
+    },
+  });
+
+  const createMotoristaMutation = useMutation({
+    mutationFn: (data) => base44.entities.EscalaMotoristaGuarda.create(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
+      toast.success("Escala criada!");
+      resetForm();
+    },
+  });
+
+  const updateSaudeMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.EscalaSaude.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
+      toast.success("Escala atualizada!");
+      resetForm();
+    },
+  });
+
+  const updateMotoristaMutation = useMutation({
+    mutationFn: ({ id, data }) => base44.entities.EscalaMotoristaGuarda.update(id, data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
+      toast.success("Escala atualizada!");
+      resetForm();
+    },
+  });
+
+  const deleteSaudeMutation = useMutation({
+    mutationFn: (id) => base44.entities.EscalaSaude.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
+      toast.success("Escala excluída!");
+    },
+  });
+
+  const deleteMotoristaMutation = useMutation({
+    mutationFn: (id) => base44.entities.EscalaMotoristaGuarda.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
+      toast.success("Escala excluída!");
+    },
+  });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (tipoEscala === "saude") {
+      if (editingItem) {
+        updateSaudeMutation.mutate({ id: editingItem.id, data: formDataSaude });
+      } else {
+        createSaudeMutation.mutate(formDataSaude);
+      }
+    } else {
+      if (editingItem) {
+        updateMotoristaMutation.mutate({ id: editingItem.id, data: formDataMotorista });
+      } else {
+        createMotoristaMutation.mutate(formDataMotorista);
+      }
+    }
+  };
+
+  const resetForm = () => {
+    setFormDataSaude({
+      funcionario_id: "",
+      data: format(new Date(), "yyyy-MM-dd"),
+      categoria: "enfermeiro",
+      especialidade: "",
+      turno: "manha",
+      hora_entrada: "07:00",
+      hora_saida: "13:00",
+      unidade_id: "",
+      observacoes: "",
+    });
+    setFormDataMotorista({
+      funcionario_id: "",
+      data: format(new Date(), "yyyy-MM-dd"),
+      tipo: "motorista",
+      turno: "manha",
+      hora_entrada: "07:00",
+      hora_saida: "13:00",
+      unidade_id: "",
+      observacoes: "",
+    });
+    setEditingItem(null);
+    setDialogOpen(false);
+  };
+
+  return (
+    <div>
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold">Escalas de Trabalho</h2>
+        {canEdit && (
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+            <DialogTrigger asChild>
+              <Button className="bg-green-600 hover:bg-green-700">
+                <Plus className="w-4 h-4 mr-2" /> Nova Escala
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Nova Escala</DialogTitle>
+              </DialogHeader>
+              <Tabs value={tipoEscala} onValueChange={setTipoEscala}>
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="saude">Profissionais de Saúde</TabsTrigger>
+                  <TabsTrigger value="motorista">Motoristas/Guardas</TabsTrigger>
+                </TabsList>
+
+                <TabsContent value="saude">
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Profissional *</Label>
+                        <Select value={formDataSaude.funcionario_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, funcionario_id: value })}>
+                          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>
+                            {funcionarios.filter(f => ["enfermagem", "medico", "tecnico_enfermagem"].includes(f.setor)).map(f => (
+                              <SelectItem key={f.id} value={f.id}>{f.nome_completo} - {f.cargo}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Data *</Label>
+                        <Input type="date" value={formDataSaude.data} onChange={(e) => setFormDataSaude({ ...formDataSaude, data: e.target.value })} required />
+                      </div>
+                      <div>
+                        <Label>Categoria *</Label>
+                        <Select value={formDataSaude.categoria} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, categoria: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="enfermeiro">Enfermeiro</SelectItem>
+                            <SelectItem value="medico">Médico</SelectItem>
+                            <SelectItem value="tecnico_enfermagem">Técnico de Enfermagem</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Turno *</Label>
+                        <Select value={formDataSaude.turno} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, turno: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="manha">Manhã</SelectItem>
+                            <SelectItem value="tarde">Tarde</SelectItem>
+                            <SelectItem value="noite">Noite</SelectItem>
+                            <SelectItem value="plantao_12h">Plantão 12h</SelectItem>
+                            <SelectItem value="plantao_24h">Plantão 24h</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Hora Entrada *</Label>
+                        <Input type="time" value={formDataSaude.hora_entrada} onChange={(e) => setFormDataSaude({ ...formDataSaude, hora_entrada: e.target.value })} required />
+                      </div>
+                      <div>
+                        <Label>Hora Saída *</Label>
+                        <Input type="time" value={formDataSaude.hora_saida} onChange={(e) => setFormDataSaude({ ...formDataSaude, hora_saida: e.target.value })} required />
+                      </div>
+                      <div>
+                        <Label>Unidade *</Label>
+                        <Select value={formDataSaude.unidade_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, unidade_id: value })}>
+                          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>
+                            {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-3">
+                      <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+                      <Button type="submit" className="bg-green-600 hover:bg-green-700">Criar</Button>
+                    </div>
+                  </form>
+                </TabsContent>
+
+                <TabsContent value="motorista">
+                  <form onSubmit={handleSubmit} className="space-y-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label>Profissional *</Label>
+                        <Select value={formDataMotorista.funcionario_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, funcionario_id: value })}>
+                          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>
+                            {funcionarios.filter(f => ["motorista", "guarda"].includes(f.setor)).map(f => (
+                              <SelectItem key={f.id} value={f.id}>{f.nome_completo} - {f.cargo}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Data *</Label>
+                        <Input type="date" value={formDataMotorista.data} onChange={(e) => setFormDataMotorista({ ...formDataMotorista, data: e.target.value })} required />
+                      </div>
+                      <div>
+                        <Label>Tipo *</Label>
+                        <Select value={formDataMotorista.tipo} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, tipo: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="motorista">Motorista</SelectItem>
+                            <SelectItem value="guarda">Guarda</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Turno *</Label>
+                        <Select value={formDataMotorista.turno} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, turno: value })}>
+                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="manha">Manhã</SelectItem>
+                            <SelectItem value="tarde">Tarde</SelectItem>
+                            <SelectItem value="noite">Noite</SelectItem>
+                            <SelectItem value="plantao_24h">Plantão 24h</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div>
+                        <Label>Hora Entrada *</Label>
+                        <Input type="time" value={formDataMotorista.hora_entrada} onChange={(e) => setFormDataMotorista({ ...formDataMotorista, hora_entrada: e.target.value })} required />
+                      </div>
+                      <div>
+                        <Label>Hora Saída *</Label>
+                        <Input type="time" value={formDataMotorista.hora_saida} onChange={(e) => setFormDataMotorista({ ...formDataMotorista, hora_saida: e.target.value })} required />
+                      </div>
+                      <div>
+                        <Label>Local *</Label>
+                        <Select value={formDataMotorista.unidade_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, unidade_id: value })}>
+                          <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                          <SelectContent>
+                            {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+                    <div className="flex justify-end gap-3">
+                      <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+                      <Button type="submit" className="bg-green-600 hover:bg-green-700">Criar</Button>
+                    </div>
+                  </form>
+                </TabsContent>
+              </Tabs>
+            </DialogContent>
+          </Dialog>
+        )}
+      </div>
+
+      <Tabs defaultValue="saude">
+        <TabsList>
+          <TabsTrigger value="saude">Profissionais de Saúde</TabsTrigger>
+          <TabsTrigger value="motorista">Motoristas/Guardas</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="saude">
+          <Card>
+            <CardContent className="p-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Profissional</TableHead>
+                    <TableHead>Categoria</TableHead>
+                    <TableHead>Turno</TableHead>
+                    <TableHead>Horário</TableHead>
+                    {canEdit && <TableHead>Ações</TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {escalasSaude.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
+                      <TableCell className="text-sm">{funcionarios.find(f => f.id === item.funcionario_id)?.nome_completo || "N/A"}</TableCell>
+                      <TableCell><Badge variant="secondary">{item.categoria}</Badge></TableCell>
+                      <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
+                      <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
+                      {canEdit && (
+                        <TableCell>
+                          <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteSaudeMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="motorista">
+          <Card>
+            <CardContent className="p-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Nome</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Turno</TableHead>
+                    <TableHead>Horário</TableHead>
+                    {canEdit && <TableHead>Ações</TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {escalasMotorista.map((item) => (
+                    <TableRow key={item.id}>
+                      <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
+                      <TableCell className="text-sm">{funcionarios.find(f => f.id === item.funcionario_id)?.nome_completo || "N/A"}</TableCell>
+                      <TableCell><Badge variant="secondary">{item.tipo}</Badge></TableCell>
+                      <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
+                      <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
+                      {canEdit && (
+                        <TableCell>
+                          <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMotoristaMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
