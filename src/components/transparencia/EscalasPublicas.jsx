@@ -13,6 +13,7 @@ import { ptBR } from "date-fns/locale";
 export default function EscalasPublicas() {
   const [mesAtual, setMesAtual] = useState(new Date());
   const [categoriaSelecionada, setCategoriaSelecionada] = useState("todos");
+  const [unidadeFiltro, setUnidadeFiltro] = useState("todas");
 
   const { data: escalasSaude = [], isLoading: loadingSaude } = useQuery({
     queryKey: ["escalas-saude", mesAtual],
@@ -91,23 +92,34 @@ export default function EscalasPublicas() {
   }, [escalasSaude, escalasMotorista, funcionarios, unidades]);
 
   const escalasFiltradas = useMemo(() => {
-    if (categoriaSelecionada === "todos") return escalasPorDia;
+    let dados = escalasPorDia;
     
     const filtrado = {};
-    Object.keys(escalasPorDia).forEach(data => {
-      const escalas = escalasPorDia[data].filter(e => {
-        if (categoriaSelecionada === "enfermeiro") return e.categoria === "enfermeiro";
-        if (categoriaSelecionada === "medico") return e.categoria === "medico";
-        if (categoriaSelecionada === "tecnico_enfermagem") return e.categoria === "tecnico_enfermagem";
-        if (categoriaSelecionada === "motorista") return e.tipo === "motorista";
-        if (categoriaSelecionada === "guarda") return e.tipo === "guarda";
-        return true;
-      });
+    Object.keys(dados).forEach(data => {
+      let escalas = dados[data];
+      
+      // Filtrar por categoria
+      if (categoriaSelecionada !== "todos") {
+        escalas = escalas.filter(e => {
+          if (categoriaSelecionada === "enfermeiro") return e.categoria === "enfermeiro";
+          if (categoriaSelecionada === "medico") return e.categoria === "medico";
+          if (categoriaSelecionada === "tecnico_enfermagem") return e.categoria === "tecnico_enfermagem";
+          if (categoriaSelecionada === "motorista") return e.tipo === "motorista";
+          if (categoriaSelecionada === "guarda") return e.tipo === "guarda";
+          return true;
+        });
+      }
+      
+      // Filtrar por unidade
+      if (unidadeFiltro !== "todas") {
+        escalas = escalas.filter(e => e.unidade_id === unidadeFiltro);
+      }
+      
       if (escalas.length > 0) filtrado[data] = escalas;
     });
     
     return filtrado;
-  }, [escalasPorDia, categoriaSelecionada]);
+  }, [escalasPorDia, categoriaSelecionada, unidadeFiltro]);
 
   if (loadingSaude || loadingMotorista) {
     return <Skeleton className="h-96 w-full" />;
@@ -139,49 +151,76 @@ export default function EscalasPublicas() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-4">
-          <Button
-            variant={categoriaSelecionada === "todos" ? "default" : "outline"}
-            onClick={() => setCategoriaSelecionada("todos")}
-            className="text-sm"
-          >
-            Todos
-          </Button>
-          <Button
-            variant={categoriaSelecionada === "enfermeiro" ? "default" : "outline"}
-            onClick={() => setCategoriaSelecionada("enfermeiro")}
-            className="text-sm"
-          >
-            Enfermeiros
-          </Button>
-          <Button
-            variant={categoriaSelecionada === "medico" ? "default" : "outline"}
-            onClick={() => setCategoriaSelecionada("medico")}
-            className="text-sm"
-          >
-            Médicos
-          </Button>
-          <Button
-            variant={categoriaSelecionada === "tecnico_enfermagem" ? "default" : "outline"}
-            onClick={() => setCategoriaSelecionada("tecnico_enfermagem")}
-            className="text-sm"
-          >
-            Técnicos
-          </Button>
-          <Button
-            variant={categoriaSelecionada === "motorista" ? "default" : "outline"}
-            onClick={() => setCategoriaSelecionada("motorista")}
-            className="text-sm"
-          >
-            Motoristas
-          </Button>
-          <Button
-            variant={categoriaSelecionada === "guarda" ? "default" : "outline"}
-            onClick={() => setCategoriaSelecionada("guarda")}
-            className="text-sm"
-          >
-            Guardas
-          </Button>
+        <div className="space-y-3">
+          <div>
+            <p className="text-sm font-medium text-gray-700 mb-2">Filtrar por Categoria:</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={categoriaSelecionada === "todos" ? "default" : "outline"}
+                onClick={() => setCategoriaSelecionada("todos")}
+                size="sm"
+              >
+                Todos
+              </Button>
+              <Button
+                variant={categoriaSelecionada === "enfermeiro" ? "default" : "outline"}
+                onClick={() => setCategoriaSelecionada("enfermeiro")}
+                size="sm"
+              >
+                Enfermeiros
+              </Button>
+              <Button
+                variant={categoriaSelecionada === "medico" ? "default" : "outline"}
+                onClick={() => setCategoriaSelecionada("medico")}
+                size="sm"
+              >
+                Médicos
+              </Button>
+              <Button
+                variant={categoriaSelecionada === "tecnico_enfermagem" ? "default" : "outline"}
+                onClick={() => setCategoriaSelecionada("tecnico_enfermagem")}
+                size="sm"
+              >
+                Técnicos
+              </Button>
+              <Button
+                variant={categoriaSelecionada === "motorista" ? "default" : "outline"}
+                onClick={() => setCategoriaSelecionada("motorista")}
+                size="sm"
+              >
+                Motoristas
+              </Button>
+              <Button
+                variant={categoriaSelecionada === "guarda" ? "default" : "outline"}
+                onClick={() => setCategoriaSelecionada("guarda")}
+                size="sm"
+              >
+                Guardas
+              </Button>
+            </div>
+          </div>
+          <div>
+            <p className="text-sm font-medium text-gray-700 mb-2">Filtrar por Unidade:</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                variant={unidadeFiltro === "todas" ? "default" : "outline"}
+                onClick={() => setUnidadeFiltro("todas")}
+                size="sm"
+              >
+                Todas
+              </Button>
+              {unidades.map(unidade => (
+                <Button
+                  key={unidade.id}
+                  variant={unidadeFiltro === unidade.id ? "default" : "outline"}
+                  onClick={() => setUnidadeFiltro(unidade.id)}
+                  size="sm"
+                >
+                  {unidade.nome}
+                </Button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
 

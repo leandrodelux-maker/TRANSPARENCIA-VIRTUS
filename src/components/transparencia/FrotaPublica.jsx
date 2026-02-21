@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Car, TrendingUp, Fuel, MapPin } from "lucide-react";
@@ -11,6 +12,9 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function FrotaPublica() {
+  const [statusFiltro, setStatusFiltro] = useState("todos");
+  const [tipoFiltro, setTipoFiltro] = useState("todos");
+
   const { data: veiculos = [], isLoading: loadingVeiculos } = useQuery({
     queryKey: ["veiculos"],
     queryFn: () => base44.entities.Veiculo.list(),
@@ -34,6 +38,17 @@ export default function FrotaPublica() {
     return { totalKm, totalLitros, totalGasto };
   }, [viagens]);
 
+  const veiculosFiltrados = useMemo(() => {
+    let filtrados = veiculos;
+    if (statusFiltro !== "todos") {
+      filtrados = filtrados.filter(v => v.status === statusFiltro);
+    }
+    if (tipoFiltro !== "todos") {
+      filtrados = filtrados.filter(v => v.tipo === tipoFiltro);
+    }
+    return filtrados;
+  }, [veiculos, statusFiltro, tipoFiltro]);
+
   const getFuncionarioNome = (id) => {
     const func = funcionarios.find(f => f.id === id);
     return func?.nome_completo || "N/A";
@@ -51,6 +66,64 @@ export default function FrotaPublica() {
   return (
     <div>
       <h2 className="text-2xl font-bold text-gray-800 mb-6">Gestão de Frota</h2>
+
+      <div className="mb-6 space-y-3">
+        <div>
+          <p className="text-sm font-medium text-gray-700 mb-2">Filtrar por Status:</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={statusFiltro === "todos" ? "default" : "outline"}
+              onClick={() => setStatusFiltro("todos")}
+              size="sm"
+            >
+              Todos ({veiculos.length})
+            </Button>
+            <Button
+              variant={statusFiltro === "ativo" ? "default" : "outline"}
+              onClick={() => setStatusFiltro("ativo")}
+              size="sm"
+            >
+              Ativos ({veiculos.filter(v => v.status === "ativo").length})
+            </Button>
+            <Button
+              variant={statusFiltro === "manutencao" ? "default" : "outline"}
+              onClick={() => setStatusFiltro("manutencao")}
+              size="sm"
+            >
+              Manutenção ({veiculos.filter(v => v.status === "manutencao").length})
+            </Button>
+            <Button
+              variant={statusFiltro === "inativo" ? "default" : "outline"}
+              onClick={() => setStatusFiltro("inativo")}
+              size="sm"
+            >
+              Inativos ({veiculos.filter(v => v.status === "inativo").length})
+            </Button>
+          </div>
+        </div>
+        <div>
+          <p className="text-sm font-medium text-gray-700 mb-2">Filtrar por Tipo:</p>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant={tipoFiltro === "todos" ? "default" : "outline"}
+              onClick={() => setTipoFiltro("todos")}
+              size="sm"
+            >
+              Todos
+            </Button>
+            {["ambulancia", "carro", "van", "moto", "caminhonete"].map(tipo => (
+              <Button
+                key={tipo}
+                variant={tipoFiltro === tipo ? "default" : "outline"}
+                onClick={() => setTipoFiltro(tipo)}
+                size="sm"
+              >
+                {tipo.charAt(0).toUpperCase() + tipo.slice(1)} ({veiculos.filter(v => v.tipo === tipo).length})
+              </Button>
+            ))}
+          </div>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <Card>
@@ -120,7 +193,7 @@ export default function FrotaPublica() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {veiculos.map((veiculo) => (
+                  {veiculosFiltrados.map((veiculo) => (
                     <TableRow key={veiculo.id}>
                       <TableCell className="font-medium">{veiculo.placa}</TableCell>
                       <TableCell>{veiculo.modelo}</TableCell>

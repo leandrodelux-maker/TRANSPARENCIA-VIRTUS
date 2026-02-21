@@ -1,7 +1,8 @@
-import React, { useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -11,6 +12,8 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function MedicamentosPublicos() {
+  const [filtroEstoque, setFiltroEstoque] = useState("todos");
+
   const { data: medicamentos = [], isLoading } = useQuery({
     queryKey: ["medicamentos"],
     queryFn: () => base44.entities.Medicamento.filter({ ativo: true }, "nome"),
@@ -33,6 +36,14 @@ export default function MedicamentosPublicos() {
     return { estoqueZerado, estoqueBaixo, totalDispensacoes };
   }, [medicamentos, movimentacoes]);
 
+  const medicamentosFiltrados = useMemo(() => {
+    if (filtroEstoque === "todos") return medicamentos;
+    if (filtroEstoque === "zerado") return medicamentos.filter(m => m.estoque_atual === 0);
+    if (filtroEstoque === "baixo") return medicamentos.filter(m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0));
+    if (filtroEstoque === "normal") return medicamentos.filter(m => m.estoque_atual > (m.estoque_minimo || 0));
+    return medicamentos;
+  }, [medicamentos, filtroEstoque]);
+
   const getMedicamentoNome = (id) => {
     const med = medicamentos.find(m => m.id === id);
     return med?.nome || "N/A";
@@ -47,6 +58,40 @@ export default function MedicamentosPublicos() {
       <h2 className="text-2xl font-bold text-gray-800 mb-6">
         Gestão de Medicamentos
       </h2>
+
+      <div className="mb-6">
+        <p className="text-sm font-medium text-gray-700 mb-2">Filtrar por Estoque:</p>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={filtroEstoque === "todos" ? "default" : "outline"}
+            onClick={() => setFiltroEstoque("todos")}
+            size="sm"
+          >
+            Todos ({medicamentos.length})
+          </Button>
+          <Button
+            variant={filtroEstoque === "zerado" ? "default" : "outline"}
+            onClick={() => setFiltroEstoque("zerado")}
+            size="sm"
+          >
+            Zerado ({medicamentos.filter(m => m.estoque_atual === 0).length})
+          </Button>
+          <Button
+            variant={filtroEstoque === "baixo" ? "default" : "outline"}
+            onClick={() => setFiltroEstoque("baixo")}
+            size="sm"
+          >
+            Baixo ({medicamentos.filter(m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0)).length})
+          </Button>
+          <Button
+            variant={filtroEstoque === "normal" ? "default" : "outline"}
+            onClick={() => setFiltroEstoque("normal")}
+            size="sm"
+          >
+            Normal ({medicamentos.filter(m => m.estoque_atual > (m.estoque_minimo || 0)).length})
+          </Button>
+        </div>
+      </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <Card>
@@ -129,7 +174,7 @@ export default function MedicamentosPublicos() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {medicamentos
+                  {medicamentosFiltrados
                     .sort((a, b) => {
                       if (a.estoque_atual === 0 && b.estoque_atual !== 0) return -1;
                       if (a.estoque_atual !== 0 && b.estoque_atual === 0) return 1;

@@ -1,16 +1,29 @@
-import React from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { MapPin, Phone, Clock, Stethoscope } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function UnidadesPublicas() {
+  const [tipoFiltro, setTipoFiltro] = useState("todos");
+
   const { data: unidades = [], isLoading } = useQuery({
     queryKey: ["unidades"],
     queryFn: () => base44.entities.UnidadeSaude.filter({ ativa: true }, "-created_date"),
   });
+
+  const unidadesFiltradas = useMemo(() => {
+    if (tipoFiltro === "todos") return unidades;
+    return unidades.filter(u => u.tipo === tipoFiltro);
+  }, [unidades, tipoFiltro]);
+
+  const tiposDisponiveis = useMemo(() => {
+    const tipos = [...new Set(unidades.map(u => u.tipo))];
+    return tipos.sort();
+  }, [unidades]);
 
   if (isLoading) {
     return (
@@ -35,12 +48,32 @@ export default function UnidadesPublicas() {
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800">Unidades de Saúde</h2>
         <p className="text-gray-600">
-          Total de {unidades.length} unidades em funcionamento
+          Total de {unidadesFiltradas.length} unidades em funcionamento
         </p>
       </div>
 
+      <div className="flex flex-wrap gap-2 mb-6">
+        <Button
+          variant={tipoFiltro === "todos" ? "default" : "outline"}
+          onClick={() => setTipoFiltro("todos")}
+          size="sm"
+        >
+          Todas ({unidades.length})
+        </Button>
+        {tiposDisponiveis.map(tipo => (
+          <Button
+            key={tipo}
+            variant={tipoFiltro === tipo ? "default" : "outline"}
+            onClick={() => setTipoFiltro(tipo)}
+            size="sm"
+          >
+            {tipo} ({unidades.filter(u => u.tipo === tipo).length})
+          </Button>
+        ))}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {unidades.map((unidade) => (
+        {unidadesFiltradas.map((unidade) => (
           <Card key={unidade.id} className="hover:shadow-lg transition-shadow">
             <CardHeader>
               <div className="flex items-start justify-between">
