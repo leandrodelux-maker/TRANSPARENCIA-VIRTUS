@@ -404,43 +404,6 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
-
-
-          <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
-                <div>
-                  <p className="text-sm text-gray-600">Total de Medicamentos</p>
-                  <p className="text-2xl font-bold text-green-700">{estatisticas.medicamentosAtivos}</p>
-                </div>
-                <Badge className="bg-green-600 text-white">Ativo</Badge>
-              </div>
-              {estatisticas.medicamentosEstoqueZerado > 0 && (
-                <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
-                  <div>
-                    <p className="text-sm text-gray-600">Estoque Zerado</p>
-                    <p className="text-2xl font-bold text-red-700">{estatisticas.medicamentosEstoqueZerado}</p>
-                  </div>
-                  <AlertTriangle className="w-8 h-8 text-red-600" />
-                </div>
-              )}
-              {estatisticas.medicamentosEstoqueBaixo > 0 && (
-                <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg border border-orange-200">
-                  <div>
-                    <p className="text-sm text-gray-600">Estoque Baixo</p>
-                    <p className="text-2xl font-bold text-orange-700">{estatisticas.medicamentosEstoqueBaixo}</p>
-                  </div>
-                  <AlertTriangle className="w-8 h-8 text-orange-600" />
-                </div>
-              )}
-              {estatisticas.medicamentosEstoqueZerado === 0 && estatisticas.medicamentosEstoqueBaixo === 0 && (
-                <div className="p-4 bg-green-50 rounded-lg text-center">
-                  <p className="text-green-700 font-medium">✓ Todos os estoques normalizados</p>
-                </div>
-              )}
-            </div>
-          </CardContent>
-        </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
