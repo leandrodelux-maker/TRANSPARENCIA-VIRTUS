@@ -36,8 +36,10 @@ export default function AdminConfiguracaoTransparencia() {
     topnav_link1_url: "#",
     topnav_link2_nome: "Telefones",
     topnav_link2_url: "#",
-    topnav_link3_nome: "Acessibilidade",
-    topnav_link3_url: "/Acessibilidade",
+    topnav_link3_nome: "Ouvidoria",
+    topnav_link3_url: "/Ouvidoria",
+    topnav_link4_nome: "Acessibilidade",
+    topnav_link4_url: "/Acessibilidade",
     redes_facebook: "",
     redes_instagram: "",
     redes_youtube: "",
@@ -184,23 +186,23 @@ export default function AdminConfiguracaoTransparencia() {
           </CardContent>
         </Card>
 
-        {/* Cores */}
+        {/* Cores do Tema */}
         <Card>
           <CardHeader>
-            <CardTitle>Cores</CardTitle>
+            <CardTitle>Cores do Tema</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label>Cor de Fundo do Topo</Label>
+              <Label>Cor de Fundo do Cabeçalho</Label>
               <div className="flex gap-2">
                 <Input
                   type="color"
-                  value={formData.cor_fundo_topo}
+                  value={formData.cor_fundo_topo || "#16a34a"}
                   onChange={(e) => setFormData({ ...formData, cor_fundo_topo: e.target.value })}
                   className="w-20 h-10"
                 />
                 <Input
-                  value={formData.cor_fundo_topo}
+                  value={formData.cor_fundo_topo || "#16a34a"}
                   onChange={(e) => setFormData({ ...formData, cor_fundo_topo: e.target.value })}
                   placeholder="#16a34a"
                 />
@@ -208,33 +210,104 @@ export default function AdminConfiguracaoTransparencia() {
             </div>
 
             <div>
-              <Label>Cor do Texto do Topo</Label>
+              <Label>Cor do Texto do Cabeçalho</Label>
               <div className="flex gap-2">
                 <Input
                   type="color"
-                  value={formData.cor_texto_topo}
+                  value={formData.cor_texto_topo || "#ffffff"}
                   onChange={(e) => setFormData({ ...formData, cor_texto_topo: e.target.value })}
                   className="w-20 h-10"
                 />
                 <Input
-                  value={formData.cor_texto_topo}
+                  value={formData.cor_texto_topo || "#ffffff"}
                   onChange={(e) => setFormData({ ...formData, cor_texto_topo: e.target.value })}
                   placeholder="#ffffff"
                 />
               </div>
             </div>
 
-            <div className="pt-4">
-              <Label>Pré-visualização</Label>
-              <div 
-                className="mt-2 p-6 rounded-lg text-center"
-                style={{ 
-                  backgroundColor: formData.cor_fundo_topo,
-                  color: formData.cor_texto_topo 
-                }}
-              >
-                <h3 className="text-2xl font-bold">{formData.titulo_principal}</h3>
-                <p className="text-sm mt-1">{formData.subtitulo}</p>
+            <div>
+              <Label>Cor de Fundo da Navbar</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_fundo_navbar || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_fundo_navbar: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_fundo_navbar || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_fundo_navbar: e.target.value })}
+                  placeholder="#16a34a"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Cor do Texto da Navbar</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_texto_navbar || "#ffffff"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_navbar: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_texto_navbar || "#ffffff"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_navbar: e.target.value })}
+                  placeholder="#ffffff"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Cor de Fundo do Footer</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_fundo_footer || "#065f46"}
+                  onChange={(e) => setFormData({ ...formData, cor_fundo_footer: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_fundo_footer || "#065f46"}
+                  onChange={(e) => setFormData({ ...formData, cor_fundo_footer: e.target.value })}
+                  placeholder="#065f46"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Cor do Texto do Footer</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_texto_footer || "#ffffff"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_footer: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_texto_footer || "#ffffff"}
+                  onChange={(e) => setFormData({ ...formData, cor_texto_footer: e.target.value })}
+                  placeholder="#ffffff"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Cor do Tema Principal (Botões)</Label>
+              <div className="flex gap-2">
+                <Input
+                  type="color"
+                  value={formData.cor_tema_principal || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_tema_principal: e.target.value })}
+                  className="w-20 h-10"
+                />
+                <Input
+                  value={formData.cor_tema_principal || "#16a34a"}
+                  onChange={(e) => setFormData({ ...formData, cor_tema_principal: e.target.value })}
+                  placeholder="#16a34a"
+                />
               </div>
             </div>
           </CardContent>
@@ -399,7 +472,7 @@ export default function AdminConfiguracaoTransparencia() {
                   <Input
                     value={formData.topnav_link3_nome || ""}
                     onChange={(e) => setFormData({ ...formData, topnav_link3_nome: e.target.value })}
-                    placeholder="Acessibilidade"
+                    placeholder="Ouvidoria"
                   />
                 </div>
                 <div>
@@ -407,6 +480,23 @@ export default function AdminConfiguracaoTransparencia() {
                   <Input
                     value={formData.topnav_link3_url || ""}
                     onChange={(e) => setFormData({ ...formData, topnav_link3_url: e.target.value })}
+                    placeholder="/Ouvidoria"
+                  />
+                </div>
+
+                <div className="border-t pt-4">
+                  <Label>Link 4 - Nome</Label>
+                  <Input
+                    value={formData.topnav_link4_nome || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link4_nome: e.target.value })}
+                    placeholder="Acessibilidade"
+                  />
+                </div>
+                <div>
+                  <Label>Link 4 - URL</Label>
+                  <Input
+                    value={formData.topnav_link4_url || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link4_url: e.target.value })}
                     placeholder="/Acessibilidade"
                   />
                 </div>

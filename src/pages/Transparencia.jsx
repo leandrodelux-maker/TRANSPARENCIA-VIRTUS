@@ -27,6 +27,9 @@ export default function Transparencia() {
     descricao: "Dados públicos para consulta do MP/TCM e cidadãos",
     cor_fundo_topo: "#16a34a",
     cor_texto_topo: "#ffffff",
+    cor_fundo_navbar: "#16a34a",
+    cor_texto_navbar: "#ffffff",
+    cor_tema_principal: "#16a34a",
     logo_url: "",
     logo_largura: 120,
     logo_altura: 120,
@@ -106,23 +109,53 @@ export default function Transparencia() {
       <div className="container mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-5 mb-8">
-            <TabsTrigger value="unidades" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="unidades" 
+              className="flex items-center gap-2"
+              style={{
+                color: activeTab === "unidades" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+              }}
+            >
               <Building2 className="w-4 h-4" />
               <span className="hidden sm:inline">Unidades</span>
             </TabsTrigger>
-            <TabsTrigger value="funcionarios" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="funcionarios" 
+              className="flex items-center gap-2"
+              style={{
+                color: activeTab === "funcionarios" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+              }}
+            >
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">Funcionários</span>
             </TabsTrigger>
-            <TabsTrigger value="frota" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="frota" 
+              className="flex items-center gap-2"
+              style={{
+                color: activeTab === "frota" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+              }}
+            >
               <Car className="w-4 h-4" />
               <span className="hidden sm:inline">Frota</span>
             </TabsTrigger>
-            <TabsTrigger value="escalas" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="escalas" 
+              className="flex items-center gap-2"
+              style={{
+                color: activeTab === "escalas" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+              }}
+            >
               <Calendar className="w-4 h-4" />
               <span className="hidden sm:inline">Escalas</span>
             </TabsTrigger>
-            <TabsTrigger value="medicamentos" className="flex items-center gap-2">
+            <TabsTrigger 
+              value="medicamentos" 
+              className="flex items-center gap-2"
+              style={{
+                color: activeTab === "medicamentos" ? "#ffffff" : (config.cor_tema_principal || "#16a34a")
+              }}
+            >
               <Pill className="w-4 h-4" />
               <span className="hidden sm:inline">Medicamentos</span>
             </TabsTrigger>
