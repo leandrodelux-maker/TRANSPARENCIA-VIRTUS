@@ -8,13 +8,15 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { CalendarDays, Plus } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Checkbox } from "@/components/ui/checkbox";
+import { CalendarDays, Save, Wand2 } from "lucide-react";
 import { toast } from "sonner";
 import { format, eachDayOfInterval, startOfMonth, endOfMonth, getDay } from "date-fns";
-import { ptBR } from "date-fns/locale";
 
 export default function CriarEscalasMensais() {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [modoGeracao, setModoGeracao] = useState("manual");
   const [tipoEscala, setTipoEscala] = useState("saude");
   const [mesAno, setMesAno] = useState(format(new Date(), "yyyy-MM"));
   const [diasSelecionados, setDiasSelecionados] = useState([]);
@@ -23,6 +25,12 @@ export default function CriarEscalasMensais() {
     hora_saida: "13:00",
     turno: "manha"
   });
+  
+  const [padraoSelecionado, setPadraoSelecionado] = useState("");
+  const [modoDistribuicao, setModoDistribuicao] = useState("fixo");
+  const [funcionariosSelecionados, setFuncionariosSelecionados] = useState([]);
+  const [salvarComoPadrao, setSalvarComoPadrao] = useState(false);
+  const [nomePadrao, setNomePadrao] = useState("");
 
   const [formDataSaude, setFormDataSaude] = useState({
     funcionario_id: "",
@@ -49,6 +57,11 @@ export default function CriarEscalasMensais() {
     queryFn: () => base44.entities.UnidadeSaude.list(),
   });
 
+  const { data: padroes = [] } = useQuery({
+    queryKey: ["padroes-escala"],
+    queryFn: () => base44.entities.PadraoEscala.filter({ ativo: true }),
+  });
+
   const createEscalasMutation = useMutation({
     mutationFn: async (escalas) => {
       if (tipoEscala === "saude") {
@@ -57,11 +70,19 @@ export default function CriarEscalasMensais() {
         return await base44.entities.EscalaMotoristaGuarda.bulkCreate(escalas);
       }
     },
-    onSuccess: () => {
+    onSuccess: (_, escalas) => {
       queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
       queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
-      toast.success(`${diasSelecionados.length} escalas criadas com sucesso!`);
+      toast.success(`${escalas.length} escalas criadas com sucesso!`);
       resetForm();
+    },
+  });
+
+  const salvarPadraoMutation = useMutation({
+    mutationFn: (padrao) => base44.entities.PadraoEscala.create(padrao),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["padroes-escala"] });
+      toast.success("Padrão salvo com sucesso!");
     },
   });
 
@@ -98,35 +119,162 @@ export default function CriarEscalasMensais() {
     }
   };
 
+  const carregarPadrao = (padraoId) => {
+    const padrao = padroes.find(p => p.id === padraoId);
+    if (!padrao) return;
+
+    setTipoEscala(padrao.tipo_escala);
+    setHorarioPadrao({
+      hora_entrada: padrao.horario_entrada,
+      hora_saida: padrao.horario_saida,
+      turno: padrao.turno
+    });
+    setModoDistribuicao(padrao.modo_distribuicao);
+    setFuncionariosSelecionados(padrao.funcionarios_ids);
+    
+    const diasDaSemana = padrao.dias_semana || [];
+    const novosDiasSelecionados = diasDoMes
+      .filter(dia => diasDaSemana.includes(getDay(dia)))
+      .map(dia => format(dia, "yyyy-MM-dd"));
+    setDiasSelecionados(novosDiasSelecionados);
+
+    if (padrao.tipo_escala === "saude") {
+      setFormDataSaude({
+        ...formDataSaude,
+        categoria: padrao.categoria || "enfermeiro",
+        unidade_id: padrao.unidade_id || ""
+      });
+    } else {
+      setFormDataMotorista({
+        ...formDataMotorista,
+        tipo: padrao.tipo || "motorista",
+        unidade_id: padrao.unidade_id || ""
+      });
+    }
+  };
+
+  const gerarEscalasAutomaticas = () => {
+    if (funcionariosSelecionados.length === 0) {
+      toast.error("Selecione pelo menos um funcionário");
+      return [];
+    }
+
+    if (diasSelecionados.length === 0) {
+      toast.error("Selecione pelo menos um dia");
+      return [];
+    }
+
+    const escalas = [];
+    const diasOrdenados = [...diasSelecionados].sort();
+
+    if (modoDistribuicao === "fixo") {
+      funcionariosSelecionados.forEach(funcId => {
+        diasOrdenados.forEach(data => {
+          escalas.push(criarEscala(funcId, data));
+        });
+      });
+    } else if (modoDistribuicao === "rotativo") {
+      diasOrdenados.forEach((data, index) => {
+        const funcId = funcionariosSelecionados[index % funcionariosSelecionados.length];
+        escalas.push(criarEscala(funcId, data));
+      });
+    } else if (modoDistribuicao === "intercalado") {
+      const diasPorFunc = Math.ceil(diasOrdenados.length / funcionariosSelecionados.length);
+      funcionariosSelecionados.forEach((funcId, funcIndex) => {
+        const inicio = funcIndex * diasPorFunc;
+        const fim = Math.min(inicio + diasPorFunc, diasOrdenados.length);
+        diasOrdenados.slice(inicio, fim).forEach(data => {
+          escalas.push(criarEscala(funcId, data));
+        });
+      });
+    }
+
+    return escalas;
+  };
+
+  const criarEscala = (funcionarioId, data) => {
+    if (tipoEscala === "saude") {
+      return {
+        funcionario_id: funcionarioId,
+        data,
+        categoria: formDataSaude.categoria,
+        especialidade: formDataSaude.especialidade || "",
+        unidade_id: formDataSaude.unidade_id,
+        ...horarioPadrao
+      };
+    } else {
+      return {
+        funcionario_id: funcionarioId,
+        data,
+        tipo: formDataMotorista.tipo,
+        unidade_id: formDataMotorista.unidade_id,
+        ...horarioPadrao
+      };
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     
-    if (diasSelecionados.length === 0) {
-      toast.error("Selecione pelo menos um dia");
-      return;
+    let escalas = [];
+
+    if (modoGeracao === "automatico") {
+      escalas = gerarEscalasAutomaticas();
+      if (escalas.length === 0) return;
+    } else {
+      if (diasSelecionados.length === 0) {
+        toast.error("Selecione pelo menos um dia");
+        return;
+      }
+
+      escalas = diasSelecionados.map(data => {
+        if (tipoEscala === "saude") {
+          return {
+            ...formDataSaude,
+            data,
+            ...horarioPadrao
+          };
+        } else {
+          return {
+            ...formDataMotorista,
+            data,
+            ...horarioPadrao
+          };
+        }
+      });
     }
 
-    const escalas = diasSelecionados.map(data => {
-      if (tipoEscala === "saude") {
-        return {
-          ...formDataSaude,
-          data,
-          ...horarioPadrao
-        };
-      } else {
-        return {
-          ...formDataMotorista,
-          data,
-          ...horarioPadrao
-        };
-      }
-    });
+    if (salvarComoPadrao && nomePadrao) {
+      const diasSemana = [...new Set(diasSelecionados.map(d => getDay(new Date(d))))];
+      const padrao = {
+        nome: nomePadrao,
+        tipo_escala: tipoEscala,
+        funcionarios_ids: modoGeracao === "automatico" ? funcionariosSelecionados : [
+          tipoEscala === "saude" ? formDataSaude.funcionario_id : formDataMotorista.funcionario_id
+        ],
+        dias_semana: diasSemana,
+        horario_entrada: horarioPadrao.hora_entrada,
+        horario_saida: horarioPadrao.hora_saida,
+        turno: horarioPadrao.turno,
+        unidade_id: tipoEscala === "saude" ? formDataSaude.unidade_id : formDataMotorista.unidade_id,
+        categoria: tipoEscala === "saude" ? formDataSaude.categoria : undefined,
+        tipo: tipoEscala === "motorista" ? formDataMotorista.tipo : undefined,
+        modo_distribuicao: modoDistribuicao,
+        ativo: true
+      };
+      salvarPadraoMutation.mutate(padrao);
+    }
 
     createEscalasMutation.mutate(escalas);
   };
 
   const resetForm = () => {
     setDiasSelecionados([]);
+    setFuncionariosSelecionados([]);
+    setPadraoSelecionado("");
+    setSalvarComoPadrao(false);
+    setNomePadrao("");
+    setModoGeracao("manual");
     setFormDataSaude({
       funcionario_id: "",
       categoria: "enfermeiro",
@@ -141,6 +289,22 @@ export default function CriarEscalasMensais() {
     setDialogOpen(false);
   };
 
+  const funcionariosFiltrados = useMemo(() => {
+    if (tipoEscala === "saude") {
+      return funcionarios.filter(f => ["enfermagem", "medico", "tecnico_enfermagem"].includes(f.setor));
+    } else {
+      return funcionarios.filter(f => ["motorista", "guarda"].includes(f.setor));
+    }
+  }, [funcionarios, tipoEscala]);
+
+  const toggleFuncionario = (funcId) => {
+    if (funcionariosSelecionados.includes(funcId)) {
+      setFuncionariosSelecionados(funcionariosSelecionados.filter(id => id !== funcId));
+    } else {
+      setFuncionariosSelecionados([...funcionariosSelecionados, funcId]);
+    }
+  };
+
   return (
     <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
@@ -148,105 +312,231 @@ export default function CriarEscalasMensais() {
           <CalendarDays className="w-4 h-4 mr-2" /> Criar Escalas Mensais
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Criar Escalas em Lote para o Mês</DialogTitle>
+          <DialogTitle>Geração Automática de Escalas Mensais</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <Label>Tipo de Escala</Label>
-              <Select value={tipoEscala} onValueChange={setTipoEscala}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="saude">Profissionais de Saúde</SelectItem>
-                  <SelectItem value="motorista">Motoristas/Guardas</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+        <Tabs value={modoGeracao} onValueChange={setModoGeracao}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="manual">Criação Manual</TabsTrigger>
+            <TabsTrigger value="automatico">Geração Automática</TabsTrigger>
+          </TabsList>
 
-            <div>
-              <Label>Mês/Ano</Label>
-              <Input
-                type="month"
-                value={mesAno}
-                onChange={(e) => {
-                  setMesAno(e.target.value);
-                  setDiasSelecionados([]);
-                }}
-              />
-            </div>
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+            {modoGeracao === "automatico" && padroes.length > 0 && (
+              <Card className="bg-blue-50 border-blue-200">
+                <CardContent className="p-4">
+                  <Label className="mb-2 block">Carregar Padrão Salvo</Label>
+                  <Select value={padraoSelecionado} onValueChange={(v) => { setPadraoSelecionado(v); carregarPadrao(v); }}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione um padrão existente" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {padroes.filter(p => p.tipo_escala === tipoEscala).map(p => (
+                        <SelectItem key={p.id} value={p.id}>{p.nome}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </CardContent>
+              </Card>
+            )}
 
-          {tipoEscala === "saude" ? (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Profissional *</Label>
-                <Select value={formDataSaude.funcionario_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, funcionario_id: value })}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                  <SelectContent>
-                    {funcionarios.filter(f => ["enfermagem", "medico", "tecnico_enfermagem"].includes(f.setor)).map(f => (
-                      <SelectItem key={f.id} value={f.id}>{f.nome_completo} - {f.cargo}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Categoria *</Label>
-                <Select value={formDataSaude.categoria} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, categoria: value })}>
+                <Label>Tipo de Escala</Label>
+                <Select value={tipoEscala} onValueChange={setTipoEscala}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="enfermeiro">Enfermeiro</SelectItem>
-                    <SelectItem value="medico">Médico</SelectItem>
-                    <SelectItem value="tecnico_enfermagem">Técnico de Enfermagem</SelectItem>
+                    <SelectItem value="saude">Profissionais de Saúde</SelectItem>
+                    <SelectItem value="motorista">Motoristas/Guardas</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
+
               <div>
-                <Label>Unidade *</Label>
-                <Select value={formDataSaude.unidade_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, unidade_id: value })}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                  <SelectContent>
-                    {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
-                  </SelectContent>
-                </Select>
+                <Label>Mês/Ano</Label>
+                <Input
+                  type="month"
+                  value={mesAno}
+                  onChange={(e) => {
+                    setMesAno(e.target.value);
+                    setDiasSelecionados([]);
+                  }}
+                />
               </div>
             </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label>Profissional *</Label>
-                <Select value={formDataMotorista.funcionario_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, funcionario_id: value })}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                  <SelectContent>
-                    {funcionarios.filter(f => ["motorista", "guarda"].includes(f.setor)).map(f => (
-                      <SelectItem key={f.id} value={f.id}>{f.nome_completo} - {f.cargo}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Tipo *</Label>
-                <Select value={formDataMotorista.tipo} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, tipo: value })}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="motorista">Motorista</SelectItem>
-                    <SelectItem value="guarda">Guarda</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div>
-                <Label>Local *</Label>
-                <Select value={formDataMotorista.unidade_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, unidade_id: value })}>
-                  <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                  <SelectContent>
-                    {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          )}
+
+            <TabsContent value="manual">
+              {tipoEscala === "saude" ? (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Profissional *</Label>
+                    <Select value={formDataSaude.funcionario_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, funcionario_id: value })}>
+                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                      <SelectContent>
+                        {funcionariosFiltrados.map(f => (
+                          <SelectItem key={f.id} value={f.id}>{f.nome_completo} - {f.cargo}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Categoria *</Label>
+                    <Select value={formDataSaude.categoria} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, categoria: value })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="enfermeiro">Enfermeiro</SelectItem>
+                        <SelectItem value="medico">Médico</SelectItem>
+                        <SelectItem value="tecnico_enfermagem">Técnico de Enfermagem</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Unidade *</Label>
+                    <Select value={formDataSaude.unidade_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, unidade_id: value })}>
+                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                      <SelectContent>
+                        {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label>Profissional *</Label>
+                    <Select value={formDataMotorista.funcionario_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, funcionario_id: value })}>
+                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                      <SelectContent>
+                        {funcionariosFiltrados.map(f => (
+                          <SelectItem key={f.id} value={f.id}>{f.nome_completo} - {f.cargo}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Tipo *</Label>
+                    <Select value={formDataMotorista.tipo} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, tipo: value })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="motorista">Motorista</SelectItem>
+                        <SelectItem value="guarda">Guarda</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div>
+                    <Label>Local *</Label>
+                    <Select value={formDataMotorista.unidade_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, unidade_id: value })}>
+                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                      <SelectContent>
+                        {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+              )}
+            </TabsContent>
+
+            <TabsContent value="automatico">
+              <Card>
+                <CardHeader>
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Wand2 className="w-4 h-4" />
+                    Seleção de Funcionários e Distribuição
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Modo de Distribuição</Label>
+                    <Select value={modoDistribuicao} onValueChange={setModoDistribuicao}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="fixo">Fixo - Todos trabalham nos mesmos dias</SelectItem>
+                        <SelectItem value="rotativo">Rotativo - Alterna entre funcionários por dia</SelectItem>
+                        <SelectItem value="intercalado">Intercalado - Divide dias entre funcionários</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between">
+                      <Label>Funcionários ({funcionariosSelecionados.length} selecionados)</Label>
+                      <Button 
+                        type="button" 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => setFuncionariosSelecionados(funcionariosFiltrados.map(f => f.id))}
+                      >
+                        Selecionar Todos
+                      </Button>
+                    </div>
+                    <div className="border rounded-lg p-3 max-h-48 overflow-y-auto space-y-2">
+                      {funcionariosFiltrados.map(func => (
+                        <div key={func.id} className="flex items-center gap-2">
+                          <Checkbox
+                            checked={funcionariosSelecionados.includes(func.id)}
+                            onCheckedChange={() => toggleFuncionario(func.id)}
+                          />
+                          <label className="text-sm cursor-pointer" onClick={() => toggleFuncionario(func.id)}>
+                            {func.nome_completo} - {func.cargo}
+                          </label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    {tipoEscala === "saude" ? (
+                      <>
+                        <div>
+                          <Label>Categoria *</Label>
+                          <Select value={formDataSaude.categoria} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, categoria: value })}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="enfermeiro">Enfermeiro</SelectItem>
+                              <SelectItem value="medico">Médico</SelectItem>
+                              <SelectItem value="tecnico_enfermagem">Técnico de Enfermagem</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>Unidade *</Label>
+                          <Select value={formDataSaude.unidade_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, unidade_id: value })}>
+                            <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                            <SelectContent>
+                              {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <div>
+                          <Label>Tipo *</Label>
+                          <Select value={formDataMotorista.tipo} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, tipo: value })}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="motorista">Motorista</SelectItem>
+                              <SelectItem value="guarda">Guarda</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>Local *</Label>
+                          <Select value={formDataMotorista.unidade_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, unidade_id: value })}>
+                            <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                            <SelectContent>
+                              {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            </TabsContent>
 
           <div className="border-t pt-4">
             <Label className="text-base font-semibold mb-3 block">Horário Padrão</Label>
@@ -341,15 +631,40 @@ export default function CriarEscalasMensais() {
             </div>
           </div>
 
-          <div className="flex justify-end gap-3 border-t pt-4">
-            <Button type="button" variant="outline" onClick={resetForm}>
-              Cancelar
-            </Button>
-            <Button type="submit" className="bg-green-600 hover:bg-green-700">
-              Criar {diasSelecionados.length} Escalas
-            </Button>
-          </div>
-        </form>
+            <div className="border-t pt-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={salvarComoPadrao}
+                  onCheckedChange={setSalvarComoPadrao}
+                />
+                <Label className="cursor-pointer flex items-center gap-2" onClick={() => setSalvarComoPadrao(!salvarComoPadrao)}>
+                  <Save className="w-4 h-4" />
+                  Salvar como padrão para uso futuro
+                </Label>
+              </div>
+              
+              {salvarComoPadrao && (
+                <Input
+                  placeholder="Nome do padrão (ex: Escala Rotativa Enfermagem)"
+                  value={nomePadrao}
+                  onChange={(e) => setNomePadrao(e.target.value)}
+                />
+              )}
+            </div>
+
+            <div className="flex justify-end gap-3 border-t pt-4">
+              <Button type="button" variant="outline" onClick={resetForm}>
+                Cancelar
+              </Button>
+              <Button type="submit" className="bg-green-600 hover:bg-green-700">
+                {modoGeracao === "automatico" 
+                  ? `Gerar Escalas (${diasSelecionados.length} dias × ${funcionariosSelecionados.length} funcionários)`
+                  : `Criar ${diasSelecionados.length} Escalas`
+                }
+              </Button>
+            </div>
+          </form>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );
