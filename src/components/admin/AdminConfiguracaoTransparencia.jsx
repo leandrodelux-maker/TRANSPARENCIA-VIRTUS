@@ -6,8 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Save, Upload, Eye } from "lucide-react";
+import { Save, Upload, Eye, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export default function AdminConfiguracaoTransparencia() {
   const queryClient = useQueryClient();
@@ -30,7 +31,27 @@ export default function AdminConfiguracaoTransparencia() {
     botao1_nome: "Portal da Transparência",
     botao1_url: "",
     botao2_nome: "Site Oficial do Município",
-    botao2_url: ""
+    botao2_url: "",
+    topnav_link1_nome: "Mapa do Site",
+    topnav_link1_url: "#",
+    topnav_link2_nome: "Telefones",
+    topnav_link2_url: "#",
+    topnav_link3_nome: "Acessibilidade",
+    topnav_link3_url: "/Acessibilidade",
+    redes_facebook: "",
+    redes_instagram: "",
+    redes_youtube: "",
+    footer_logo_url: "",
+    footer_texto_copyright: "© 2026 Prefeitura Municipal - Todos os direitos reservados.",
+    footer_secao1_titulo: "SERVIÇOS",
+    footer_secao1_links: [],
+    footer_secao2_titulo: "TRANSPARÊNCIA",
+    footer_secao2_links: [],
+    footer_secao3_titulo: "INSTITUCIONAL",
+    footer_secao3_links: [],
+    footer_link_politica_privacidade: "",
+    footer_link_mapa_site: "",
+    footer_link_acessibilidade: "/Acessibilidade"
   };
 
   const [formData, setFormData] = useState(config);
@@ -75,16 +96,58 @@ export default function AdminConfiguracaoTransparencia() {
     }
   };
 
+  const handleFooterLogoUpload = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    setUploadingLogo(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadFile({ file });
+      setFormData({ ...formData, footer_logo_url: file_url });
+      toast.success("Logo do footer carregado com sucesso!");
+    } catch (error) {
+      toast.error("Erro ao carregar logo");
+    } finally {
+      setUploadingLogo(false);
+    }
+  };
+
+  const addFooterLink = (secao) => {
+    const links = [...(formData[`footer_secao${secao}_links`] || [])];
+    links.push({ nome: "", url: "" });
+    setFormData({ ...formData, [`footer_secao${secao}_links`]: links });
+  };
+
+  const removeFooterLink = (secao, index) => {
+    const links = [...(formData[`footer_secao${secao}_links`] || [])];
+    links.splice(index, 1);
+    setFormData({ ...formData, [`footer_secao${secao}_links`]: links });
+  };
+
+  const updateFooterLink = (secao, index, field, value) => {
+    const links = [...(formData[`footer_secao${secao}_links`] || [])];
+    links[index][field] = value;
+    setFormData({ ...formData, [`footer_secao${secao}_links`]: links });
+  };
+
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-gray-800">Configuração do Portal da Transparência</h2>
         <p className="text-sm text-gray-600 mt-1">
-          Personalize textos, cores, logo e botões do portal público
+          Personalize textos, cores, logo, botões, navbar e footer do portal público
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <Tabs defaultValue="cabecalho" className="w-full">
+        <TabsList className="grid w-full grid-cols-3">
+          <TabsTrigger value="cabecalho">Cabeçalho</TabsTrigger>
+          <TabsTrigger value="navbar">Navbar Superior</TabsTrigger>
+          <TabsTrigger value="footer">Footer</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="cabecalho" className="mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Textos e Títulos */}
         <Card>
           <CardHeader>
@@ -286,7 +349,254 @@ export default function AdminConfiguracaoTransparencia() {
             </div>
           </CardContent>
         </Card>
-      </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="navbar" className="mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Links da Navbar */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Links da Navbar Superior</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Link 1 - Nome</Label>
+                  <Input
+                    value={formData.topnav_link1_nome || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link1_nome: e.target.value })}
+                    placeholder="Mapa do Site"
+                  />
+                </div>
+                <div>
+                  <Label>Link 1 - URL</Label>
+                  <Input
+                    value={formData.topnav_link1_url || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link1_url: e.target.value })}
+                    placeholder="#"
+                  />
+                </div>
+
+                <div className="border-t pt-4">
+                  <Label>Link 2 - Nome</Label>
+                  <Input
+                    value={formData.topnav_link2_nome || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link2_nome: e.target.value })}
+                    placeholder="Telefones"
+                  />
+                </div>
+                <div>
+                  <Label>Link 2 - URL</Label>
+                  <Input
+                    value={formData.topnav_link2_url || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link2_url: e.target.value })}
+                    placeholder="#"
+                  />
+                </div>
+
+                <div className="border-t pt-4">
+                  <Label>Link 3 - Nome</Label>
+                  <Input
+                    value={formData.topnav_link3_nome || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link3_nome: e.target.value })}
+                    placeholder="Acessibilidade"
+                  />
+                </div>
+                <div>
+                  <Label>Link 3 - URL</Label>
+                  <Input
+                    value={formData.topnav_link3_url || ""}
+                    onChange={(e) => setFormData({ ...formData, topnav_link3_url: e.target.value })}
+                    placeholder="/Acessibilidade"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Redes Sociais */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Redes Sociais</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Facebook</Label>
+                  <Input
+                    value={formData.redes_facebook || ""}
+                    onChange={(e) => setFormData({ ...formData, redes_facebook: e.target.value })}
+                    placeholder="https://facebook.com/..."
+                  />
+                </div>
+
+                <div>
+                  <Label>Instagram</Label>
+                  <Input
+                    value={formData.redes_instagram || ""}
+                    onChange={(e) => setFormData({ ...formData, redes_instagram: e.target.value })}
+                    placeholder="https://instagram.com/..."
+                  />
+                </div>
+
+                <div>
+                  <Label>YouTube</Label>
+                  <Input
+                    value={formData.redes_youtube || ""}
+                    onChange={(e) => setFormData({ ...formData, redes_youtube: e.target.value })}
+                    placeholder="https://youtube.com/..."
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="footer" className="mt-6">
+          <div className="space-y-6">
+            {/* Logo e Copyright */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Logo do Footer</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Upload do Logo (opcional)</Label>
+                    <p className="text-xs text-gray-500 mb-2">Se vazio, usa o logo principal</p>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFooterLogoUpload}
+                      className="hidden"
+                      id="footer-logo-upload"
+                    />
+                    <label htmlFor="footer-logo-upload">
+                      <Button variant="outline" className="w-full" asChild disabled={uploadingLogo}>
+                        <span>
+                          <Upload className="w-4 h-4 mr-2" />
+                          {uploadingLogo ? "Carregando..." : "Escolher Logo"}
+                        </span>
+                      </Button>
+                    </label>
+                  </div>
+                  {formData.footer_logo_url && (
+                    <div className="p-4 bg-gray-50 rounded-lg text-center">
+                      <img 
+                        src={formData.footer_logo_url} 
+                        alt="Logo Footer"
+                        className="h-20 object-contain mx-auto"
+                      />
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>Texto de Copyright</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Textarea
+                    value={formData.footer_texto_copyright || ""}
+                    onChange={(e) => setFormData({ ...formData, footer_texto_copyright: e.target.value })}
+                    placeholder="© 2026 Prefeitura Municipal..."
+                    rows={3}
+                  />
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Seções de Links */}
+            {[1, 2, 3].map((secao) => (
+              <Card key={secao}>
+                <CardHeader>
+                  <CardTitle className="flex items-center justify-between">
+                    <span>Seção {secao}</span>
+                    <Button
+                      size="sm"
+                      onClick={() => addFooterLink(secao)}
+                      variant="outline"
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Adicionar Link
+                    </Button>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Título da Seção</Label>
+                    <Input
+                      value={formData[`footer_secao${secao}_titulo`] || ""}
+                      onChange={(e) => setFormData({ ...formData, [`footer_secao${secao}_titulo`]: e.target.value })}
+                      placeholder={secao === 1 ? "SERVIÇOS" : secao === 2 ? "TRANSPARÊNCIA" : "INSTITUCIONAL"}
+                    />
+                  </div>
+
+                  <div className="space-y-3">
+                    {(formData[`footer_secao${secao}_links`] || []).map((link, index) => (
+                      <div key={index} className="flex gap-2 items-end border-b pb-3">
+                        <div className="flex-1 space-y-2">
+                          <Input
+                            placeholder="Nome do link"
+                            value={link.nome}
+                            onChange={(e) => updateFooterLink(secao, index, "nome", e.target.value)}
+                          />
+                          <Input
+                            placeholder="URL"
+                            value={link.url}
+                            onChange={(e) => updateFooterLink(secao, index, "url", e.target.value)}
+                          />
+                        </div>
+                        <Button
+                          size="icon"
+                          variant="destructive"
+                          onClick={() => removeFooterLink(secao, index)}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+
+            {/* Links Inferiores */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Links da Barra Inferior</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Política de Privacidade (LGPD)</Label>
+                  <Input
+                    value={formData.footer_link_politica_privacidade || ""}
+                    onChange={(e) => setFormData({ ...formData, footer_link_politica_privacidade: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </div>
+
+                <div>
+                  <Label>Mapa do Site</Label>
+                  <Input
+                    value={formData.footer_link_mapa_site || ""}
+                    onChange={(e) => setFormData({ ...formData, footer_link_mapa_site: e.target.value })}
+                    placeholder="https://..."
+                  />
+                </div>
+
+                <div>
+                  <Label>Acessibilidade</Label>
+                  <Input
+                    value={formData.footer_link_acessibilidade || ""}
+                    onChange={(e) => setFormData({ ...formData, footer_link_acessibilidade: e.target.value })}
+                    placeholder="/Acessibilidade"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+      </Tabs>
 
       <div className="flex justify-end gap-3">
         <Button variant="outline" onClick={() => window.open("/Transparencia", "_blank")}>
