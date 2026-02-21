@@ -45,7 +45,7 @@ export default function Transparencia() {
           color: config.cor_texto_topo 
         }}
       >
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="container mx-auto px-6">
           <div className="flex items-start justify-between gap-6">
             {/* Logo e Textos */}
             <div className="flex items-center gap-6">
@@ -101,7 +101,7 @@ export default function Transparencia() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="container mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-5 mb-8">
             <TabsTrigger value="unidades" className="flex items-center gap-2">
