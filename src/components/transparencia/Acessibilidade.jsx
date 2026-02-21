@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Eye, Type, Contrast, Palette, Keyboard, Map, X } from "lucide-react";
+import { Accessibility, Type, Contrast, Palette, Keyboard, Map, X } from "lucide-react";
 
 export default function Acessibilidade() {
   const [open, setOpen] = useState(false);
@@ -111,14 +111,14 @@ export default function Acessibilidade() {
         className="fixed right-0 top-1/2 -translate-y-1/2 bg-green-700 hover:bg-green-800 text-white rounded-l-full rounded-r-none shadow-lg z-50 p-4"
         title="Acessibilidade"
       >
-        <Eye className="w-6 h-6" />
+        <Accessibility className="w-6 h-6" />
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <Eye className="w-5 h-5" />
+              <Accessibility className="w-5 h-5" />
               Acessibilidade
             </DialogTitle>
           </DialogHeader>
