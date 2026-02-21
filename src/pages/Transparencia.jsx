@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Building2, Users, Car, Calendar, Pill, ExternalLink } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, ExternalLink, Search } from "lucide-react";
 import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
 import FuncionariosPublicos from "../components/transparencia/FuncionariosPublicos";
 import FrotaPublica from "../components/transparencia/FrotaPublica";
@@ -12,14 +12,28 @@ import MedicamentosPublicos from "../components/transparencia/MedicamentosPublic
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
+import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 
 export default function Transparencia() {
   const [activeTab, setActiveTab] = useState("unidades");
+  const [modalPesquisaAberto, setModalPesquisaAberto] = useState(false);
 
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
     queryFn: () => base44.entities.ConfiguracaoTransparencia.list()
   });
+
+  // Atalho de teclado Ctrl+K para abrir pesquisa
+  React.useEffect(() => {
+    const handleKeyDown = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+        e.preventDefault();
+        setModalPesquisaAberto(true);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const config = configuracoes[0] || {
     titulo_principal: "Portal de Transparência",
@@ -66,7 +80,7 @@ export default function Transparencia() {
                 className="flex-shrink-0" />
 
               }
-              <div>
+              <div className="flex-1">
                 <h1 className="text-4xl font-bold mb-2">{config.titulo_principal}</h1>
                 <p className="text-lg opacity-90">
                   {config.subtitulo}
@@ -77,8 +91,24 @@ export default function Transparencia() {
               </div>
             </div>
 
-            {/* Botões */}
-            <div className="flex gap-3 flex-shrink-0">
+            {/* Busca e Botões */}
+            <div className="flex flex-col gap-3 flex-shrink-0">
+              {/* Campo de Pesquisa */}
+              <div 
+                className="relative group cursor-pointer"
+                onClick={() => setModalPesquisaAberto(true)}
+              >
+                <div className="flex items-center gap-2 px-4 py-2.5 bg-white/95 backdrop-blur-sm rounded-lg border-2 border-white/50 shadow-lg hover:shadow-xl transition-all duration-200 min-w-[300px]">
+                  <Search className="w-5 h-5 text-gray-400" />
+                  <span className="text-gray-500 text-sm">Pesquisar no portal...</span>
+                  <kbd className="ml-auto px-2 py-1 text-xs bg-gray-100 text-gray-600 rounded border border-gray-300">
+                    Ctrl K
+                  </kbd>
+                </div>
+              </div>
+
+              {/* Botões Externos */}
+              <div className="flex gap-3">
               {config.botao1_url &&
               <Button
                 className="hover:opacity-90"
@@ -153,7 +183,7 @@ export default function Transparencia() {
               }}>
 
               <Calendar className="text-green-900 lucide lucide-calendar w-4 h-4" />
-              <span className="bg-transparent hidden sm:inline">Escalas</span>
+              <span className="bg-emerald-900 hidden sm:inline">Escalas</span>
             </TabsTrigger>
             <TabsTrigger
               value="medicamentos"
@@ -164,10 +194,10 @@ export default function Transparencia() {
 
               <Pill className="text-green-900 lucide lucide-pill w-4 h-4" />
               <span className="text-green-900 hidden sm:inline">Medicamentos</span>
-            </TabsTrigger>
-          </TabsList>
+              </TabsTrigger>
+              </TabsList>
 
-          <TabsContent value="unidades">
+              <TabsContent value="unidades">
             <UnidadesPublicas />
           </TabsContent>
 
@@ -190,6 +220,10 @@ export default function Transparencia() {
       </div>
 
       <Footer config={config} />
+      <PesquisaGlobal 
+        isOpen={modalPesquisaAberto} 
+        onClose={() => setModalPesquisaAberto(false)} 
+      />
     </div>);
 
 }
