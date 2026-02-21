@@ -3,13 +3,13 @@ import { Facebook, Instagram, Youtube } from "lucide-react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 
-export default function TopNavbar({ config }) {
+export default function TopNavbar({ config = {} }) {
   return (
     <div 
       className="text-white py-2 text-sm border-b border-white/20"
       style={{ 
-        backgroundColor: config.cor_fundo_topo,
-        color: config.cor_texto_topo 
+        backgroundColor: config.cor_fundo_topo || "#16a34a",
+        color: config.cor_texto_topo || "#ffffff"
       }}
     >
       <div className="max-w-7xl mx-auto px-6">

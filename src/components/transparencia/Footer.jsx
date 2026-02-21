@@ -2,7 +2,7 @@ import React from "react";
 import { Facebook, Instagram, Youtube } from "lucide-react";
 import { Link } from "react-router-dom";
 
-export default function Footer({ config }) {
+export default function Footer({ config = {} }) {
   const secao1Links = config.footer_secao1_links || [];
   const secao2Links = config.footer_secao2_links || [];
   const secao3Links = config.footer_secao3_links || [];
