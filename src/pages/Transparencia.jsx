@@ -153,7 +153,7 @@ export default function Transparencia() {
               }}>
 
               <Calendar className="text-green-900 lucide lucide-calendar w-4 h-4" />
-              <span className="bg-emerald-900 hidden sm:inline">Escalas</span>
+              <span className="bg-transparent hidden sm:inline">Escalas</span>
             </TabsTrigger>
             <TabsTrigger
               value="medicamentos"
