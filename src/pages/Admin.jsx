@@ -163,6 +163,19 @@ export default function Admin() {
                 </Button>
               )}
 
+              {/* Relatórios */}
+              {(hasAccess("unidades") || hasAccess("veiculos") || hasAccess("medicamentos")) && (
+                <Button
+                  variant={activeTab === "relatorios" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setActiveTab("relatorios")}
+                  className="flex items-center gap-2"
+                >
+                  <FileText className="w-4 h-4" />
+                  Relatórios
+                </Button>
+              )}
+
               {/* Gestão de Unidades */}
               {(hasAccess("unidades") || hasAccess("funcionarios") || hasAccess("escalas")) && (
                 <DropdownMenu>
