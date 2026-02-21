@@ -2,7 +2,8 @@ import React, { useState, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -15,10 +16,12 @@ import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
 import AdminFinalidades from "../components/admin/AdminFinalidades";
 import AdminManutencoes from "../components/admin/AdminManutencoes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
+import PerfilUsuario from "../components/admin/PerfilUsuario";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
+  const [perfilOpen, setPerfilOpen] = useState(false);
 
   const { data: medicamentos = [] } = useQuery({
     queryKey: ["medicamentos"],
@@ -105,16 +108,44 @@ export default function Admin() {
                 Secretaria de Saúde de Moiporá
               </p>
             </div>
-            <div className="text-right">
-              <p className="text-sm text-green-200">Bem-vindo(a),</p>
-              <p className="font-semibold">{user.full_name}</p>
-              <p className="text-xs text-green-300">{user.role}</p>
+            <div className="flex items-center gap-3">
+              <div className="text-right">
+                <p className="text-sm text-green-200">Bem-vindo(a),</p>
+                <p className="font-semibold">{user.full_name}</p>
+                <p className="text-xs text-green-300">
+                  {user.role === "admin" ? "Administrador" : 
+                   user.role === "gestor" ? "Gestor" : 
+                   user.role === "funcionario" ? "Funcionário" : "Visualizador"}
+                </p>
+              </div>
+              <div className="flex flex-col gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                  onClick={() => setPerfilOpen(true)}
+                >
+                  <User className="w-4 h-4 mr-2" />
+                  Meu Perfil
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
+                  onClick={() => base44.auth.logout()}
+                >
+                  <LogOut className="w-4 h-4 mr-2" />
+                  Sair
+                </Button>
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
+        <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
+        
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-11 mb-8">
             <TabsTrigger

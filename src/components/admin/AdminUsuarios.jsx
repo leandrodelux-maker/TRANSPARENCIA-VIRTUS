@@ -60,7 +60,10 @@ export default function AdminUsuarios({ currentUser }) {
 
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }) => {
-      return await base44.auth.updateMe(data);
+      // Para atualizar outros usuários, precisaria de um endpoint específico
+      // Por enquanto, apenas simulação
+      toast.info("Funcionalidade de editar outros usuários requer implementação backend");
+      return data;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["usuarios"] });
@@ -129,6 +132,10 @@ export default function AdminUsuarios({ currentUser }) {
   };
 
   const handleEdit = (user) => {
+    if (user.id === currentUser?.id) {
+      toast.info("Use a opção 'Meu Perfil' para editar seus próprios dados");
+      return;
+    }
     setEditingUser(user);
     setFormData({
       role: user.role || "visualizador",
@@ -205,12 +212,37 @@ export default function AdminUsuarios({ currentUser }) {
                         <SelectItem value="visualizador">Visualizador</SelectItem>
                       </SelectContent>
                     </Select>
-                    <p className="text-xs text-gray-500 mt-1">
-                      {inviteRole === "admin" && "Acesso total ao sistema"}
-                      {inviteRole === "gestor" && "Pode visualizar e editar dados"}
-                      {inviteRole === "funcionario" && "Pode visualizar e editar dados limitados"}
-                      {inviteRole === "visualizador" && "Apenas visualização"}
-                    </p>
+                    <div className="mt-2 p-3 bg-gray-50 rounded-lg border">
+                      <p className="text-xs text-gray-700 font-medium mb-1">Permissões deste nível:</p>
+                      {inviteRole === "admin" && (
+                        <ul className="text-xs text-gray-600 space-y-1">
+                          <li>• Acesso total a todos os módulos</li>
+                          <li>• Gerenciar usuários e permissões</li>
+                          <li>• Criar, editar e excluir dados</li>
+                        </ul>
+                      )}
+                      {inviteRole === "gestor" && (
+                        <ul className="text-xs text-gray-600 space-y-1">
+                          <li>• Acesso aos módulos permitidos</li>
+                          <li>• Criar e editar dados</li>
+                          <li>• Não pode gerenciar usuários</li>
+                        </ul>
+                      )}
+                      {inviteRole === "funcionario" && (
+                        <ul className="text-xs text-gray-600 space-y-1">
+                          <li>• Acesso limitado aos módulos permitidos</li>
+                          <li>• Pode editar alguns dados</li>
+                          <li>• Visualização de relatórios</li>
+                        </ul>
+                      )}
+                      {inviteRole === "visualizador" && (
+                        <ul className="text-xs text-gray-600 space-y-1">
+                          <li>• Apenas visualização de dados</li>
+                          <li>• Não pode criar ou editar</li>
+                          <li>• Acesso aos módulos permitidos</li>
+                        </ul>
+                      )}
+                    </div>
                   </div>
                   <div className="flex justify-end gap-2">
                     <Button type="button" variant="outline" onClick={() => setInviteDialogOpen(false)}>
@@ -259,20 +291,46 @@ export default function AdminUsuarios({ currentUser }) {
 
                   <div>
                     <Label className="text-base font-semibold mb-3 block">Módulos Permitidos</Label>
-                    <div className="grid grid-cols-2 gap-3 p-4 bg-gray-50 rounded-lg">
-                      {MODULOS_SISTEMA.map(modulo => (
-                        <div key={modulo.id} className="flex items-center gap-2">
-                          <Switch
-                            checked={formData.modulos_permitidos.includes(modulo.id)}
-                            onCheckedChange={() => handleModuloToggle(modulo.id)}
-                          />
-                          <Label className="cursor-pointer">{modulo.nome}</Label>
+                    {formData.role === "admin" ? (
+                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
+                        <p className="text-sm text-red-800 font-medium">
+                          ✓ Administradores têm acesso total a todos os módulos
+                        </p>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="grid grid-cols-2 gap-3 p-4 bg-gray-50 rounded-lg border">
+                          {MODULOS_SISTEMA.map(modulo => (
+                            <div key={modulo.id} className="flex items-center gap-2">
+                              <Switch
+                                checked={formData.modulos_permitidos.includes(modulo.id)}
+                                onCheckedChange={() => handleModuloToggle(modulo.id)}
+                                disabled={formData.role === "admin"}
+                              />
+                              <Label className="cursor-pointer text-sm">{modulo.nome}</Label>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
-                    <p className="text-xs text-gray-500 mt-2">
-                      Administradores têm acesso a todos os módulos automaticamente
-                    </p>
+                        <div className="mt-3 flex gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setFormData({ ...formData, modulos_permitidos: MODULOS_SISTEMA.map(m => m.id) })}
+                          >
+                            Selecionar Todos
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setFormData({ ...formData, modulos_permitidos: [] })}
+                          >
+                            Desmarcar Todos
+                          </Button>
+                        </div>
+                      </>
+                    )}
                   </div>
 
                   <div>
