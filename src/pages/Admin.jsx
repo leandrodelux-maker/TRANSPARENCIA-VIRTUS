@@ -3,7 +3,8 @@ import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -147,127 +148,152 @@ export default function Admin() {
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <div className="mb-8 space-y-6">
-            {/* Dashboard */}
-            <div>
-              <TabsList className="w-full justify-start">
-                <TabsTrigger
-                  value="dashboard"
-                  disabled={!hasAccess("dashboard")}
+          <div className="mb-8 bg-white rounded-lg shadow-sm border p-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Dashboard */}
+              {hasAccess("dashboard") && (
+                <Button
+                  variant={activeTab === "dashboard" ? "default" : "ghost"}
+                  size="sm"
+                  onClick={() => setActiveTab("dashboard")}
                   className="flex items-center gap-2"
                 >
                   <Bell className="w-4 h-4" />
                   Dashboard
-                </TabsTrigger>
-              </TabsList>
-            </div>
+                </Button>
+              )}
 
-            {/* Gestão de Unidades */}
-            {(hasAccess("unidades") || hasAccess("funcionarios") || hasAccess("escalas")) && (
-              <div>
-                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Gestão de Unidades</h3>
-                <TabsList className="w-full justify-start">
-                  {hasAccess("unidades") && (
-                    <TabsTrigger value="unidades" className="flex items-center gap-2">
+              {/* Gestão de Unidades */}
+              {(hasAccess("unidades") || hasAccess("funcionarios") || hasAccess("escalas")) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="flex items-center gap-1">
                       <Building2 className="w-4 h-4" />
-                      Unidades
-                    </TabsTrigger>
-                  )}
-                  {hasAccess("funcionarios") && (
-                    <TabsTrigger value="funcionarios" className="flex items-center gap-2">
-                      <Users className="w-4 h-4" />
-                      Funcionários
-                    </TabsTrigger>
-                  )}
-                  {hasAccess("escalas") && (
-                    <TabsTrigger value="escalas" className="flex items-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      Escalas
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-              </div>
-            )}
+                      Gestão de Unidades
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    {hasAccess("unidades") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("unidades")}>
+                        <Building2 className="w-4 h-4 mr-2" />
+                        Unidades
+                      </DropdownMenuItem>
+                    )}
+                    {hasAccess("funcionarios") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("funcionarios")}>
+                        <Users className="w-4 h-4 mr-2" />
+                        Funcionários
+                      </DropdownMenuItem>
+                    )}
+                    {hasAccess("escalas") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("escalas")}>
+                        <Calendar className="w-4 h-4 mr-2" />
+                        Escalas
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
 
-            {/* Gestão de Frotas */}
-            {(hasAccess("veiculos") || hasAccess("viagens") || hasAccess("finalidades") || hasAccess("manutencoes")) && (
-              <div>
-                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Gestão de Frotas</h3>
-                <TabsList className="w-full justify-start">
-                  {hasAccess("veiculos") && (
-                    <TabsTrigger value="veiculos" className="flex items-center gap-2">
+              {/* Gestão de Frotas */}
+              {(hasAccess("veiculos") || hasAccess("viagens") || hasAccess("finalidades") || hasAccess("manutencoes")) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="flex items-center gap-1">
                       <Car className="w-4 h-4" />
-                      Veículos
-                    </TabsTrigger>
-                  )}
-                  {hasAccess("viagens") && (
-                    <TabsTrigger value="viagens" className="flex items-center gap-2">
-                      <MapPin className="w-4 h-4" />
-                      Viagens
-                    </TabsTrigger>
-                  )}
-                  {hasAccess("finalidades") && (
-                    <TabsTrigger value="finalidades" className="flex items-center gap-2">
-                      <FileText className="w-4 h-4" />
-                      Finalidades
-                    </TabsTrigger>
-                  )}
-                  {hasAccess("manutencoes") && (
-                    <TabsTrigger value="manutencoes" className="flex items-center gap-2">
-                      <Activity className="w-4 h-4" />
-                      Manutenções
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-              </div>
-            )}
+                      Gestão de Frotas
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    {hasAccess("veiculos") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("veiculos")}>
+                        <Car className="w-4 h-4 mr-2" />
+                        Veículos
+                      </DropdownMenuItem>
+                    )}
+                    {hasAccess("viagens") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("viagens")}>
+                        <MapPin className="w-4 h-4 mr-2" />
+                        Viagens
+                      </DropdownMenuItem>
+                    )}
+                    {hasAccess("finalidades") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("finalidades")}>
+                        <FileText className="w-4 h-4 mr-2" />
+                        Finalidades
+                      </DropdownMenuItem>
+                    )}
+                    {hasAccess("manutencoes") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("manutencoes")}>
+                        <Activity className="w-4 h-4 mr-2" />
+                        Manutenções
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
 
-            {/* Gestão Farmacêutica */}
-            {(hasAccess("medicamentos") || hasAccess("movimentacoes")) && (
-              <div>
-                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Gestão Farmacêutica</h3>
-                <TabsList className="w-full justify-start">
-                  {hasAccess("medicamentos") && (
-                    <TabsTrigger value="medicamentos" className="flex items-center gap-2 relative">
+              {/* Gestão Farmacêutica */}
+              {(hasAccess("medicamentos") || hasAccess("movimentacoes")) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="flex items-center gap-1 relative">
                       <Pill className="w-4 h-4" />
-                      Medicamentos
+                      Gestão Farmacêutica
+                      <ChevronDown className="w-3 h-3" />
                       {alertasFarmacia > 0 && (
                         <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center animate-pulse">
                           {alertasFarmacia}
                         </span>
                       )}
-                    </TabsTrigger>
-                  )}
-                  {hasAccess("movimentacoes") && (
-                    <TabsTrigger value="movimentacoes" className="flex items-center gap-2">
-                      <Package className="w-4 h-4" />
-                      Movimentações
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-              </div>
-            )}
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    {hasAccess("medicamentos") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("medicamentos")}>
+                        <Pill className="w-4 h-4 mr-2" />
+                        Medicamentos
+                      </DropdownMenuItem>
+                    )}
+                    {hasAccess("movimentacoes") && (
+                      <DropdownMenuItem onClick={() => setActiveTab("movimentacoes")}>
+                        <Package className="w-4 h-4 mr-2" />
+                        Movimentações
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
 
-            {/* Admin */}
-            {user?.role === "admin" && (
-              <div>
-                <h3 className="text-sm font-semibold text-gray-600 mb-2 px-2">Admin</h3>
-                <TabsList className="w-full justify-start">
-                  <TabsTrigger value="usuarios" className="flex items-center gap-2">
-                    <Users className="w-4 h-4" />
-                    Usuários
-                  </TabsTrigger>
-                  <TabsTrigger value="perfis" className="flex items-center gap-2">
-                    <Shield className="w-4 h-4" />
-                    Perfis
-                  </TabsTrigger>
-                  <TabsTrigger value="auditoria" className="flex items-center gap-2">
-                    <FileText className="w-4 h-4" />
-                    Auditoria
-                  </TabsTrigger>
-                </TabsList>
-              </div>
-            )}
+              {/* Admin */}
+              {user?.role === "admin" && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="sm" className="flex items-center gap-1">
+                      <Shield className="w-4 h-4" />
+                      Admin
+                      <ChevronDown className="w-3 h-3" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                    <DropdownMenuItem onClick={() => setActiveTab("usuarios")}>
+                      <Users className="w-4 h-4 mr-2" />
+                      Usuários
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setActiveTab("perfis")}>
+                      <Shield className="w-4 h-4 mr-2" />
+                      Perfis
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setActiveTab("auditoria")}>
+                      <FileText className="w-4 h-4 mr-2" />
+                      Auditoria
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+            </div>
           </div>
 
           {hasAccess("dashboard") && (
