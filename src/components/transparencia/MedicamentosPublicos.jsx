@@ -1,0 +1,235 @@
+import React, { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { base44 } from "@/api/base44Client";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import { Pill, TrendingDown, AlertCircle, Package } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+export default function MedicamentosPublicos() {
+  const { data: medicamentos = [], isLoading } = useQuery({
+    queryKey: ["medicamentos"],
+    queryFn: () => base44.entities.Medicamento.filter({ ativo: true }, "nome"),
+  });
+
+  const { data: movimentacoes = [] } = useQuery({
+    queryKey: ["movimentacoes"],
+    queryFn: () => base44.entities.MovimentacaoMedicamento.list("-data_movimentacao", 200),
+  });
+
+  const estatisticas = useMemo(() => {
+    const estoqueZerado = medicamentos.filter(m => m.estoque_atual === 0).length;
+    const estoqueBaixo = medicamentos.filter(
+      m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0)
+    ).length;
+    const totalDispensacoes = movimentacoes
+      .filter(m => m.tipo_movimentacao === "dispensacao")
+      .reduce((sum, m) => sum + (m.numero_atendimentos || 0), 0);
+
+    return { estoqueZerado, estoqueBaixo, totalDispensacoes };
+  }, [medicamentos, movimentacoes]);
+
+  const getMedicamentoNome = (id) => {
+    const med = medicamentos.find(m => m.id === id);
+    return med?.nome || "N/A";
+  };
+
+  if (isLoading) {
+    return <Skeleton className="h-96 w-full" />;
+  }
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-gray-800 mb-6">
+        Gestão de Medicamentos
+      </h2>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Package className="w-8 h-8 text-green-600" />
+              <div>
+                <p className="text-sm text-gray-500">Total Medicamentos</p>
+                <p className="text-2xl font-bold">{medicamentos.length}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-8 h-8 text-red-600" />
+              <div>
+                <p className="text-sm text-gray-500">Estoque Zerado</p>
+                <p className="text-2xl font-bold text-red-600">
+                  {estatisticas.estoqueZerado}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <TrendingDown className="w-8 h-8 text-orange-600" />
+              <div>
+                <p className="text-sm text-gray-500">Estoque Baixo</p>
+                <p className="text-2xl font-bold text-orange-600">
+                  {estatisticas.estoqueBaixo}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3">
+              <Pill className="w-8 h-8 text-blue-600" />
+              <div>
+                <p className="text-sm text-gray-500">Atendimentos</p>
+                <p className="text-2xl font-bold">
+                  {estatisticas.totalDispensacoes}
+                </p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Tabs defaultValue="estoque">
+        <TabsList>
+          <TabsTrigger value="estoque">Estoque Atual</TabsTrigger>
+          <TabsTrigger value="movimentacoes">Movimentações</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="estoque">
+          <Card>
+            <CardHeader>
+              <CardTitle>Lista de Medicamentos</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Medicamento</TableHead>
+                    <TableHead>Princípio Ativo</TableHead>
+                    <TableHead>Dosagem</TableHead>
+                    <TableHead>Forma</TableHead>
+                    <TableHead>Estoque</TableHead>
+                    <TableHead>Lote</TableHead>
+                    <TableHead>Validade</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {medicamentos.map((med) => (
+                    <TableRow key={med.id}>
+                      <TableCell className="font-medium">{med.nome}</TableCell>
+                      <TableCell className="text-sm">{med.principio_ativo}</TableCell>
+                      <TableCell>{med.dosagem}</TableCell>
+                      <TableCell>
+                        <Badge variant="secondary">{med.forma_farmaceutica}</Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            med.estoque_atual === 0
+                              ? "destructive"
+                              : med.estoque_atual <= (med.estoque_minimo || 0)
+                              ? "warning"
+                              : "success"
+                          }
+                        >
+                          {med.estoque_atual} {med.unidade_medida}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-sm">{med.lote || "-"}</TableCell>
+                      <TableCell className="text-sm">
+                        {med.validade
+                          ? format(new Date(med.validade), "dd/MM/yyyy", { locale: ptBR })
+                          : "-"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="movimentacoes">
+          <Card>
+            <CardHeader>
+              <CardTitle>Últimas 200 Movimentações</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Medicamento</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Quantidade</TableHead>
+                    <TableHead>Atendimentos</TableHead>
+                    <TableHead>Fornecedor/NF</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {movimentacoes.map((mov) => (
+                    <TableRow key={mov.id}>
+                      <TableCell>
+                        {format(new Date(mov.data_movimentacao), "dd/MM/yyyy", {
+                          locale: ptBR,
+                        })}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {getMedicamentoNome(mov.medicamento_id)}
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={
+                            mov.tipo_movimentacao === "entrada"
+                              ? "success"
+                              : mov.tipo_movimentacao === "dispensacao"
+                              ? "default"
+                              : "secondary"
+                          }
+                        >
+                          {mov.tipo_movimentacao}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="font-medium">{mov.quantidade}</TableCell>
+                      <TableCell>
+                        {mov.numero_atendimentos ? (
+                          <span className="text-blue-600 font-medium">
+                            {mov.numero_atendimentos} pacientes
+                          </span>
+                        ) : (
+                          "-"
+                        )}
+                      </TableCell>
+                      <TableCell className="text-sm">
+                        {mov.fornecedor && <div>{mov.fornecedor}</div>}
+                        {mov.nota_fiscal && (
+                          <div className="text-xs text-gray-500">NF: {mov.nota_fiscal}</div>
+                        )}
+                        {!mov.fornecedor && !mov.nota_fiscal && "-"}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}
