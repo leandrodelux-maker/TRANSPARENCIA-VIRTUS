@@ -94,10 +94,10 @@ export default function Transparencia() {
             {/* Busca e Botões */}
             <div className="flex flex-col gap-3 flex-shrink-0">
               {/* Campo de Pesquisa */}
-              <div 
+              <div
                 className="relative group cursor-pointer"
-                onClick={() => setModalPesquisaAberto(true)}
-              >
+                onClick={() => setModalPesquisaAberto(true)}>
+
                 <div className="flex items-center gap-2 px-4 py-2.5 bg-white/95 backdrop-blur-sm rounded-lg border-2 border-white/50 shadow-lg hover:shadow-xl transition-all duration-200 min-w-[300px]">
                   <Search className="w-5 h-5 text-gray-400" />
                   <span className="text-gray-500 text-sm">Pesquisar no portal...</span>
@@ -110,27 +110,27 @@ export default function Transparencia() {
               {/* Botões Externos */}
               <div className="flex gap-3">
                 {config.botao1_url &&
-                  <Button
-                    className="hover:opacity-90"
-                    style={{
-                      backgroundColor: config.cor_botoes_header || "#ffffff",
-                      color: config.cor_texto_botoes_header || "#16a34a",
-                      borderColor: config.cor_botoes_header || "#ffffff"
-                    }}
-                    onClick={() => window.open(config.botao1_url, "_blank")}>
+                <Button
+                  className="hover:opacity-90"
+                  style={{
+                    backgroundColor: config.cor_botoes_header || "#ffffff",
+                    color: config.cor_texto_botoes_header || "#16a34a",
+                    borderColor: config.cor_botoes_header || "#ffffff"
+                  }}
+                  onClick={() => window.open(config.botao1_url, "_blank")}>
                     {config.botao1_nome}
                     <ExternalLink className="w-4 h-4 ml-2" />
                   </Button>
                 }
                 {config.botao2_url &&
-                  <Button
-                    className="hover:opacity-90"
-                    style={{
-                      backgroundColor: config.cor_botoes_header || "#ffffff",
-                      color: config.cor_texto_botoes_header || "#16a34a",
-                      borderColor: config.cor_botoes_header || "#ffffff"
-                    }}
-                    onClick={() => window.open(config.botao2_url, "_blank")}>
+                <Button
+                  className="hover:opacity-90"
+                  style={{
+                    backgroundColor: config.cor_botoes_header || "#ffffff",
+                    color: config.cor_texto_botoes_header || "#16a34a",
+                    borderColor: config.cor_botoes_header || "#ffffff"
+                  }}
+                  onClick={() => window.open(config.botao2_url, "_blank")}>
                     {config.botao2_nome}
                     <ExternalLink className="w-4 h-4 ml-2" />
                   </Button>
@@ -182,7 +182,7 @@ export default function Transparencia() {
               }}>
 
               <Calendar className="text-green-900 lucide lucide-calendar w-4 h-4" />
-              <span className="bg-emerald-900 hidden sm:inline">Escalas</span>
+              <span className="bg-transparent text-emerald-900 hidden sm:inline">Escalas</span>
             </TabsTrigger>
             <TabsTrigger
               value="medicamentos"
@@ -219,10 +219,10 @@ export default function Transparencia() {
       </div>
 
       <Footer config={config} />
-      <PesquisaGlobal 
-        isOpen={modalPesquisaAberto} 
-        onClose={() => setModalPesquisaAberto(false)} 
-      />
-    </div>
-  );
+      <PesquisaGlobal
+        isOpen={modalPesquisaAberto}
+        onClose={() => setModalPesquisaAberto(false)} />
+
+    </div>);
+
 }
