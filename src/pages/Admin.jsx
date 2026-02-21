@@ -13,6 +13,7 @@ import AdminEscalas from "../components/admin/AdminEscalas";
 import AdminMedicamentos from "../components/admin/AdminMedicamentos";
 import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
 import AdminFinalidades from "../components/admin/AdminFinalidades";
+import AdminManutencoes from "../components/admin/AdminManutencoes";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -99,7 +100,7 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-9 mb-8">
+          <TabsList className="grid w-full grid-cols-10 mb-8">
             <TabsTrigger
               value="dashboard"
               disabled={!["admin", "coordenador"].includes(user?.role)}
@@ -147,6 +148,14 @@ export default function Admin() {
             >
               <Car className="w-4 h-4" />
               <span className="hidden sm:inline">Finalidades</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="manutencoes"
+              disabled={!hasAccess("frota")}
+              className="flex items-center gap-2"
+            >
+              <Car className="w-4 h-4" />
+              <span className="hidden sm:inline">Manutenções</span>
             </TabsTrigger>
             <TabsTrigger
               value="escalas"
@@ -212,6 +221,12 @@ export default function Admin() {
           {hasAccess("frota") && (
             <TabsContent value="finalidades">
               <AdminFinalidades canEdit={canEdit} />
+            </TabsContent>
+          )}
+
+          {hasAccess("frota") && (
+            <TabsContent value="manutencoes">
+              <AdminManutencoes canEdit={canEdit} />
             </TabsContent>
           )}
 

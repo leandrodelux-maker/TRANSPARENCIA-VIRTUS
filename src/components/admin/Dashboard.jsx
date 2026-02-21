@@ -4,10 +4,10 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building2, Users, Car, Calendar, Pill, AlertTriangle, TrendingUp, MapPin } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, AlertTriangle, TrendingUp, MapPin, Wrench, FileText } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
-import { startOfMonth, endOfMonth, startOfYear, endOfYear, isWithinInterval } from "date-fns";
+import { startOfMonth, endOfMonth, startOfYear, endOfYear, isWithinInterval, differenceInDays } from "date-fns";
 
 export default function Dashboard() {
   const [periodo, setPeriodo] = useState("mes");
@@ -45,6 +45,11 @@ export default function Dashboard() {
   const { data: medicamentos = [], isLoading: loadingMedicamentos } = useQuery({
     queryKey: ["medicamentos"],
     queryFn: () => base44.entities.Medicamento.list(),
+  });
+
+  const { data: manutencoes = [], isLoading: loadingManutencoes } = useQuery({
+    queryKey: ["manutencoes"],
+    queryFn: () => base44.entities.ManutencaoVeiculo.list("-data_agendada", 100),
   });
 
   const periodoRange = useMemo(() => {
@@ -151,7 +156,7 @@ export default function Dashboard() {
     { nome: "Inativos", valor: estatisticas.veiculosInativos, cor: "#6b7280" },
   ], [estatisticas]);
 
-  if (loadingUnidades || loadingFuncionarios || loadingVeiculos || loadingViagens || loadingEscalasSaude || loadingEscalasMotorista || loadingMedicamentos) {
+  if (loadingUnidades || loadingFuncionarios || loadingVeiculos || loadingViagens || loadingEscalasSaude || loadingEscalasMotorista || loadingMedicamentos || loadingManutencoes) {
     return <Skeleton className="h-screen w-full" />;
   }
 
@@ -272,12 +277,103 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Car className="w-5 h-5" />
+              Status da Frota
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {veiculos.map((veiculo) => {
+                const hoje = new Date();
+                const alertaLicenciamento = veiculo.data_vencimento_licenciamento && 
+                  differenceInDays(new Date(veiculo.data_vencimento_licenciamento), hoje) <= 30;
+                const alertaSeguro = veiculo.data_vencimento_seguro && 
+                  differenceInDays(new Date(veiculo.data_vencimento_seguro), hoje) <= 30;
+                const temAlerta = alertaLicenciamento || alertaSeguro;
+
+                return (
+                  <div key={veiculo.id} className={`p-3 rounded-lg border ${
+                    temAlerta ? 'bg-red-50 border-red-200' : 
+                    veiculo.status === 'ativo' ? 'bg-green-50 border-green-200' : 
+                    veiculo.status === 'manutencao' ? 'bg-yellow-50 border-yellow-200' : 
+                    'bg-gray-50 border-gray-200'
+                  }`}>
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-sm">{veiculo.placa}</p>
+                        <p className="text-xs text-gray-600">{veiculo.modelo}</p>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant={
+                          veiculo.status === 'ativo' ? 'success' :
+                          veiculo.status === 'manutencao' ? 'default' : 'secondary'
+                        } className="text-xs">
+                          {veiculo.status}
+                        </Badge>
+                        {temAlerta && (
+                          <div className="flex items-center gap-1 mt-1 text-red-600">
+                            <AlertTriangle className="w-3 h-3" />
+                            <span className="text-xs">Doc. vencendo</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Wrench className="w-5 h-5" />
+              Manutenções ({periodo === "mes" ? "Mês" : "Ano"})
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-yellow-50 rounded-lg">
+                <div>
+                  <p className="text-sm text-gray-600">Agendadas</p>
+                  <p className="text-2xl font-bold text-yellow-700">
+                    {manutencoes.filter(m => m.status === "agendada").length}
+                  </p>
+                </div>
+                <Calendar className="w-8 h-8 text-yellow-600" />
+              </div>
+              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+                <div>
+                  <p className="text-sm text-gray-600">Em Andamento</p>
+                  <p className="text-2xl font-bold text-blue-700">
+                    {manutencoes.filter(m => m.status === "em_andamento").length}
+                  </p>
+                </div>
+                <Wrench className="w-8 h-8 text-blue-600" />
+              </div>
+              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                <div>
+                  <p className="text-sm text-gray-600">Concluídas</p>
+                  <p className="text-2xl font-bold text-green-700">
+                    {manutencoes.filter(m => m.status === "concluida" && isWithinInterval(new Date(m.data_conclusao || m.data_agendada), periodoRange)).length}
+                  </p>
+                </div>
+                <TrendingUp className="w-8 h-8 text-green-600" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <MapPin className="w-5 h-5" />
-              Resumo de Viagens ({periodo === "mes" ? "Mês" : "Ano"})
+              Viagens ({periodo === "mes" ? "Mês" : "Ano"})
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -309,6 +405,45 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
+
+          <CardContent>
+            <div className="space-y-4">
+              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+                <div>
+                  <p className="text-sm text-gray-600">Total de Medicamentos</p>
+                  <p className="text-2xl font-bold text-green-700">{estatisticas.medicamentosAtivos}</p>
+                </div>
+                <Badge className="bg-green-600 text-white">Ativo</Badge>
+              </div>
+              {estatisticas.medicamentosEstoqueZerado > 0 && (
+                <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
+                  <div>
+                    <p className="text-sm text-gray-600">Estoque Zerado</p>
+                    <p className="text-2xl font-bold text-red-700">{estatisticas.medicamentosEstoqueZerado}</p>
+                  </div>
+                  <AlertTriangle className="w-8 h-8 text-red-600" />
+                </div>
+              )}
+              {estatisticas.medicamentosEstoqueBaixo > 0 && (
+                <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg border border-orange-200">
+                  <div>
+                    <p className="text-sm text-gray-600">Estoque Baixo</p>
+                    <p className="text-2xl font-bold text-orange-700">{estatisticas.medicamentosEstoqueBaixo}</p>
+                  </div>
+                  <AlertTriangle className="w-8 h-8 text-orange-600" />
+                </div>
+              )}
+              {estatisticas.medicamentosEstoqueZerado === 0 && estatisticas.medicamentosEstoqueBaixo === 0 && (
+                <div className="p-4 bg-green-50 rounded-lg text-center">
+                  <p className="text-green-700 font-medium">✓ Todos os estoques normalizados</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -346,6 +481,62 @@ export default function Dashboard() {
               {estatisticas.medicamentosEstoqueZerado === 0 && estatisticas.medicamentosEstoqueBaixo === 0 && (
                 <div className="p-4 bg-green-50 rounded-lg text-center">
                   <p className="text-green-700 font-medium">✓ Todos os estoques normalizados</p>
+                </div>
+              )}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5" />
+              Alertas de Documentos
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {veiculos
+                .filter(v => {
+                  const hoje = new Date();
+                  const alertaLic = v.data_vencimento_licenciamento && differenceInDays(new Date(v.data_vencimento_licenciamento), hoje) <= 30;
+                  const alertaSeg = v.data_vencimento_seguro && differenceInDays(new Date(v.data_vencimento_seguro), hoje) <= 30;
+                  return alertaLic || alertaSeg;
+                })
+                .map(veiculo => {
+                  const hoje = new Date();
+                  const diasLic = veiculo.data_vencimento_licenciamento ? differenceInDays(new Date(veiculo.data_vencimento_licenciamento), hoje) : null;
+                  const diasSeg = veiculo.data_vencimento_seguro ? differenceInDays(new Date(veiculo.data_vencimento_seguro), hoje) : null;
+
+                  return (
+                    <div key={veiculo.id} className="p-3 bg-red-50 border border-red-200 rounded-lg">
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
+                        <div>
+                          <p className="font-medium text-sm">{veiculo.placa} - {veiculo.modelo}</p>
+                          {diasLic !== null && diasLic <= 30 && (
+                            <p className="text-xs text-red-700">
+                              Licenciamento {diasLic <= 0 ? 'vencido' : `vence em ${diasLic} dias`}
+                            </p>
+                          )}
+                          {diasSeg !== null && diasSeg <= 30 && (
+                            <p className="text-xs text-red-700">
+                              Seguro {diasSeg <= 0 ? 'vencido' : `vence em ${diasSeg} dias`}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              {veiculos.filter(v => {
+                const hoje = new Date();
+                const alertaLic = v.data_vencimento_licenciamento && differenceInDays(new Date(v.data_vencimento_licenciamento), hoje) <= 30;
+                const alertaSeg = v.data_vencimento_seguro && differenceInDays(new Date(v.data_vencimento_seguro), hoje) <= 30;
+                return alertaLic || alertaSeg;
+              }).length === 0 && (
+                <div className="p-4 bg-green-50 rounded-lg text-center">
+                  <p className="text-green-700 font-medium">✓ Todos os documentos em dia</p>
                 </div>
               )}
             </div>

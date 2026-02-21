@@ -23,6 +23,8 @@ export default function AdminVeiculos({ canEdit }) {
     unidade_vinculada_id: "",
     km_atual: 0,
     status: "ativo",
+    data_vencimento_licenciamento: "",
+    data_vencimento_seguro: "",
     observacoes: "",
   });
 
@@ -81,6 +83,8 @@ export default function AdminVeiculos({ canEdit }) {
       unidade_vinculada_id: "",
       km_atual: 0,
       status: "ativo",
+      data_vencimento_licenciamento: "",
+      data_vencimento_seguro: "",
       observacoes: "",
     });
     setEditingItem(null);
@@ -158,6 +162,14 @@ export default function AdminVeiculos({ canEdit }) {
                         <SelectItem value="inativo">Inativo</SelectItem>
                       </SelectContent>
                     </Select>
+                  </div>
+                  <div>
+                    <Label>Vencimento Licenciamento</Label>
+                    <Input type="date" value={formData.data_vencimento_licenciamento} onChange={(e) => setFormData({ ...formData, data_vencimento_licenciamento: e.target.value })} />
+                  </div>
+                  <div>
+                    <Label>Vencimento Seguro</Label>
+                    <Input type="date" value={formData.data_vencimento_seguro} onChange={(e) => setFormData({ ...formData, data_vencimento_seguro: e.target.value })} />
                   </div>
                   <div className="col-span-2">
                     <Label>Observações</Label>
