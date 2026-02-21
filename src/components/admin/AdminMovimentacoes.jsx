@@ -6,15 +6,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Trash2 } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Plus, Trash2, History, TrendingDown, TrendingUp, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import HistoricoMedicamento from "./HistoricoMedicamento";
 
 export default function AdminMovimentacoes({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [tipoMovimentacao, setTipoMovimentacao] = useState("entrada");
+  const [medicamentoHistorico, setMedicamentoHistorico] = useState(null);
   const [formData, setFormData] = useState({
     medicamento_id: "",
     tipo_movimentacao: "entrada",
@@ -26,6 +31,9 @@ export default function AdminMovimentacoes({ canEdit }) {
     observacoes: "",
     nota_fiscal: "",
     fornecedor: "",
+    lote_entrada: "",
+    validade_entrada: "",
+    justificativa_ajuste: "",
   });
 
   const queryClient = useQueryClient();
@@ -106,7 +114,7 @@ export default function AdminMovimentacoes({ canEdit }) {
   const resetForm = () => {
     setFormData({
       medicamento_id: "",
-      tipo_movimentacao: "entrada",
+      tipo_movimentacao: tipoMovimentacao,
       quantidade: 0,
       data_movimentacao: format(new Date(), "yyyy-MM-dd"),
       unidade_id: "",
@@ -115,12 +123,21 @@ export default function AdminMovimentacoes({ canEdit }) {
       observacoes: "",
       nota_fiscal: "",
       fornecedor: "",
+      lote_entrada: "",
+      validade_entrada: "",
+      justificativa_ajuste: "",
     });
     setDialogOpen(false);
   };
 
   return (
     <div>
+      <HistoricoMedicamento
+        medicamento={medicamentoHistorico}
+        open={!!medicamentoHistorico}
+        onClose={() => setMedicamentoHistorico(null)}
+      />
+
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Movimentações de Medicamentos</h2>
         {canEdit && (
@@ -130,89 +147,146 @@ export default function AdminMovimentacoes({ canEdit }) {
                 <Plus className="w-4 h-4 mr-2" /> Nova Movimentação
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+            <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
               <DialogHeader>
-                <DialogTitle>Nova Movimentação</DialogTitle>
+                <DialogTitle>Registrar Movimentação de Estoque</DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <Label>Medicamento *</Label>
-                    <Select value={formData.medicamento_id} onValueChange={(value) => setFormData({ ...formData, medicamento_id: value })}>
-                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                      <SelectContent>
-                        {medicamentos.map(m => <SelectItem key={m.id} value={m.id}>{m.nome}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Tipo *</Label>
-                    <Select value={formData.tipo_movimentacao} onValueChange={(value) => setFormData({ ...formData, tipo_movimentacao: value })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="entrada">Entrada</SelectItem>
-                        <SelectItem value="saida">Saída</SelectItem>
-                        <SelectItem value="dispensacao">Dispensação</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Quantidade *</Label>
-                    <Input type="number" value={formData.quantidade} onChange={(e) => setFormData({ ...formData, quantidade: Number(e.target.value) })} required />
-                  </div>
-                  <div>
-                    <Label>Data *</Label>
-                    <Input type="date" value={formData.data_movimentacao} onChange={(e) => setFormData({ ...formData, data_movimentacao: e.target.value })} required />
-                  </div>
-                  <div>
-                    <Label>Unidade</Label>
-                    <Select value={formData.unidade_id} onValueChange={(value) => setFormData({ ...formData, unidade_id: value })}>
-                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                      <SelectContent>
-                        {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Responsável</Label>
-                    <Select value={formData.funcionario_responsavel_id} onValueChange={(value) => setFormData({ ...formData, funcionario_responsavel_id: value })}>
-                      <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
-                      <SelectContent>
-                        {funcionarios.map(f => <SelectItem key={f.id} value={f.id}>{f.nome_completo}</SelectItem>)}
-                      </SelectContent>
-                    </Select>
-                  </div>
+              
+              <Tabs value={tipoMovimentacao} onValueChange={(v) => { setTipoMovimentacao(v); setFormData({ ...formData, tipo_movimentacao: v }); }}>
+                <TabsList className="grid w-full grid-cols-4">
+                  <TabsTrigger value="entrada" className="flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4" /> Entrada
+                  </TabsTrigger>
+                  <TabsTrigger value="saida" className="flex items-center gap-2">
+                    <TrendingDown className="w-4 h-4" /> Saída
+                  </TabsTrigger>
+                  <TabsTrigger value="dispensacao" className="flex items-center gap-2">
+                    <TrendingDown className="w-4 h-4" /> Dispensação
+                  </TabsTrigger>
+                  <TabsTrigger value="ajuste" className="flex items-center gap-2">
+                    <Settings className="w-4 h-4" /> Ajuste
+                  </TabsTrigger>
+                </TabsList>
 
-                  {formData.tipo_movimentacao === "dispensacao" && (
-                    <div>
-                      <Label>Número de Atendimentos</Label>
-                      <Input type="number" value={formData.numero_atendimentos} onChange={(e) => setFormData({ ...formData, numero_atendimentos: Number(e.target.value) })} />
+                <form onSubmit={handleSubmit} className="space-y-4 mt-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-2">
+                      <Label>Medicamento *</Label>
+                      <Select value={formData.medicamento_id} onValueChange={(value) => setFormData({ ...formData, medicamento_id: value })}>
+                        <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                        <SelectContent>
+                          {medicamentos.map(m => (
+                            <SelectItem key={m.id} value={m.id}>
+                              {m.nome} - Estoque: {m.estoque_atual} {m.unidade_medida}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
-                  )}
+                    <div>
+                      <Label>Quantidade *</Label>
+                      <Input type="number" min="0" value={formData.quantidade} onChange={(e) => setFormData({ ...formData, quantidade: Number(e.target.value) })} required />
+                    </div>
+                    <div>
+                      <Label>Data *</Label>
+                      <Input type="date" value={formData.data_movimentacao} onChange={(e) => setFormData({ ...formData, data_movimentacao: e.target.value })} required />
+                    </div>
+                    <div>
+                      <Label>Unidade</Label>
+                      <Select value={formData.unidade_id} onValueChange={(value) => setFormData({ ...formData, unidade_id: value })}>
+                        <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                        <SelectContent>
+                          {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Responsável</Label>
+                      <Select value={formData.funcionario_responsavel_id} onValueChange={(value) => setFormData({ ...formData, funcionario_responsavel_id: value })}>
+                        <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                        <SelectContent>
+                          {funcionarios.map(f => <SelectItem key={f.id} value={f.id}>{f.nome_completo}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
 
-                  {formData.tipo_movimentacao === "entrada" && (
-                    <>
+                  <TabsContent value="entrada" className="space-y-4 mt-0">
+                    <div className="grid grid-cols-2 gap-4 p-4 bg-green-50 rounded-lg border border-green-200">
+                      <div className="col-span-2">
+                        <Label className="text-green-800">Informações da Entrada</Label>
+                      </div>
                       <div>
-                        <Label>Fornecedor</Label>
-                        <Input value={formData.fornecedor} onChange={(e) => setFormData({ ...formData, fornecedor: e.target.value })} />
+                        <Label>Fornecedor *</Label>
+                        <Input value={formData.fornecedor} onChange={(e) => setFormData({ ...formData, fornecedor: e.target.value })} required={tipoMovimentacao === "entrada"} />
                       </div>
                       <div>
                         <Label>Nota Fiscal</Label>
                         <Input value={formData.nota_fiscal} onChange={(e) => setFormData({ ...formData, nota_fiscal: e.target.value })} />
                       </div>
-                    </>
-                  )}
+                      <div>
+                        <Label>Lote *</Label>
+                        <Input value={formData.lote_entrada} onChange={(e) => setFormData({ ...formData, lote_entrada: e.target.value })} required={tipoMovimentacao === "entrada"} placeholder="Número do lote" />
+                      </div>
+                      <div>
+                        <Label>Validade *</Label>
+                        <Input type="date" value={formData.validade_entrada} onChange={(e) => setFormData({ ...formData, validade_entrada: e.target.value })} required={tipoMovimentacao === "entrada"} />
+                      </div>
+                    </div>
+                  </TabsContent>
 
-                  <div className="col-span-2">
-                    <Label>Observações</Label>
-                    <Input value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} />
+                  <TabsContent value="saida" className="space-y-4 mt-0">
+                    <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                      <Label className="text-red-800">Observações da Saída</Label>
+                      <Textarea 
+                        value={formData.observacoes} 
+                        onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} 
+                        placeholder="Motivo da saída, destino, etc."
+                        className="mt-2"
+                      />
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="dispensacao" className="space-y-4 mt-0">
+                    <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="col-span-2">
+                          <Label className="text-blue-800">Informações da Dispensação</Label>
+                        </div>
+                        <div>
+                          <Label>Número de Atendimentos</Label>
+                          <Input type="number" min="0" value={formData.numero_atendimentos} onChange={(e) => setFormData({ ...formData, numero_atendimentos: Number(e.target.value) })} />
+                        </div>
+                        <div>
+                          <Label>Observações</Label>
+                          <Input value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} />
+                        </div>
+                      </div>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="ajuste" className="space-y-4 mt-0">
+                    <div className="p-4 bg-yellow-50 rounded-lg border border-yellow-200">
+                      <Label className="text-yellow-800">Justificativa do Ajuste *</Label>
+                      <Textarea 
+                        value={formData.justificativa_ajuste} 
+                        onChange={(e) => setFormData({ ...formData, justificativa_ajuste: e.target.value })} 
+                        placeholder="Descreva o motivo do ajuste manual (perda, vencimento, erro de contagem, etc.)"
+                        className="mt-2"
+                        required={tipoMovimentacao === "ajuste"}
+                      />
+                      <p className="text-xs text-yellow-700 mt-2">
+                        * Ajustes manuais devem ser justificados adequadamente para auditoria
+                      </p>
+                    </div>
+                  </TabsContent>
+
+                  <div className="flex justify-end gap-3 border-t pt-4">
+                    <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+                    <Button type="submit" className="bg-green-600 hover:bg-green-700">Registrar Movimentação</Button>
                   </div>
-                </div>
-                <div className="flex justify-end gap-3">
-                  <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-                  <Button type="submit" className="bg-green-600 hover:bg-green-700">Registrar</Button>
-                </div>
-              </form>
+                </form>
+              </Tabs>
             </DialogContent>
           </Dialog>
         )}
@@ -227,37 +301,62 @@ export default function AdminMovimentacoes({ canEdit }) {
                 <TableHead>Medicamento</TableHead>
                 <TableHead>Tipo</TableHead>
                 <TableHead>Quantidade</TableHead>
-                <TableHead>Atendimentos</TableHead>
-                <TableHead>Fornecedor/NF</TableHead>
-                {canEdit && <TableHead>Ações</TableHead>}
+                <TableHead>Responsável</TableHead>
+                <TableHead>Detalhes</TableHead>
+                <TableHead>Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell>{format(new Date(item.data_movimentacao), "dd/MM/yyyy")}</TableCell>
-                  <TableCell className="text-sm">{medicamentos.find(m => m.id === item.medicamento_id)?.nome || "N/A"}</TableCell>
-                  <TableCell>
-                    <Badge variant={item.tipo_movimentacao === "entrada" ? "success" : "default"}>
-                      {item.tipo_movimentacao}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="font-medium">{item.quantidade}</TableCell>
-                  <TableCell>{item.numero_atendimentos || "-"}</TableCell>
-                  <TableCell className="text-sm">
-                    {item.fornecedor && <div>{item.fornecedor}</div>}
-                    {item.nota_fiscal && <div className="text-xs text-gray-500">NF: {item.nota_fiscal}</div>}
-                    {!item.fornecedor && !item.nota_fiscal && "-"}
-                  </TableCell>
-                  {canEdit && (
+              {items.map((item) => {
+                const med = medicamentos.find(m => m.id === item.medicamento_id);
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="text-sm">{format(new Date(item.data_movimentacao), "dd/MM/yyyy")}</TableCell>
+                    <TableCell className="font-medium">{med?.nome || "N/A"}</TableCell>
                     <TableCell>
-                      <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir? O estoque será revertido.")) deleteMutation.mutate(item); }}>
-                        <Trash2 className="w-4 h-4 text-red-500" />
-                      </Button>
+                      <Badge variant={
+                        item.tipo_movimentacao === "entrada" ? "success" :
+                        item.tipo_movimentacao === "ajuste" ? "default" : "destructive"
+                      }>
+                        {item.tipo_movimentacao}
+                      </Badge>
                     </TableCell>
-                  )}
-                </TableRow>
-              ))}
+                    <TableCell className="font-medium">
+                      {item.tipo_movimentacao === "entrada" ? "+" : "-"}{item.quantidade}
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {funcionarios.find(f => f.id === item.funcionario_responsavel_id)?.nome_completo || "-"}
+                    </TableCell>
+                    <TableCell className="text-sm max-w-xs">
+                      {item.fornecedor && <div><strong>Fornecedor:</strong> {item.fornecedor}</div>}
+                      {item.lote_entrada && <div><strong>Lote:</strong> {item.lote_entrada}</div>}
+                      {item.justificativa_ajuste && <div className="text-yellow-700"><strong>Ajuste:</strong> {item.justificativa_ajuste}</div>}
+                      {item.numero_atendimentos > 0 && <div>{item.numero_atendimentos} atendimentos</div>}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button 
+                          size="icon" 
+                          variant="ghost"
+                          onClick={() => setMedicamentoHistorico(med)}
+                          title="Ver histórico"
+                        >
+                          <History className="w-4 h-4 text-blue-500" />
+                        </Button>
+                        {canEdit && (
+                          <Button 
+                            size="icon" 
+                            variant="ghost" 
+                            onClick={() => { if (confirm("Deseja excluir? O estoque será revertido.")) deleteMutation.mutate(item); }}
+                          >
+                            <Trash2 className="w-4 h-4 text-red-500" />
+                          </Button>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
             </TableBody>
           </Table>
         </CardContent>
