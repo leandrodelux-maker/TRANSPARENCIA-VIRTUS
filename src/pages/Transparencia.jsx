@@ -132,8 +132,8 @@ export default function Transparencia() {
                 color: activeTab === "funcionarios" ? "#ffffff" : config.cor_texto_abas_inativas || "#16a34a"
               }}>
 
-              <Users className="w-4 h-4" />
-              <span className="hidden sm:inline">Funcionários</span>
+              <Users className="text-emerald-900 lucide lucide-users w-4 h-4" />
+              <span className="text-emerald-900 hidden sm:inline">Funcionários</span>
             </TabsTrigger>
             <TabsTrigger
               value="frota"
