@@ -109,34 +109,33 @@ export default function Transparencia() {
 
               {/* Botões Externos */}
               <div className="flex gap-3">
-              {config.botao1_url &&
-              <Button
-                className="hover:opacity-90"
-                style={{
-                  backgroundColor: config.cor_botoes_header || "#ffffff",
-                  color: config.cor_texto_botoes_header || "#16a34a",
-                  borderColor: config.cor_botoes_header || "#ffffff"
-                }}
-                onClick={() => window.open(config.botao1_url, "_blank")}>
-
-                  {config.botao1_nome}
-                  <ExternalLink className="w-4 h-4 ml-2" />
-                </Button>
-              }
-              {config.botao2_url &&
-              <Button
-                className="hover:opacity-90"
-                style={{
-                  backgroundColor: config.cor_botoes_header || "#ffffff",
-                  color: config.cor_texto_botoes_header || "#16a34a",
-                  borderColor: config.cor_botoes_header || "#ffffff"
-                }}
-                onClick={() => window.open(config.botao2_url, "_blank")}>
-
-                  {config.botao2_nome}
-                  <ExternalLink className="w-4 h-4 ml-2" />
-                </Button>
-              }
+                {config.botao1_url &&
+                  <Button
+                    className="hover:opacity-90"
+                    style={{
+                      backgroundColor: config.cor_botoes_header || "#ffffff",
+                      color: config.cor_texto_botoes_header || "#16a34a",
+                      borderColor: config.cor_botoes_header || "#ffffff"
+                    }}
+                    onClick={() => window.open(config.botao1_url, "_blank")}>
+                    {config.botao1_nome}
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                }
+                {config.botao2_url &&
+                  <Button
+                    className="hover:opacity-90"
+                    style={{
+                      backgroundColor: config.cor_botoes_header || "#ffffff",
+                      color: config.cor_texto_botoes_header || "#16a34a",
+                      borderColor: config.cor_botoes_header || "#ffffff"
+                    }}
+                    onClick={() => window.open(config.botao2_url, "_blank")}>
+                    {config.botao2_nome}
+                    <ExternalLink className="w-4 h-4 ml-2" />
+                  </Button>
+                }
+              </div>
             </div>
           </div>
         </div>
@@ -194,10 +193,10 @@ export default function Transparencia() {
 
               <Pill className="text-green-900 lucide lucide-pill w-4 h-4" />
               <span className="text-green-900 hidden sm:inline">Medicamentos</span>
-              </TabsTrigger>
-              </TabsList>
+            </TabsTrigger>
+          </TabsList>
 
-              <TabsContent value="unidades">
+          <TabsContent value="unidades">
             <UnidadesPublicas />
           </TabsContent>
 
@@ -224,6 +223,6 @@ export default function Transparencia() {
         isOpen={modalPesquisaAberto} 
         onClose={() => setModalPesquisaAberto(false)} 
       />
-    </div>);
-
+    </div>
+  );
 }
