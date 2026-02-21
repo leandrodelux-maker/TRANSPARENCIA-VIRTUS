@@ -14,6 +14,7 @@ import AdminMedicamentos from "../components/admin/AdminMedicamentos";
 import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
 import AdminFinalidades from "../components/admin/AdminFinalidades";
 import AdminManutencoes from "../components/admin/AdminManutencoes";
+import AdminUsuarios from "../components/admin/AdminUsuarios";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -100,7 +101,7 @@ export default function Admin() {
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-10 mb-8">
+          <TabsList className="grid w-full grid-cols-11 mb-8">
             <TabsTrigger
               value="dashboard"
               disabled={!["admin", "coordenador"].includes(user?.role)}
@@ -127,7 +128,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="veiculos"
-              disabled={!hasAccess("frota")}
+              disabled={!hasAccess("veiculos")}
               className="flex items-center gap-2"
             >
               <Car className="w-4 h-4" />
@@ -143,7 +144,7 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="finalidades"
-              disabled={!hasAccess("frota")}
+              disabled={!hasAccess("finalidades")}
               className="flex items-center gap-2"
             >
               <Car className="w-4 h-4" />
@@ -151,11 +152,19 @@ export default function Admin() {
             </TabsTrigger>
             <TabsTrigger
               value="manutencoes"
-              disabled={!hasAccess("frota")}
+              disabled={!hasAccess("manutencoes")}
               className="flex items-center gap-2"
             >
               <Car className="w-4 h-4" />
               <span className="hidden sm:inline">Manutenções</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="usuarios"
+              disabled={user?.role !== "admin"}
+              className="flex items-center gap-2"
+            >
+              <Users className="w-4 h-4" />
+              <span className="hidden sm:inline">Usuários</span>
             </TabsTrigger>
             <TabsTrigger
               value="escalas"
@@ -189,62 +198,74 @@ export default function Admin() {
           </TabsList>
 
           {["admin", "coordenador"].includes(user?.role) && (
-            <TabsContent value="dashboard">
-              <Dashboard />
-            </TabsContent>
+            {hasAccess("dashboard") && (
+              <TabsContent value="dashboard">
+                <Dashboard />
+              </TabsContent>
+            )}
           )}
 
           {hasAccess("unidades") && (
-            <TabsContent value="unidades">
-              <AdminUnidades canEdit={canEdit} />
-            </TabsContent>
+            {hasAccess("unidades") && (
+              <TabsContent value="unidades">
+                <AdminUnidades canEdit={canEdit()} />
+              </TabsContent>
+            )}
           )}
 
           {hasAccess("geral") && (
-            <TabsContent value="funcionarios">
-              <AdminFuncionarios canEdit={canEdit} />
-            </TabsContent>
+            {hasAccess("funcionarios") && (
+              <TabsContent value="funcionarios">
+                <AdminFuncionarios canEdit={canEdit()} />
+              </TabsContent>
+            )}
           )}
 
-          {hasAccess("frota") && (
+          {hasAccess("veiculos") && (
             <TabsContent value="veiculos">
-              <AdminVeiculos canEdit={canEdit} />
+              <AdminVeiculos canEdit={canEdit()} />
             </TabsContent>
           )}
 
-          {hasAccess("frota") && (
+          {hasAccess("viagens") && (
             <TabsContent value="viagens">
-              <AdminViagens canEdit={canEdit} />
+              <AdminViagens canEdit={canEdit()} />
             </TabsContent>
           )}
 
-          {hasAccess("frota") && (
+          {hasAccess("finalidades") && (
             <TabsContent value="finalidades">
-              <AdminFinalidades canEdit={canEdit} />
+              <AdminFinalidades canEdit={canEdit()} />
             </TabsContent>
           )}
 
-          {hasAccess("frota") && (
+          {hasAccess("manutencoes") && (
             <TabsContent value="manutencoes">
-              <AdminManutencoes canEdit={canEdit} />
+              <AdminManutencoes canEdit={canEdit()} />
+            </TabsContent>
+          )}
+
+          {user?.role === "admin" && (
+            <TabsContent value="usuarios">
+              <AdminUsuarios currentUser={user} />
             </TabsContent>
           )}
 
           {hasAccess("escalas") && (
             <TabsContent value="escalas">
-              <AdminEscalas canEdit={canEdit} />
+              <AdminEscalas canEdit={canEdit()} />
             </TabsContent>
           )}
 
-          {hasAccess("farmacia") && (
+          {hasAccess("medicamentos") && (
             <TabsContent value="medicamentos">
-              <AdminMedicamentos canEdit={canEdit} />
+              <AdminMedicamentos canEdit={canEdit()} />
             </TabsContent>
           )}
 
-          {hasAccess("farmacia") && (
+          {hasAccess("movimentacoes") && (
             <TabsContent value="movimentacoes">
-              <AdminMovimentacoes canEdit={canEdit} />
+              <AdminMovimentacoes canEdit={canEdit()} />
             </TabsContent>
           )}
         </Tabs>
