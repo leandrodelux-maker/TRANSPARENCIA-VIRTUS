@@ -1,8 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
@@ -19,6 +19,9 @@ export default function AdminEscalas({ canEdit }) {
   const [tipoEscala, setTipoEscala] = useState("saude");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [paginaAtualSaude, setPaginaAtualSaude] = useState(1);
+  const [paginaAtualMotorista, setPaginaAtualMotorista] = useState(1);
+  const itensPorPagina = 10;
   const [formDataSaude, setFormDataSaude] = useState({
     funcionario_id: "",
     data: format(new Date(), "yyyy-MM-dd"),
@@ -132,6 +135,47 @@ export default function AdminEscalas({ canEdit }) {
       }
     }
   };
+
+  const escalasPorFuncionarioSaude = useMemo(() => {
+    const agrupadas = {};
+    escalasSaude.forEach(escala => {
+      const funcionario = funcionarios.find(f => f.id === escala.funcionario_id);
+      const nomeFunc = funcionario?.nome_completo || "N/A";
+      if (!agrupadas[nomeFunc]) {
+        agrupadas[nomeFunc] = [];
+      }
+      agrupadas[nomeFunc].push(escala);
+    });
+    return Object.entries(agrupadas).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [escalasSaude, funcionarios]);
+
+  const escalasPorFuncionarioMotorista = useMemo(() => {
+    const agrupadas = {};
+    escalasMotorista.forEach(escala => {
+      const funcionario = funcionarios.find(f => f.id === escala.funcionario_id);
+      const nomeFunc = funcionario?.nome_completo || "N/A";
+      if (!agrupadas[nomeFunc]) {
+        agrupadas[nomeFunc] = [];
+      }
+      agrupadas[nomeFunc].push(escala);
+    });
+    return Object.entries(agrupadas).sort((a, b) => a[0].localeCompare(b[0]));
+  }, [escalasMotorista, funcionarios]);
+
+  const escalasSaudePaginadas = useMemo(() => {
+    const inicio = (paginaAtualSaude - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    return escalasPorFuncionarioSaude.slice(inicio, fim);
+  }, [escalasPorFuncionarioSaude, paginaAtualSaude]);
+
+  const escalasMotoristaPaginadas = useMemo(() => {
+    const inicio = (paginaAtualMotorista - 1) * itensPorPagina;
+    const fim = inicio + itensPorPagina;
+    return escalasPorFuncionarioMotorista.slice(inicio, fim);
+  }, [escalasPorFuncionarioMotorista, paginaAtualMotorista]);
+
+  const totalPaginasSaude = Math.ceil(escalasPorFuncionarioSaude.length / itensPorPagina);
+  const totalPaginasMotorista = Math.ceil(escalasPorFuncionarioMotorista.length / itensPorPagina);
 
   const resetForm = () => {
     setFormDataSaude({
@@ -331,120 +375,178 @@ export default function AdminEscalas({ canEdit }) {
         </TabsList>
 
         <TabsContent value="saude">
-          <Card>
-            <CardContent className="p-6">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Profissional</TableHead>
-                    <TableHead>Categoria</TableHead>
-                    <TableHead>Turno</TableHead>
-                    <TableHead>Horário</TableHead>
-                    {canEdit && <TableHead>Ações</TableHead>}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {escalasSaude.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
-                      <TableCell className="text-sm">{funcionarios.find(f => f.id === item.funcionario_id)?.nome_completo || "N/A"}</TableCell>
-                      <TableCell><Badge variant="secondary">{item.categoria}</Badge></TableCell>
-                      <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
-                      <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
-                      {canEdit && (
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button 
-                              size="icon" 
-                              variant="ghost" 
-                              onClick={() => {
-                                setEditingItem(item);
-                                setFormDataSaude({
-                                  funcionario_id: item.funcionario_id,
-                                  data: item.data,
-                                  categoria: item.categoria,
-                                  especialidade: item.especialidade || "",
-                                  turno: item.turno,
-                                  hora_entrada: item.hora_entrada,
-                                  hora_saida: item.hora_saida,
-                                  unidade_id: item.unidade_id,
-                                  observacoes: item.observacoes || "",
-                                });
-                                setTipoEscala("saude");
-                                setDialogOpen(true);
-                              }}
-                            >
-                              <Pencil className="w-4 h-4 text-blue-500" />
-                            </Button>
-                            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteSaudeMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
-                          </div>
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <div className="space-y-4">
+            {escalasSaudePaginadas.map(([nomeFuncionario, escalas]) => (
+              <Card key={nomeFuncionario}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{nomeFuncionario}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Categoria</TableHead>
+                        <TableHead>Turno</TableHead>
+                        <TableHead>Horário</TableHead>
+                        {canEdit && <TableHead>Ações</TableHead>}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {escalas.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
+                          <TableCell><Badge variant="secondary">{item.categoria}</Badge></TableCell>
+                          <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
+                          <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
+                          {canEdit && (
+                            <TableCell>
+                              <div className="flex gap-2">
+                                <Button 
+                                  size="icon" 
+                                  variant="ghost" 
+                                  onClick={() => {
+                                    setEditingItem(item);
+                                    setFormDataSaude({
+                                      funcionario_id: item.funcionario_id,
+                                      data: item.data,
+                                      categoria: item.categoria,
+                                      especialidade: item.especialidade || "",
+                                      turno: item.turno,
+                                      hora_entrada: item.hora_entrada,
+                                      hora_saida: item.hora_saida,
+                                      unidade_id: item.unidade_id,
+                                      observacoes: item.observacoes || "",
+                                    });
+                                    setTipoEscala("saude");
+                                    setDialogOpen(true);
+                                  }}
+                                >
+                                  <Pencil className="w-4 h-4 text-blue-500" />
+                                </Button>
+                                <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteSaudeMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                              </div>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            ))}
+            
+            {totalPaginasSaude > 1 && (
+              <div className="flex items-center justify-center gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setPaginaAtualSaude(p => Math.max(1, p - 1))}
+                  disabled={paginaAtualSaude === 1}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <span className="text-sm text-gray-600">
+                  Página {paginaAtualSaude} de {totalPaginasSaude}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setPaginaAtualSaude(p => Math.min(totalPaginasSaude, p + 1))}
+                  disabled={paginaAtualSaude === totalPaginasSaude}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
+          </div>
         </TabsContent>
 
         <TabsContent value="motorista">
-          <Card>
-            <CardContent className="p-6">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Tipo</TableHead>
-                    <TableHead>Turno</TableHead>
-                    <TableHead>Horário</TableHead>
-                    {canEdit && <TableHead>Ações</TableHead>}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {escalasMotorista.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
-                      <TableCell className="text-sm">{funcionarios.find(f => f.id === item.funcionario_id)?.nome_completo || "N/A"}</TableCell>
-                      <TableCell><Badge variant="secondary">{item.tipo}</Badge></TableCell>
-                      <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
-                      <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
-                      {canEdit && (
-                        <TableCell>
-                          <div className="flex gap-2">
-                            <Button 
-                              size="icon" 
-                              variant="ghost" 
-                              onClick={() => {
-                                setEditingItem(item);
-                                setFormDataMotorista({
-                                  funcionario_id: item.funcionario_id,
-                                  data: item.data,
-                                  tipo: item.tipo,
-                                  turno: item.turno,
-                                  hora_entrada: item.hora_entrada,
-                                  hora_saida: item.hora_saida,
-                                  unidade_id: item.unidade_id,
-                                  observacoes: item.observacoes || "",
-                                });
-                                setTipoEscala("motorista");
-                                setDialogOpen(true);
-                              }}
-                            >
-                              <Pencil className="w-4 h-4 text-blue-500" />
-                            </Button>
-                            <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMotoristaMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
-                          </div>
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          <div className="space-y-4">
+            {escalasMotoristaPaginadas.map(([nomeFuncionario, escalas]) => (
+              <Card key={nomeFuncionario}>
+                <CardHeader>
+                  <CardTitle className="text-lg">{nomeFuncionario}</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Data</TableHead>
+                        <TableHead>Tipo</TableHead>
+                        <TableHead>Turno</TableHead>
+                        <TableHead>Horário</TableHead>
+                        {canEdit && <TableHead>Ações</TableHead>}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {escalas.map((item) => (
+                        <TableRow key={item.id}>
+                          <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
+                          <TableCell><Badge variant="secondary">{item.tipo}</Badge></TableCell>
+                          <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
+                          <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
+                          {canEdit && (
+                            <TableCell>
+                              <div className="flex gap-2">
+                                <Button 
+                                  size="icon" 
+                                  variant="ghost" 
+                                  onClick={() => {
+                                    setEditingItem(item);
+                                    setFormDataMotorista({
+                                      funcionario_id: item.funcionario_id,
+                                      data: item.data,
+                                      tipo: item.tipo,
+                                      turno: item.turno,
+                                      hora_entrada: item.hora_entrada,
+                                      hora_saida: item.hora_saida,
+                                      unidade_id: item.unidade_id,
+                                      observacoes: item.observacoes || "",
+                                    });
+                                    setTipoEscala("motorista");
+                                    setDialogOpen(true);
+                                  }}
+                                >
+                                  <Pencil className="w-4 h-4 text-blue-500" />
+                                </Button>
+                                <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMotoristaMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
+                              </div>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </CardContent>
+              </Card>
+            ))}
+            
+            {totalPaginasMotorista > 1 && (
+              <div className="flex items-center justify-center gap-2">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setPaginaAtualMotorista(p => Math.max(1, p - 1))}
+                  disabled={paginaAtualMotorista === 1}
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </Button>
+                <span className="text-sm text-gray-600">
+                  Página {paginaAtualMotorista} de {totalPaginasMotorista}
+                </span>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setPaginaAtualMotorista(p => Math.min(totalPaginasMotorista, p + 1))}
+                  disabled={paginaAtualMotorista === totalPaginasMotorista}
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </Button>
+              </div>
+            )}
+          </div>
         </TabsContent>
       </Tabs>
     </div>
