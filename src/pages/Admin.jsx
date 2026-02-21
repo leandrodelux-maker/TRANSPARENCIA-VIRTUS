@@ -23,6 +23,7 @@ import AdminRelatorios from "../components/admin/AdminRelatorios";
 import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguracaoTransparencia";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 import AdminOuvidoria from "../components/admin/AdminOuvidoria";
+import AdminPaginas from "../components/admin/AdminPaginas";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
@@ -321,6 +322,10 @@ export default function Admin() {
                       <Settings className="w-4 h-4 mr-2" />
                       Config. Transparência
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setActiveTab("paginas")}>
+                      <FileText className="w-4 h-4 mr-2" />
+                      Páginas CMS
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -382,6 +387,9 @@ export default function Admin() {
               </TabsContent>
               <TabsContent value="config-transparencia">
                 <AdminConfiguracaoTransparencia />
+              </TabsContent>
+              <TabsContent value="paginas">
+                <AdminPaginas canEdit={true} />
               </TabsContent>
             </>
           )}
