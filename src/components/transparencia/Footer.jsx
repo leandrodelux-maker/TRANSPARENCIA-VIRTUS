@@ -6,9 +6,17 @@ export default function Footer({ config = {} }) {
   const secao1Links = config.footer_secao1_links || [];
   const secao2Links = config.footer_secao2_links || [];
   const secao3Links = config.footer_secao3_links || [];
+  const corFundo = config.cor_fundo_footer || "#065f46";
+  const corTexto = config.cor_texto_footer || "#ffffff";
 
   return (
-    <footer className="bg-gradient-to-r from-green-800 to-green-700 text-white mt-16">
+    <footer 
+      className="mt-16"
+      style={{ 
+        background: corFundo,
+        color: corTexto
+      }}
+    >
       {/* Seções de Links */}
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
@@ -117,7 +125,13 @@ export default function Footer({ config = {} }) {
       </div>
 
       {/* Barra Inferior */}
-      <div className="bg-green-900 py-4">
+      <div 
+        className="py-4"
+        style={{
+          backgroundColor: `color-mix(in srgb, ${corFundo} 80%, black)`,
+          color: corTexto
+        }}
+      >
         <div className="max-w-7xl mx-auto px-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm">
             <p className="opacity-90">
