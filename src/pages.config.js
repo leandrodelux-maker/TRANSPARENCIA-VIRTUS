@@ -49,11 +49,13 @@
  */
 import Admin from './pages/Admin';
 import Transparencia from './pages/Transparencia';
+import Registro from './pages/Registro';
 
 
 export const PAGES = {
     "Admin": Admin,
     "Transparencia": Transparencia,
+    "Registro": Registro,
 }
 
 export const pagesConfig = {
