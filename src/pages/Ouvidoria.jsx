@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,18 @@ export default function Ouvidoria() {
   const [manifestacao, setManifestacao] = useState(null);
   const [uploading, setUploading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+
+  const { data: configuracoes = [] } = useQuery({
+    queryKey: ["configuracao-transparencia"],
+    queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
+  });
+
+  const config = configuracoes[0] || {
+    titulo_principal: "Portal de Transparência",
+    subtitulo: "Secretaria de Saúde de Moiporá - GO",
+    cor_fundo_topo: "#16a34a",
+    cor_texto_topo: "#ffffff",
+  };
 
   const [formData, setFormData] = useState({
     tipo: "reclamacao",
@@ -141,7 +153,7 @@ export default function Ouvidoria() {
   return (
     <div className="min-h-screen bg-gray-50">
       <Acessibilidade />
-      <TopNavbar />
+      <TopNavbar config={config} />
       
       <div className="max-w-6xl mx-auto px-4 py-8">
         <div className="mb-8">
@@ -442,7 +454,7 @@ export default function Ouvidoria() {
         </div>
       </div>
 
-      <Footer />
+      <Footer config={config} />
     </div>
   );
 }
