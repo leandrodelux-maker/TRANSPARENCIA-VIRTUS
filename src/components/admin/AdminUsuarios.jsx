@@ -7,11 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { UserPlus, Edit, Trash2, ShieldAlert, Mail, Phone, Calendar } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Check, X, Edit, Clock, AlertCircle, Mail, Phone, Calendar, Shield } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -31,17 +32,15 @@ const MODULOS_SISTEMA = [
 
 export default function AdminUsuarios({ currentUser }) {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [inviteDialogOpen, setInviteDialogOpen] = useState(false);
+  const [approveDialogOpen, setApproveDialogOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("visualizador");
+  const [approvingUser, setApprovingUser] = useState(null);
   const [formData, setFormData] = useState({
-    role: "visualizador",
-    ativo: true,
+    role: "custom",
+    perfil_id: "",
     modulos_permitidos: [],
-    cargo: "",
-    telefone: "",
-    observacoes: "",
+    pode_editar: false,
+    observacoes_admin: "",
   });
 
   const queryClient = useQueryClient();
@@ -53,82 +52,100 @@ export default function AdminUsuarios({ currentUser }) {
       return users.sort((a, b) => {
         if (a.role === "admin" && b.role !== "admin") return -1;
         if (a.role !== "admin" && b.role === "admin") return 1;
+        if (a.status_aprovacao === "pendente" && b.status_aprovacao !== "pendente") return -1;
+        if (a.status_aprovacao !== "pendente" && b.status_aprovacao === "pendente") return 1;
         return a.full_name?.localeCompare(b.full_name);
       });
     },
   });
 
+  const { data: perfis = [] } = useQuery({
+    queryKey: ["perfis"],
+    queryFn: () => base44.entities.PerfilUsuario.filter({ ativo: true }),
+  });
+
+  const aprovarUserMutation = useMutation({
+    mutationFn: async ({ userId, data }) => {
+      await base44.entities.User.update(userId, {
+        ...data,
+        status_aprovacao: "aprovado",
+        ativo: true,
+        data_aprovacao: new Date().toISOString(),
+        aprovado_por: currentUser.email,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
+      toast.success("Usuário aprovado com sucesso!");
+      setApproveDialogOpen(false);
+      setApprovingUser(null);
+    },
+  });
+
+  const rejeitarUserMutation = useMutation({
+    mutationFn: async (userId) => {
+      await base44.entities.User.update(userId, {
+        status_aprovacao: "rejeitado",
+        ativo: false,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
+      toast.success("Solicitação rejeitada");
+    },
+  });
+
   const updateUserMutation = useMutation({
     mutationFn: async ({ userId, data }) => {
-      // Para atualizar outros usuários, precisaria de um endpoint específico
-      // Por enquanto, apenas simulação
-      toast.info("Funcionalidade de editar outros usuários requer implementação backend");
-      return data;
+      return await base44.entities.User.update(userId, data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["usuarios"] });
       toast.success("Usuário atualizado!");
       resetForm();
     },
-    onError: (error) => {
-      toast.error("Erro ao atualizar usuário: " + error.message);
-    },
   });
 
-  const inviteUserMutation = useMutation({
-    mutationFn: async ({ email, role }) => {
-      return await base44.users.inviteUser(email, role);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
-      toast.success("Convite enviado!");
-      setInviteDialogOpen(false);
-      setInviteEmail("");
-      setInviteRole("visualizador");
-    },
-    onError: (error) => {
-      toast.error("Erro ao convidar usuário: " + error.message);
-    },
-  });
-
-  const toggleUserStatus = async (user) => {
-    const novoStatus = !user.ativo;
-    try {
-      // Aqui seria ideal ter um endpoint específico para atualizar outros usuários
-      // Por enquanto, vamos usar o updateMe que só funciona para o próprio usuário
-      toast.info("Funcionalidade de ativar/inativar outros usuários requer implementação backend");
-    } catch (error) {
-      toast.error("Erro ao alterar status: " + error.message);
-    }
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (editingUser) {
-      updateUserMutation.mutate({ userId: editingUser.id, data: formData });
-    }
-  };
-
-  const handleInvite = (e) => {
-    e.preventDefault();
-    if (!inviteEmail) {
-      toast.error("Digite um email válido");
-      return;
-    }
-    inviteUserMutation.mutate({ email: inviteEmail, role: inviteRole });
-  };
-
-  const resetForm = () => {
+  const handleApprove = (user) => {
+    setApprovingUser(user);
     setFormData({
-      role: "visualizador",
-      ativo: true,
+      role: "custom",
+      perfil_id: "",
       modulos_permitidos: [],
-      cargo: "",
-      telefone: "",
-      observacoes: "",
+      pode_editar: false,
+      observacoes_admin: "",
     });
-    setEditingUser(null);
-    setDialogOpen(false);
+    setApproveDialogOpen(true);
+  };
+
+  const handleReject = (userId) => {
+    if (confirm("Rejeitar esta solicitação de acesso?")) {
+      rejeitarUserMutation.mutate(userId);
+    }
+  };
+
+  const handleSubmitApprove = (e) => {
+    e.preventDefault();
+    
+    let finalModulos = formData.modulos_permitidos;
+    if (formData.perfil_id && formData.role === "custom") {
+      const perfil = perfis.find(p => p.id === formData.perfil_id);
+      if (perfil) {
+        finalModulos = perfil.modulos_permitidos;
+        formData.pode_editar = perfil.pode_editar;
+      }
+    }
+
+    aprovarUserMutation.mutate({
+      userId: approvingUser.id,
+      data: {
+        role: formData.role,
+        perfil_id: formData.perfil_id,
+        modulos_permitidos: finalModulos,
+        pode_editar: formData.pode_editar,
+        observacoes_admin: formData.observacoes_admin,
+      },
+    });
   };
 
   const handleEdit = (user) => {
@@ -138,14 +155,60 @@ export default function AdminUsuarios({ currentUser }) {
     }
     setEditingUser(user);
     setFormData({
-      role: user.role || "visualizador",
-      ativo: user.ativo !== false,
+      role: user.role || "custom",
+      perfil_id: user.perfil_id || "",
       modulos_permitidos: user.modulos_permitidos || [],
-      cargo: user.cargo || "",
-      telefone: user.telefone || "",
-      observacoes: user.observacoes || "",
+      pode_editar: user.pode_editar || false,
+      observacoes_admin: user.observacoes_admin || "",
     });
     setDialogOpen(true);
+  };
+
+  const handleSubmitEdit = (e) => {
+    e.preventDefault();
+    
+    let finalModulos = formData.modulos_permitidos;
+    if (formData.perfil_id && formData.role === "custom") {
+      const perfil = perfis.find(p => p.id === formData.perfil_id);
+      if (perfil) {
+        finalModulos = perfil.modulos_permitidos;
+        formData.pode_editar = perfil.pode_editar;
+      }
+    }
+
+    updateUserMutation.mutate({
+      userId: editingUser.id,
+      data: {
+        role: formData.role,
+        perfil_id: formData.perfil_id,
+        modulos_permitidos: finalModulos,
+        pode_editar: formData.pode_editar,
+        observacoes_admin: formData.observacoes_admin,
+      },
+    });
+  };
+
+  const toggleUserStatus = async (user) => {
+    const novoStatus = !user.ativo;
+    try {
+      await base44.entities.User.update(user.id, { ativo: novoStatus });
+      queryClient.invalidateQueries({ queryKey: ["usuarios"] });
+      toast.success(novoStatus ? "Usuário ativado!" : "Usuário desativado!");
+    } catch (error) {
+      toast.error("Erro ao alterar status: " + error.message);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({
+      role: "custom",
+      perfil_id: "",
+      modulos_permitidos: [],
+      pode_editar: false,
+      observacoes_admin: "",
+    });
+    setEditingUser(null);
+    setDialogOpen(false);
   };
 
   const handleModuloToggle = (moduloId) => {
@@ -157,298 +220,473 @@ export default function AdminUsuarios({ currentUser }) {
     }));
   };
 
-  const roleColors = {
-    admin: "bg-red-100 text-red-800 border-red-300",
-    gestor: "bg-blue-100 text-blue-800 border-blue-300",
-    funcionario: "bg-green-100 text-green-800 border-green-300",
-    visualizador: "bg-gray-100 text-gray-800 border-gray-300",
+  const usuariosPendentes = usuarios.filter(u => u.status_aprovacao === "pendente");
+  const usuariosAtivos = usuarios.filter(u => u.status_aprovacao === "aprovado" && u.ativo !== false);
+  const usuariosInativos = usuarios.filter(u => u.ativo === false || u.status_aprovacao === "rejeitado");
+
+  const getPerfilNome = (user) => {
+    if (user.role === "admin") return "Administrador Total";
+    if (user.perfil_id) {
+      const perfil = perfis.find(p => p.id === user.perfil_id);
+      return perfil?.nome || "Perfil Customizado";
+    }
+    return "Perfil Customizado";
   };
 
-  const roleLabels = {
-    admin: "Administrador",
-    gestor: "Gestor",
-    funcionario: "Funcionário",
-    visualizador: "Visualizador",
-  };
+  const renderUserRow = (usuario, showActions = true) => (
+    <TableRow key={usuario.id} className={!usuario.ativo ? "opacity-50" : ""}>
+      <TableCell>
+        <div>
+          <p className="font-medium">{usuario.full_name}</p>
+          {usuario.cargo && <p className="text-xs text-gray-500">{usuario.cargo}</p>}
+          {usuario.setor && <p className="text-xs text-gray-400">{usuario.setor}</p>}
+        </div>
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-1 text-sm">
+          <Mail className="w-3 h-3 text-gray-400" />
+          {usuario.email}
+        </div>
+        {usuario.telefone && (
+          <div className="flex items-center gap-1 text-xs text-gray-500">
+            <Phone className="w-3 h-3" />
+            {usuario.telefone}
+          </div>
+        )}
+      </TableCell>
+      <TableCell>
+        <Badge className={
+          usuario.role === "admin" 
+            ? "bg-red-100 text-red-800 border-red-300"
+            : perfis.find(p => p.id === usuario.perfil_id)
+              ? `bg-${perfis.find(p => p.id === usuario.perfil_id)?.cor || 'blue'}-100 text-${perfis.find(p => p.id === usuario.perfil_id)?.cor || 'blue'}-800`
+              : "bg-gray-100 text-gray-800"
+        }>
+          {getPerfilNome(usuario)}
+        </Badge>
+      </TableCell>
+      <TableCell>
+        {usuario.status_aprovacao === "pendente" && (
+          <Badge className="bg-yellow-100 text-yellow-800">
+            <Clock className="w-3 h-3 mr-1" />
+            Pendente
+          </Badge>
+        )}
+        {usuario.status_aprovacao === "aprovado" && (
+          <Badge variant={usuario.ativo !== false ? "success" : "secondary"}>
+            {usuario.ativo !== false ? "Ativo" : "Inativo"}
+          </Badge>
+        )}
+        {usuario.status_aprovacao === "rejeitado" && (
+          <Badge className="bg-red-100 text-red-800">Rejeitado</Badge>
+        )}
+      </TableCell>
+      <TableCell>
+        {usuario.role === "admin" ? (
+          <Badge className="bg-red-50 text-red-700 border-red-200">Todos</Badge>
+        ) : (
+          <div className="flex flex-wrap gap-1">
+            {(usuario.modulos_permitidos || []).length === 0 ? (
+              <span className="text-xs text-gray-400">Nenhum</span>
+            ) : (
+              <>
+                {usuario.modulos_permitidos.slice(0, 2).map(mod => (
+                  <Badge key={mod} variant="outline" className="text-xs">
+                    {MODULOS_SISTEMA.find(m => m.id === mod)?.nome}
+                  </Badge>
+                ))}
+                {usuario.modulos_permitidos.length > 2 && (
+                  <Badge variant="outline" className="text-xs">
+                    +{usuario.modulos_permitidos.length - 2}
+                  </Badge>
+                )}
+              </>
+            )}
+          </div>
+        )}
+      </TableCell>
+      <TableCell>
+        {showActions && currentUser?.role === "admin" && usuario.id !== currentUser.id && (
+          <div className="flex gap-2">
+            {usuario.status_aprovacao === "pendente" && (
+              <>
+                <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700" onClick={() => handleApprove(usuario)}>
+                  <Check className="w-4 h-4 mr-1" /> Aprovar
+                </Button>
+                <Button size="sm" variant="destructive" onClick={() => handleReject(usuario.id)}>
+                  <X className="w-4 h-4 mr-1" /> Rejeitar
+                </Button>
+              </>
+            )}
+            {usuario.status_aprovacao === "aprovado" && (
+              <>
+                <Button size="icon" variant="ghost" onClick={() => handleEdit(usuario)}>
+                  <Edit className="w-4 h-4" />
+                </Button>
+                <Switch
+                  checked={usuario.ativo !== false}
+                  onCheckedChange={() => toggleUserStatus(usuario)}
+                />
+              </>
+            )}
+          </div>
+        )}
+        {usuario.id === currentUser?.id && (
+          <span className="text-xs text-gray-400">Você</span>
+        )}
+      </TableCell>
+    </TableRow>
+  );
 
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
         <div>
           <h2 className="text-2xl font-bold">Gerenciamento de Usuários</h2>
-          <p className="text-sm text-gray-600">Gerencie usuários, permissões e acessos ao sistema</p>
+          <p className="text-sm text-gray-600">Aprove solicitações e gerencie permissões</p>
         </div>
-        {currentUser?.role === "admin" && (
-          <div className="flex gap-2">
-            <Dialog open={inviteDialogOpen} onOpenChange={setInviteDialogOpen}>
-              <DialogTrigger asChild>
-                <Button className="bg-green-600 hover:bg-green-700">
-                  <UserPlus className="w-4 h-4 mr-2" /> Convidar Usuário
-                </Button>
-              </DialogTrigger>
-              <DialogContent>
-                <DialogHeader>
-                  <DialogTitle>Convidar Novo Usuário</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleInvite} className="space-y-4">
-                  <div>
-                    <Label>Email *</Label>
-                    <Input
-                      type="email"
-                      value={inviteEmail}
-                      onChange={(e) => setInviteEmail(e.target.value)}
-                      placeholder="usuario@exemplo.com"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <Label>Nível de Acesso *</Label>
-                    <Select value={inviteRole} onValueChange={setInviteRole}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="admin">Administrador</SelectItem>
-                        <SelectItem value="gestor">Gestor</SelectItem>
-                        <SelectItem value="funcionario">Funcionário</SelectItem>
-                        <SelectItem value="visualizador">Visualizador</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <div className="mt-2 p-3 bg-gray-50 rounded-lg border">
-                      <p className="text-xs text-gray-700 font-medium mb-1">Permissões deste nível:</p>
-                      {inviteRole === "admin" && (
-                        <ul className="text-xs text-gray-600 space-y-1">
-                          <li>• Acesso total a todos os módulos</li>
-                          <li>• Gerenciar usuários e permissões</li>
-                          <li>• Criar, editar e excluir dados</li>
-                        </ul>
-                      )}
-                      {inviteRole === "gestor" && (
-                        <ul className="text-xs text-gray-600 space-y-1">
-                          <li>• Acesso aos módulos permitidos</li>
-                          <li>• Criar e editar dados</li>
-                          <li>• Não pode gerenciar usuários</li>
-                        </ul>
-                      )}
-                      {inviteRole === "funcionario" && (
-                        <ul className="text-xs text-gray-600 space-y-1">
-                          <li>• Acesso limitado aos módulos permitidos</li>
-                          <li>• Pode editar alguns dados</li>
-                          <li>• Visualização de relatórios</li>
-                        </ul>
-                      )}
-                      {inviteRole === "visualizador" && (
-                        <ul className="text-xs text-gray-600 space-y-1">
-                          <li>• Apenas visualização de dados</li>
-                          <li>• Não pode criar ou editar</li>
-                          <li>• Acesso aos módulos permitidos</li>
-                        </ul>
-                      )}
-                    </div>
-                  </div>
-                  <div className="flex justify-end gap-2">
-                    <Button type="button" variant="outline" onClick={() => setInviteDialogOpen(false)}>
-                      Cancelar
-                    </Button>
-                    <Button type="submit" className="bg-green-600 hover:bg-green-700">
-                      Enviar Convite
-                    </Button>
-                  </div>
-                </form>
-              </DialogContent>
-            </Dialog>
-
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-              <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-                <DialogHeader>
-                  <DialogTitle>Editar Permissões: {editingUser?.full_name}</DialogTitle>
-                </DialogHeader>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Nível de Acesso</Label>
-                      <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="admin">Administrador</SelectItem>
-                          <SelectItem value="gestor">Gestor</SelectItem>
-                          <SelectItem value="funcionario">Funcionário</SelectItem>
-                          <SelectItem value="visualizador">Visualizador</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Cargo</Label>
-                      <Input value={formData.cargo} onChange={(e) => setFormData({ ...formData, cargo: e.target.value })} />
-                    </div>
-                    <div>
-                      <Label>Telefone</Label>
-                      <Input value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} />
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Switch checked={formData.ativo} onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })} />
-                      <Label>Usuário Ativo</Label>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label className="text-base font-semibold mb-3 block">Módulos Permitidos</Label>
-                    {formData.role === "admin" ? (
-                      <div className="p-4 bg-red-50 border border-red-200 rounded-lg">
-                        <p className="text-sm text-red-800 font-medium">
-                          ✓ Administradores têm acesso total a todos os módulos
-                        </p>
-                      </div>
-                    ) : (
-                      <>
-                        <div className="grid grid-cols-2 gap-3 p-4 bg-gray-50 rounded-lg border">
-                          {MODULOS_SISTEMA.map(modulo => (
-                            <div key={modulo.id} className="flex items-center gap-2">
-                              <Switch
-                                checked={formData.modulos_permitidos.includes(modulo.id)}
-                                onCheckedChange={() => handleModuloToggle(modulo.id)}
-                                disabled={formData.role === "admin"}
-                              />
-                              <Label className="cursor-pointer text-sm">{modulo.nome}</Label>
-                            </div>
-                          ))}
-                        </div>
-                        <div className="mt-3 flex gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setFormData({ ...formData, modulos_permitidos: MODULOS_SISTEMA.map(m => m.id) })}
-                          >
-                            Selecionar Todos
-                          </Button>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => setFormData({ ...formData, modulos_permitidos: [] })}
-                          >
-                            Desmarcar Todos
-                          </Button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-
-                  <div>
-                    <Label>Observações</Label>
-                    <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} />
-                  </div>
-
-                  <div className="flex justify-end gap-3">
-                    <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-                    <Button type="submit" className="bg-blue-600 hover:bg-blue-700">Salvar Alterações</Button>
-                  </div>
-                </form>
-              </DialogContent>
-            </Dialog>
-          </div>
-        )}
       </div>
 
-      <Card>
-        <CardContent className="p-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Usuário</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Nível</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Módulos</TableHead>
-                <TableHead>Criado em</TableHead>
-                <TableHead>Ações</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {usuarios.map((usuario) => (
-                <TableRow key={usuario.id} className={!usuario.ativo ? "opacity-50" : ""}>
-                  <TableCell>
+      {usuariosPendentes.length > 0 && (
+        <Card className="mb-6 border-yellow-300 bg-yellow-50">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-yellow-800">
+              <AlertCircle className="w-5 h-5" />
+              {usuariosPendentes.length} Solicitação(ões) Pendente(s)
+            </CardTitle>
+          </CardHeader>
+        </Card>
+      )}
+
+      <Tabs defaultValue="pendentes">
+        <TabsList className="grid w-full grid-cols-3 mb-6">
+          <TabsTrigger value="pendentes">
+            Pendentes ({usuariosPendentes.length})
+          </TabsTrigger>
+          <TabsTrigger value="ativos">
+            Ativos ({usuariosAtivos.length})
+          </TabsTrigger>
+          <TabsTrigger value="inativos">
+            Inativos ({usuariosInativos.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="pendentes">
+          <Card>
+            <CardContent className="p-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Usuário</TableHead>
+                    <TableHead>Email/Contato</TableHead>
+                    <TableHead>Solicitação</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Motivo</TableHead>
+                    <TableHead>Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {usuariosPendentes.map((usuario) => (
+                    <TableRow key={usuario.id}>
+                      <TableCell>
+                        <div>
+                          <p className="font-medium">{usuario.full_name}</p>
+                          {usuario.cargo && <p className="text-xs text-gray-500">{usuario.cargo}</p>}
+                          {usuario.setor && <p className="text-xs text-gray-400">{usuario.setor}</p>}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1 text-sm">
+                          <Mail className="w-3 h-3 text-gray-400" />
+                          {usuario.email}
+                        </div>
+                        {usuario.telefone && (
+                          <div className="flex items-center gap-1 text-xs text-gray-500">
+                            <Phone className="w-3 h-3" />
+                            {usuario.telefone}
+                          </div>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-1 text-xs text-gray-500">
+                          <Calendar className="w-3 h-3" />
+                          {format(new Date(usuario.created_date), "dd/MM/yyyy", { locale: ptBR })}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge className="bg-yellow-100 text-yellow-800">
+                          <Clock className="w-3 h-3 mr-1" />
+                          Aguardando Aprovação
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <p className="text-sm max-w-xs">{usuario.motivo_solicitacao || "-"}</p>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex gap-2">
+                          <Button size="sm" className="bg-green-600 hover:bg-green-700" onClick={() => handleApprove(usuario)}>
+                            <Check className="w-4 h-4 mr-1" /> Aprovar
+                          </Button>
+                          <Button size="sm" variant="destructive" onClick={() => handleReject(usuario.id)}>
+                            <X className="w-4 h-4 mr-1" /> Rejeitar
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                  {usuariosPendentes.length === 0 && (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                        Nenhuma solicitação pendente
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="ativos">
+          <Card>
+            <CardContent className="p-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Usuário</TableHead>
+                    <TableHead>Email/Contato</TableHead>
+                    <TableHead>Perfil</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Módulos</TableHead>
+                    <TableHead>Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {usuariosAtivos.map((usuario) => renderUserRow(usuario))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="inativos">
+          <Card>
+            <CardContent className="p-6">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Usuário</TableHead>
+                    <TableHead>Email/Contato</TableHead>
+                    <TableHead>Perfil</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Módulos</TableHead>
+                    <TableHead>Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {usuariosInativos.map((usuario) => renderUserRow(usuario))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+
+      {/* Dialog Aprovar */}
+      <Dialog open={approveDialogOpen} onOpenChange={setApproveDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Aprovar Usuário: {approvingUser?.full_name}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmitApprove} className="space-y-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <p className="text-sm text-blue-800">
+                <strong>Cargo:</strong> {approvingUser?.cargo}<br />
+                <strong>Setor:</strong> {approvingUser?.setor}<br />
+                <strong>Motivo:</strong> {approvingUser?.motivo_solicitacao}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <Label>Tipo de Acesso</Label>
+                <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="admin">Administrador Total</SelectItem>
+                    <SelectItem value="custom">Perfil Customizado</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {formData.role === "custom" && (
+                <div className="col-span-2">
+                  <Label>Selecionar Perfil</Label>
+                  <Select value={formData.perfil_id} onValueChange={(value) => setFormData({ ...formData, perfil_id: value })}>
+                    <SelectTrigger><SelectValue placeholder="Escolha um perfil..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={null}>Customizar manualmente</SelectItem>
+                      {perfis.map(perfil => (
+                        <SelectItem key={perfil.id} value={perfil.id}>
+                          {perfil.nome} - {perfil.modulos_permitidos?.length || 0} módulos
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {formData.role === "custom" && !formData.perfil_id && (
+                <>
+                  <div className="col-span-2">
+                    <Label className="text-base font-semibold mb-3 block">Módulos Permitidos</Label>
+                    <div className="grid grid-cols-2 gap-3 p-4 bg-gray-50 rounded-lg border">
+                      {MODULOS_SISTEMA.map(modulo => (
+                        <div key={modulo.id} className="flex items-center gap-2">
+                          <Switch
+                            checked={formData.modulos_permitidos.includes(modulo.id)}
+                            onCheckedChange={() => handleModuloToggle(modulo.id)}
+                          />
+                          <Label className="cursor-pointer text-sm">{modulo.nome}</Label>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="col-span-2 flex items-center gap-3">
+                    <Switch
+                      checked={formData.pode_editar}
+                      onCheckedChange={(checked) => setFormData({ ...formData, pode_editar: checked })}
+                    />
                     <div>
-                      <p className="font-medium">{usuario.full_name}</p>
-                      {usuario.cargo && <p className="text-xs text-gray-500">{usuario.cargo}</p>}
+                      <Label>Pode Editar Dados</Label>
+                      <p className="text-xs text-gray-500">Se desmarcado, apenas visualização</p>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1 text-sm">
-                      <Mail className="w-3 h-3 text-gray-400" />
-                      {usuario.email}
+                  </div>
+                </>
+              )}
+
+              <div className="col-span-2">
+                <Label>Observações (opcional)</Label>
+                <Textarea
+                  value={formData.observacoes_admin}
+                  onChange={(e) => setFormData({ ...formData, observacoes_admin: e.target.value })}
+                  placeholder="Notas sobre este usuário..."
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <Button type="button" variant="outline" onClick={() => setApproveDialogOpen(false)}>
+                Cancelar
+              </Button>
+              <Button type="submit" className="bg-green-600 hover:bg-green-700">
+                Aprovar Usuário
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog Editar */}
+      <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Editar Permissões: {editingUser?.full_name}</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleSubmitEdit} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <div className="col-span-2">
+                <Label>Tipo de Acesso</Label>
+                <Select value={formData.role} onValueChange={(value) => setFormData({ ...formData, role: value })}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="admin">Administrador Total</SelectItem>
+                    <SelectItem value="custom">Perfil Customizado</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {formData.role === "custom" && (
+                <div className="col-span-2">
+                  <Label>Selecionar Perfil</Label>
+                  <Select value={formData.perfil_id} onValueChange={(value) => setFormData({ ...formData, perfil_id: value })}>
+                    <SelectTrigger><SelectValue placeholder="Escolha um perfil..." /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value={null}>Customizar manualmente</SelectItem>
+                      {perfis.map(perfil => (
+                        <SelectItem key={perfil.id} value={perfil.id}>
+                          {perfil.nome} - {perfil.modulos_permitidos?.length || 0} módulos
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
+
+              {formData.role === "custom" && !formData.perfil_id && (
+                <>
+                  <div className="col-span-2">
+                    <Label className="text-base font-semibold mb-3 block">Módulos Permitidos</Label>
+                    <div className="grid grid-cols-2 gap-3 p-4 bg-gray-50 rounded-lg border">
+                      {MODULOS_SISTEMA.map(modulo => (
+                        <div key={modulo.id} className="flex items-center gap-2">
+                          <Switch
+                            checked={formData.modulos_permitidos.includes(modulo.id)}
+                            onCheckedChange={() => handleModuloToggle(modulo.id)}
+                          />
+                          <Label className="cursor-pointer text-sm">{modulo.nome}</Label>
+                        </div>
+                      ))}
                     </div>
-                    {usuario.telefone && (
-                      <div className="flex items-center gap-1 text-xs text-gray-500">
-                        <Phone className="w-3 h-3" />
-                        {usuario.telefone}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={roleColors[usuario.role] || roleColors.visualizador}>
-                      {roleLabels[usuario.role] || "Visualizador"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={usuario.ativo !== false ? "success" : "secondary"}>
-                      {usuario.ativo !== false ? "Ativo" : "Inativo"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    {usuario.role === "admin" ? (
-                      <Badge className="bg-red-50 text-red-700 border-red-200">
-                        Todos
-                      </Badge>
-                    ) : (
-                      <div className="flex flex-wrap gap-1">
-                        {(usuario.modulos_permitidos || []).length === 0 ? (
-                          <span className="text-xs text-gray-400">Nenhum</span>
-                        ) : (
-                          usuario.modulos_permitidos.slice(0, 3).map(mod => (
-                            <Badge key={mod} variant="outline" className="text-xs">
-                              {MODULOS_SISTEMA.find(m => m.id === mod)?.nome}
-                            </Badge>
-                          ))
-                        )}
-                        {(usuario.modulos_permitidos || []).length > 3 && (
-                          <Badge variant="outline" className="text-xs">
-                            +{usuario.modulos_permitidos.length - 3}
-                          </Badge>
-                        )}
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1 text-xs text-gray-500">
-                      <Calendar className="w-3 h-3" />
-                      {format(new Date(usuario.created_date), "dd/MM/yyyy", { locale: ptBR })}
+                  </div>
+
+                  <div className="col-span-2 flex items-center gap-3">
+                    <Switch
+                      checked={formData.pode_editar}
+                      onCheckedChange={(checked) => setFormData({ ...formData, pode_editar: checked })}
+                    />
+                    <div>
+                      <Label>Pode Editar Dados</Label>
+                      <p className="text-xs text-gray-500">Se desmarcado, apenas visualização</p>
                     </div>
-                  </TableCell>
-                  <TableCell>
-                    {currentUser?.role === "admin" && usuario.id !== currentUser.id && (
-                      <div className="flex gap-2">
-                        <Button size="icon" variant="ghost" onClick={() => handleEdit(usuario)} title="Editar permissões">
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    )}
-                    {usuario.id === currentUser?.id && (
-                      <span className="text-xs text-gray-400">Você</span>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+                  </div>
+                </>
+              )}
+
+              <div className="col-span-2">
+                <Label>Observações</Label>
+                <Textarea
+                  value={formData.observacoes_admin}
+                  onChange={(e) => setFormData({ ...formData, observacoes_admin: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-3">
+              <Button type="button" variant="outline" onClick={resetForm}>
+                Cancelar
+              </Button>
+              <Button type="submit" className="bg-blue-600 hover:bg-blue-700">
+                Salvar Alterações
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Total de Usuários</p>
-            <p className="text-2xl font-bold">{usuarios.length}</p>
+            <p className="text-sm text-gray-600">Pendentes</p>
+            <p className="text-2xl font-bold text-yellow-600">{usuariosPendentes.length}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-sm text-gray-600">Ativos</p>
+            <p className="text-2xl font-bold text-green-600">{usuariosAtivos.length}</p>
           </CardContent>
         </Card>
         <Card>
@@ -461,18 +699,8 @@ export default function AdminUsuarios({ currentUser }) {
         </Card>
         <Card>
           <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Usuários Ativos</p>
-            <p className="text-2xl font-bold text-green-600">
-              {usuarios.filter(u => u.ativo !== false).length}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Usuários Inativos</p>
-            <p className="text-2xl font-bold text-gray-600">
-              {usuarios.filter(u => u.ativo === false).length}
-            </p>
+            <p className="text-sm text-gray-600">Total</p>
+            <p className="text-2xl font-bold">{usuarios.length}</p>
           </CardContent>
         </Card>
       </div>

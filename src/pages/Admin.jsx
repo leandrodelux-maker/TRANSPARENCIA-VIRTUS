@@ -16,6 +16,7 @@ import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
 import AdminFinalidades from "../components/admin/AdminFinalidades";
 import AdminManutencoes from "../components/admin/AdminManutencoes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
+import AdminPerfis from "../components/admin/AdminPerfis";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 
 export default function Admin() {
@@ -58,7 +59,7 @@ export default function Admin() {
 
   const canEdit = () => {
     if (!user) return false;
-    return user.role === "admin" || user.role === "gestor";
+    return user.role === "admin" || user.pode_editar === true;
   };
 
   if (!user) {
@@ -83,7 +84,7 @@ export default function Admin() {
     );
   }
 
-  if (!["admin", "gestor", "funcionario", "visualizador"].includes(user.role)) {
+  if (!["admin", "custom"].includes(user.role)) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Card className="p-8 text-center">
@@ -113,9 +114,7 @@ export default function Admin() {
                 <p className="text-sm text-green-200">Bem-vindo(a),</p>
                 <p className="font-semibold">{user.full_name}</p>
                 <p className="text-xs text-green-300">
-                  {user.role === "admin" ? "Administrador" : 
-                   user.role === "gestor" ? "Gestor" : 
-                   user.role === "funcionario" ? "Funcionário" : "Visualizador"}
+                  {user.role === "admin" ? "Administrador" : "Usuário"}
                 </p>
               </div>
               <div className="flex flex-col gap-2">
@@ -147,7 +146,7 @@ export default function Admin() {
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-11 mb-8">
+          <TabsList className="grid w-full grid-cols-12 mb-8">
             <TabsTrigger
               value="dashboard"
               disabled={!hasAccess("dashboard")}
@@ -203,6 +202,14 @@ export default function Admin() {
             >
               <Car className="w-4 h-4" />
               <span className="hidden sm:inline">Manutenções</span>
+            </TabsTrigger>
+            <TabsTrigger
+              value="perfis"
+              disabled={user?.role !== "admin"}
+              className="flex items-center gap-2"
+            >
+              <Shield className="w-4 h-4" />
+              <span className="hidden sm:inline">Perfis</span>
             </TabsTrigger>
             <TabsTrigger
               value="usuarios"
@@ -286,9 +293,14 @@ export default function Admin() {
           )}
 
           {user?.role === "admin" && (
-            <TabsContent value="usuarios">
-              <AdminUsuarios currentUser={user} />
-            </TabsContent>
+            <>
+              <TabsContent value="perfis">
+                <AdminPerfis />
+              </TabsContent>
+              <TabsContent value="usuarios">
+                <AdminUsuarios currentUser={user} />
+              </TabsContent>
+            </>
           )}
 
           {hasAccess("escalas") && (
