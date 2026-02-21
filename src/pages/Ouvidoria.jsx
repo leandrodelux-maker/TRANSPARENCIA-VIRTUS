@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCircle } from "lucide-react";
+import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCircle, CheckCircle2, Clock, Shield } from "lucide-react";
 import { toast } from "sonner";
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
@@ -20,6 +20,7 @@ export default function Ouvidoria() {
   const [protocolo, setProtocolo] = useState("");
   const [manifestacao, setManifestacao] = useState(null);
   const [uploading, setUploading] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const [formData, setFormData] = useState({
     tipo: "reclamacao",
@@ -42,9 +43,8 @@ export default function Ouvidoria() {
       });
     },
     onSuccess: (data) => {
-      toast.success(`Manifestação registrada! Protocolo: ${data.protocolo}`);
       setProtocolo(data.protocolo);
-      setActiveTab("consultar");
+      setShowSuccess(true);
       resetForm();
     }
   });
@@ -159,6 +159,55 @@ export default function Ouvidoria() {
                 </TabsList>
 
                 <TabsContent value="nova">
+                  {showSuccess ? (
+                    <div className="text-center py-12 space-y-6">
+                      <div className="flex justify-center">
+                        <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center">
+                          <CheckCircle2 className="w-12 h-12 text-green-600" />
+                        </div>
+                      </div>
+                      
+                      <div>
+                        <h3 className="text-2xl font-bold text-gray-800 mb-2">Obrigado pela sua mensagem!</h3>
+                        <p className="text-gray-600">
+                          Sua solicitação foi recebida com sucesso e será<br />
+                          analisada pela nossa equipe.
+                        </p>
+                      </div>
+
+                      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 max-w-md mx-auto">
+                        <div className="flex items-start gap-3">
+                          <Clock className="w-5 h-5 text-blue-600 mt-0.5 flex-shrink-0" />
+                          <div className="text-left">
+                            <div className="font-semibold text-blue-900 mb-1">Prazo de Resposta</div>
+                            <div className="text-sm text-blue-800">
+                              Conforme a Lei de Acesso à Informação, você receberá retorno em até 20 dias úteis.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="text-sm text-gray-600 bg-gray-50 p-3 rounded-lg max-w-md mx-auto">
+                        <strong>Protocolo:</strong> {protocolo}
+                      </div>
+
+                      <div className="flex gap-3 justify-center pt-4">
+                        <Button 
+                          onClick={() => setShowSuccess(false)}
+                          className="bg-green-700 hover:bg-green-800"
+                        >
+                          <Send className="w-4 h-4 mr-2" />
+                          Enviar nova mensagem
+                        </Button>
+                        <Button 
+                          variant="outline"
+                          onClick={() => setActiveTab("consultar")}
+                        >
+                          Voltar à página inicial
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
                     <div className="text-sm font-semibold mb-3">Registrar Nova Manifestação</div>
 
@@ -266,6 +315,7 @@ export default function Ouvidoria() {
                       {criarManifestacaoMutation.isPending ? "Enviando..." : "Enviar Manifestação"}
                     </Button>
                   </form>
+                  )}
                 </TabsContent>
 
                 <TabsContent value="consultar" className="space-y-4">
@@ -374,6 +424,18 @@ export default function Ouvidoria() {
               <CardContent className="text-sm">
                 <div>Segunda a Sexta-feira</div>
                 <div className="font-semibold">08:00 às 17:00</div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gradient-to-br from-teal-600 to-blue-600 text-white border-0">
+              <CardHeader>
+                <CardTitle className="text-sm flex items-center gap-2">
+                  <Shield className="w-5 h-5" />
+                  Prazo de Resposta
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-sm">
+                <p>Conforme a Lei 12.527/2011, as solicitações de informação serão respondidas em até 20 dias, prorrogáveis por mais 10 dias.</p>
               </CardContent>
             </Card>
           </div>
