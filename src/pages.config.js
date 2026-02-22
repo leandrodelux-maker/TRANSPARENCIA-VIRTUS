@@ -47,21 +47,21 @@
  *
  * The mainPage value must match a key in the PAGES object exactly.
  */
-import Acessibilidade from './pages/Acessibilidade';
 import Admin from './pages/Admin';
-import Ouvidoria from './pages/Ouvidoria';
 import PaginaDinamica from './pages/PaginaDinamica';
 import Registro from './pages/Registro';
 import Transparencia from './pages/Transparencia';
+import Acessibilidade from './pages/Acessibilidade';
+import Ouvidoria from './pages/Ouvidoria';
 
 
 export const PAGES = {
-    "Acessibilidade": Acessibilidade,
     "Admin": Admin,
-    "Ouvidoria": Ouvidoria,
     "PaginaDinamica": PaginaDinamica,
     "Registro": Registro,
     "Transparencia": Transparencia,
+    "Acessibilidade": Acessibilidade,
+    "Ouvidoria": Ouvidoria,
 }
 
 export const pagesConfig = {

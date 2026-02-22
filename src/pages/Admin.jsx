@@ -14,6 +14,7 @@ import AdminViagens from "../components/admin/AdminViagens";
 import AdminEscalas from "../components/admin/AdminEscalas";
 import AdminMedicamentos from "../components/admin/AdminMedicamentos";
 import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
+import ConsultaMedicamentos from "../components/admin/ConsultaMedicamentos";
 import AdminFinalidades from "../components/admin/AdminFinalidades";
 import AdminManutencoes from "../components/admin/AdminManutencoes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
