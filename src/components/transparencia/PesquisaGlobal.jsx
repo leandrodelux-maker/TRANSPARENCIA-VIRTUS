@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Building2, Users, Car, Pill, Calendar, X, MapPin, Phone, Stethoscope, Clock } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Search, Building2, Users, Car, Pill, Calendar, X, MapPin, Phone, Stethoscope, Clock, ExternalLink, FileText } from "lucide-react";
 import { format, startOfMonth, endOfMonth } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
+import Fuse from "fuse.js";
 
 export default function PesquisaGlobal({ isOpen, onClose, onNavigate }) {
   const [termoPesquisa, setTermoPesquisa] = useState("");
