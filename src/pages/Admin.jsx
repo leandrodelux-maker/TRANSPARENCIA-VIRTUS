@@ -227,17 +227,6 @@ export default function Admin() {
                 </Button>
               )}
 
-              {/* Ouvidoria */}
-              <Button
-                variant={activeTab === "ouvidoria" ? "default" : "ghost"}
-                size="sm"
-                onClick={() => setActiveTab("ouvidoria")}
-                className="flex items-center gap-2"
-              >
-                <MessageSquare className="w-4 h-4" />
-                Ouvidoria
-              </Button>
-
               {/* Gestão de Unidades */}
               {(hasAccess("unidades") || hasAccess("funcionarios") || hasAccess("escalas")) && (
                 <DropdownMenu>
@@ -349,6 +338,17 @@ export default function Admin() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+
+              {/* Ouvidoria */}
+              <Button
+                variant={activeTab === "ouvidoria" ? "default" : "ghost"}
+                size="sm"
+                onClick={() => setActiveTab("ouvidoria")}
+                className="flex items-center gap-2"
+              >
+                <MessageSquare className="w-4 h-4" />
+                Ouvidoria
+              </Button>
 
               {/* Admin */}
               {user?.role === "admin" && (
