@@ -142,9 +142,10 @@ export default function AdminConfiguracaoTransparencia() {
       </div>
 
       <Tabs defaultValue="cabecalho" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="cabecalho">Cabeçalho</TabsTrigger>
           <TabsTrigger value="navbar">Navbar Superior</TabsTrigger>
+          <TabsTrigger value="contatos">Contatos</TabsTrigger>
           <TabsTrigger value="footer">Footer</TabsTrigger>
         </TabsList>
 
@@ -584,6 +585,115 @@ export default function AdminConfiguracaoTransparencia() {
                     value={formData.redes_youtube || ""}
                     onChange={(e) => setFormData({ ...formData, redes_youtube: e.target.value })}
                     placeholder="https://youtube.com/..."
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="contatos" className="mt-6">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Telefones */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Telefones de Contato</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Telefone Principal</Label>
+                  <Input
+                    value={formData.contato_telefone_principal || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_telefone_principal: e.target.value })}
+                    placeholder="(62) 3000-0000"
+                  />
+                </div>
+
+                <div>
+                  <Label>Telefone da Ouvidoria</Label>
+                  <Input
+                    value={formData.contato_telefone_ouvidoria || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_telefone_ouvidoria: e.target.value })}
+                    placeholder="136"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* E-mails */}
+            <Card>
+              <CardHeader>
+                <CardTitle>E-mails de Contato</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>E-mail Principal</Label>
+                  <Input
+                    value={formData.contato_email_principal || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_email_principal: e.target.value })}
+                    placeholder="contato@municipio.go.gov.br"
+                  />
+                </div>
+
+                <div>
+                  <Label>E-mail da Ouvidoria</Label>
+                  <Input
+                    value={formData.contato_email_ouvidoria || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_email_ouvidoria: e.target.value })}
+                    placeholder="ouvidoria@municipio.go.gov.br"
+                  />
+                </div>
+
+                <div>
+                  <Label>E-mail de Acessibilidade</Label>
+                  <Input
+                    value={formData.contato_email_acessibilidade || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_email_acessibilidade: e.target.value })}
+                    placeholder="acessibilidade@municipio.go.gov.br"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Endereço e Horário */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Endereço</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label>Endereço Completo</Label>
+                  <Input
+                    value={formData.contato_endereco || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_endereco: e.target.value })}
+                    placeholder="Rua Principal, 123 - Centro"
+                  />
+                </div>
+
+                <div>
+                  <Label>Cidade - Estado</Label>
+                  <Input
+                    value={formData.contato_cidade || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_cidade: e.target.value })}
+                    placeholder="Moiporá - GO"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Horário */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Horário de Atendimento</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div>
+                  <Label>Horário</Label>
+                  <Textarea
+                    value={formData.contato_horario_atendimento || ""}
+                    onChange={(e) => setFormData({ ...formData, contato_horario_atendimento: e.target.value })}
+                    placeholder="Segunda a Sexta-feira&#10;08:00 às 17:00"
+                    rows={3}
                   />
                 </div>
               </CardContent>

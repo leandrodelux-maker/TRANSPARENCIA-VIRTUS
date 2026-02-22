@@ -222,20 +222,24 @@ export default function Acessibilidade() {
                 a experiência de navegação neste portal, entre em contato conosco:
               </p>
               <div className="grid md:grid-cols-2 gap-4 mt-4">
-                <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg">
-                  <Mail className="w-5 h-5 text-green-700 mt-1" />
-                  <div>
-                    <p className="font-semibold">E-mail</p>
-                    <p className="text-sm">acessibilidade@moipora.go.gov.br</p>
+                {config.contato_email_acessibilidade && (
+                  <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg">
+                    <Mail className="w-5 h-5 text-green-700 mt-1" />
+                    <div>
+                      <p className="font-semibold">E-mail</p>
+                      <p className="text-sm">{config.contato_email_acessibilidade}</p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg">
-                  <Phone className="w-5 h-5 text-green-700 mt-1" />
-                  <div>
-                    <p className="font-semibold">Telefone</p>
-                    <p className="text-sm">(64) 3000-0000</p>
+                )}
+                {config.contato_telefone_principal && (
+                  <div className="flex items-start gap-3 p-4 bg-green-50 rounded-lg">
+                    <Phone className="w-5 h-5 text-green-700 mt-1" />
+                    <div>
+                      <p className="font-semibold">Telefone</p>
+                      <p className="text-sm">{config.contato_telefone_principal}</p>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </CardContent>
           </Card>
