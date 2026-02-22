@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminViagens({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -54,9 +55,18 @@ export default function AdminViagens({ canEdit }) {
       const km_rodados = data.km_final - data.km_inicial;
       return base44.entities.ViagemVeiculo.create({ ...data, km_rodados });
     },
-    onSuccess: () => {
+    onSuccess: async (newViagem, variables) => {
       queryClient.invalidateQueries({ queryKey: ["viagens"] });
       toast.success("Viagem registrada!");
+      const veiculo = veiculos.find(v => v.id === variables.veiculo_id);
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "viagens",
+        entidade: "ViagemVeiculo",
+        registro_id: newViagem.id,
+        registro_descricao: `${veiculo?.placa || 'Veículo'} - ${variables.destino}`,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
@@ -66,18 +76,38 @@ export default function AdminViagens({ canEdit }) {
       const km_rodados = data.km_final - data.km_inicial;
       return base44.entities.ViagemVeiculo.update(id, { ...data, km_rodados });
     },
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["viagens"] });
       toast.success("Viagem atualizada!");
+      const veiculo = veiculos.find(v => v.id === data.veiculo_id);
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "viagens",
+        entidade: "ViagemVeiculo",
+        registro_id: id,
+        registro_descricao: `${veiculo?.placa || 'Veículo'} - ${data.destino}`,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.ViagemVeiculo.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const viagemExcluida = items.find(v => v.id === id);
+      const veiculo = veiculos.find(v => v.id === viagemExcluida?.veiculo_id);
       queryClient.invalidateQueries({ queryKey: ["viagens"] });
       toast.success("Viagem excluída!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "viagens",
+        entidade: "ViagemVeiculo",
+        registro_id: id,
+        registro_descricao: viagemExcluida ? `${veiculo?.placa || 'Veículo'} - ${viagemExcluida.destino}` : "Viagem",
+        dados_anteriores: viagemExcluida
+      });
     },
   });
 

@@ -13,6 +13,7 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import AlertasMedicamentos from "./AlertasMedicamentos";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminMedicamentos({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -38,27 +39,53 @@ export default function AdminMedicamentos({ canEdit }) {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Medicamento.create(data),
-    onSuccess: () => {
+    onSuccess: async (newMed, variables) => {
       queryClient.invalidateQueries({ queryKey: ["medicamentos"] });
       toast.success("Medicamento criado!");
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "medicamentos",
+        entidade: "Medicamento",
+        registro_id: newMed.id,
+        registro_descricao: variables.nome,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Medicamento.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["medicamentos"] });
       toast.success("Medicamento atualizado!");
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "medicamentos",
+        entidade: "Medicamento",
+        registro_id: id,
+        registro_descricao: data.nome,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Medicamento.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const medExcluido = items.find(m => m.id === id);
       queryClient.invalidateQueries({ queryKey: ["medicamentos"] });
       toast.success("Medicamento excluído!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "medicamentos",
+        entidade: "Medicamento",
+        registro_id: id,
+        registro_descricao: medExcluido?.nome || "Medicamento",
+        dados_anteriores: medExcluido
+      });
     },
   });
 

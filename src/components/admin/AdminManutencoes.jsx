@@ -15,6 +15,7 @@ import { Plus, Wrench, History, Pencil, Trash2, AlertCircle } from "lucide-react
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminManutencoes({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -53,27 +54,56 @@ export default function AdminManutencoes({ canEdit }) {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.ManutencaoVeiculo.create(data),
-    onSuccess: () => {
+    onSuccess: async (newMan, variables) => {
       queryClient.invalidateQueries({ queryKey: ["manutencoes"] });
       toast.success("Manutenção registrada!");
+      const veiculo = veiculos.find(v => v.id === variables.veiculo_id);
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "manutencoes",
+        entidade: "ManutencaoVeiculo",
+        registro_id: newMan.id,
+        registro_descricao: `${veiculo?.placa || 'Veículo'} - ${variables.descricao}`,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.ManutencaoVeiculo.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["manutencoes"] });
       toast.success("Manutenção atualizada!");
+      const veiculo = veiculos.find(v => v.id === data.veiculo_id);
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "manutencoes",
+        entidade: "ManutencaoVeiculo",
+        registro_id: id,
+        registro_descricao: `${veiculo?.placa || 'Veículo'} - ${data.descricao}`,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.ManutencaoVeiculo.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const manExcluida = manutencoes.find(m => m.id === id);
+      const veiculo = veiculos.find(v => v.id === manExcluida?.veiculo_id);
       queryClient.invalidateQueries({ queryKey: ["manutencoes"] });
       toast.success("Manutenção excluída!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "manutencoes",
+        entidade: "ManutencaoVeiculo",
+        registro_id: id,
+        registro_descricao: manExcluida ? `${veiculo?.placa || 'Veículo'} - ${manExcluida.descricao}` : "Manutenção",
+        dados_anteriores: manExcluida
+      });
     },
   });
 

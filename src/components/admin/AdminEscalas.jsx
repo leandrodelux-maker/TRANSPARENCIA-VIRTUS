@@ -14,6 +14,7 @@ import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminEscalas({ canEdit }) {
   const [tipoEscala, setTipoEscala] = useState("saude");
@@ -69,53 +70,111 @@ export default function AdminEscalas({ canEdit }) {
 
   const createSaudeMutation = useMutation({
     mutationFn: (data) => base44.entities.EscalaSaude.create(data),
-    onSuccess: () => {
+    onSuccess: async (newEscala, variables) => {
       queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
       toast.success("Escala criada!");
+      const func = funcionarios.find(f => f.id === variables.funcionario_id);
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "escalas",
+        entidade: "EscalaSaude",
+        registro_id: newEscala.id,
+        registro_descricao: `${func?.nome_completo || 'Profissional'} - ${variables.data}`,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const createMotoristaMutation = useMutation({
     mutationFn: (data) => base44.entities.EscalaMotoristaGuarda.create(data),
-    onSuccess: () => {
+    onSuccess: async (newEscala, variables) => {
       queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
       toast.success("Escala criada!");
+      const func = funcionarios.find(f => f.id === variables.funcionario_id);
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "escalas",
+        entidade: "EscalaMotoristaGuarda",
+        registro_id: newEscala.id,
+        registro_descricao: `${func?.nome_completo || 'Profissional'} - ${variables.data}`,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateSaudeMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.EscalaSaude.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
       toast.success("Escala atualizada!");
+      const func = funcionarios.find(f => f.id === data.funcionario_id);
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "escalas",
+        entidade: "EscalaSaude",
+        registro_id: id,
+        registro_descricao: `${func?.nome_completo || 'Profissional'} - ${data.data}`,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const updateMotoristaMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.EscalaMotoristaGuarda.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
       toast.success("Escala atualizada!");
+      const func = funcionarios.find(f => f.id === data.funcionario_id);
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "escalas",
+        entidade: "EscalaMotoristaGuarda",
+        registro_id: id,
+        registro_descricao: `${func?.nome_completo || 'Profissional'} - ${data.data}`,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteSaudeMutation = useMutation({
     mutationFn: (id) => base44.entities.EscalaSaude.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const escalaExcluida = escalasSaude.find(e => e.id === id);
+      const func = funcionarios.find(f => f.id === escalaExcluida?.funcionario_id);
       queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
       toast.success("Escala excluída!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "escalas",
+        entidade: "EscalaSaude",
+        registro_id: id,
+        registro_descricao: escalaExcluida ? `${func?.nome_completo || 'Profissional'} - ${escalaExcluida.data}` : "Escala",
+        dados_anteriores: escalaExcluida
+      });
     },
   });
 
   const deleteMotoristaMutation = useMutation({
     mutationFn: (id) => base44.entities.EscalaMotoristaGuarda.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const escalaExcluida = escalasMotorista.find(e => e.id === id);
+      const func = funcionarios.find(f => f.id === escalaExcluida?.funcionario_id);
       queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
       toast.success("Escala excluída!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "escalas",
+        entidade: "EscalaMotoristaGuarda",
+        registro_id: id,
+        registro_descricao: escalaExcluida ? `${func?.nome_completo || 'Profissional'} - ${escalaExcluida.data}` : "Escala",
+        dados_anteriores: escalaExcluida
+      });
     },
   });
 

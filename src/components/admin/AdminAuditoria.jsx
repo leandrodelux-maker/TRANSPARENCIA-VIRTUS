@@ -9,8 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Shield, Search, Calendar, User, FileText, Eye, Filter, Download } from "lucide-react";
-import { format } from "date-fns";
+import { Shield, Search, Calendar, User, FileText, Eye, Filter, Download, Clock } from "lucide-react";
+import { format, startOfDay, endOfDay, subDays, subWeeks, subMonths, startOfWeek, startOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 const MODULOS = [
@@ -39,17 +39,68 @@ const ACOES = [
   { value: "desativar", label: "Desativar" },
 ];
 
+const PERIODOS = [
+  { value: "todos", label: "Todos" },
+  { value: "hoje", label: "Hoje" },
+  { value: "ontem", label: "Ontem" },
+  { value: "ultimos7dias", label: "Últimos 7 dias" },
+  { value: "ultimos30dias", label: "Últimos 30 dias" },
+  { value: "estasemana", label: "Esta semana" },
+  { value: "estemes", label: "Este mês" },
+  { value: "personalizado", label: "Personalizado" },
+];
+
 export default function AdminAuditoria() {
   const [filtros, setFiltros] = useState({
     modulo: "todos",
     acao: "todas",
     usuario: "",
+    periodo: "todos",
     dataInicio: "",
     dataFim: "",
     busca: "",
   });
   const [detalhesOpen, setDetalhesOpen] = useState(false);
   const [logSelecionado, setLogSelecionado] = useState(null);
+
+  const aplicarPeriodo = (periodo) => {
+    const hoje = new Date();
+    let dataInicio = "";
+    let dataFim = "";
+
+    switch (periodo) {
+      case "hoje":
+        dataInicio = format(startOfDay(hoje), "yyyy-MM-dd");
+        dataFim = format(endOfDay(hoje), "yyyy-MM-dd");
+        break;
+      case "ontem":
+        const ontem = subDays(hoje, 1);
+        dataInicio = format(startOfDay(ontem), "yyyy-MM-dd");
+        dataFim = format(endOfDay(ontem), "yyyy-MM-dd");
+        break;
+      case "ultimos7dias":
+        dataInicio = format(subDays(hoje, 7), "yyyy-MM-dd");
+        dataFim = format(hoje, "yyyy-MM-dd");
+        break;
+      case "ultimos30dias":
+        dataInicio = format(subDays(hoje, 30), "yyyy-MM-dd");
+        dataFim = format(hoje, "yyyy-MM-dd");
+        break;
+      case "estasemana":
+        dataInicio = format(startOfWeek(hoje, { weekStartsOn: 0 }), "yyyy-MM-dd");
+        dataFim = format(hoje, "yyyy-MM-dd");
+        break;
+      case "estemes":
+        dataInicio = format(startOfMonth(hoje), "yyyy-MM-dd");
+        dataFim = format(hoje, "yyyy-MM-dd");
+        break;
+      default:
+        dataInicio = "";
+        dataFim = "";
+    }
+
+    setFiltros(prev => ({ ...prev, periodo, dataInicio, dataFim }));
+  };
 
   const { data: logs = [], isLoading } = useQuery({
     queryKey: ["auditoria", filtros],
@@ -64,7 +115,7 @@ export default function AdminAuditoria() {
         query.acao = filtros.acao;
       }
 
-      const logs = await base44.entities.LogAuditoria.filter(query, "-created_date", 500);
+      const logs = await base44.entities.LogAuditoria.filter(query, "-created_date", 1000);
       
       let filtrados = logs;
 
@@ -104,18 +155,26 @@ export default function AdminAuditoria() {
   });
 
   const exportarCSV = () => {
-    const headers = ["Data/Hora", "Usuário", "Ação", "Módulo", "Registro", "Detalhes"];
+    const headers = ["Data/Hora", "Usuário", "Email", "Ação", "Módulo", "Registro", "Entidade", "Detalhes", "Dados Anteriores", "Dados Novos"];
     const rows = logs.map(log => [
       format(new Date(log.created_date), "dd/MM/yyyy HH:mm:ss", { locale: ptBR }),
       log.usuario_nome,
+      log.usuario_email,
       log.acao,
       log.modulo,
       log.registro_descricao || log.registro_id,
+      log.entidade,
       log.detalhes || "",
+      log.dados_anteriores ? JSON.stringify(log.dados_anteriores) : "",
+      log.dados_novos ? JSON.stringify(log.dados_novos) : "",
     ]);
 
-    const csv = [headers, ...rows].map(row => row.join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv" });
+    const csvContent = [headers, ...rows]
+      .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
+    
+    const BOM = "\uFEFF";
+    const blob = new Blob([BOM + csvContent], { type: "text/csv;charset=utf-8;" });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
@@ -128,6 +187,7 @@ export default function AdminAuditoria() {
       modulo: "todos",
       acao: "todas",
       usuario: "",
+      periodo: "todos",
       dataInicio: "",
       dataFim: "",
       busca: "",
@@ -150,6 +210,58 @@ export default function AdminAuditoria() {
       desativar: "bg-gray-100 text-gray-800 border-gray-300",
     };
     return colors[acao] || "bg-gray-100 text-gray-800";
+  };
+
+  const renderComparacao = (dadosAnteriores, dadosNovos) => {
+    if (!dadosAnteriores || !dadosNovos) return null;
+
+    const camposAlterados = {};
+    Object.keys(dadosNovos).forEach(key => {
+      if (JSON.stringify(dadosAnteriores[key]) !== JSON.stringify(dadosNovos[key])) {
+        camposAlterados[key] = {
+          antes: dadosAnteriores[key],
+          depois: dadosNovos[key]
+        };
+      }
+    });
+
+    if (Object.keys(camposAlterados).length === 0) return null;
+
+    return (
+      <div className="space-y-3">
+        {Object.entries(camposAlterados).map(([campo, valores]) => (
+          <Card key={campo} className="bg-gray-50">
+            <CardContent className="p-4">
+              <div className="flex items-center gap-2 mb-2">
+                <Badge variant="outline" className="font-mono text-xs">{campo}</Badge>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label className="text-xs text-red-600 mb-1 block">Antes</Label>
+                  <div className="bg-red-50 border border-red-200 rounded p-2 text-sm">
+                    {typeof valores.antes === 'object' ? (
+                      <pre className="text-xs overflow-auto">{JSON.stringify(valores.antes, null, 2)}</pre>
+                    ) : (
+                      <span>{String(valores.antes || '-')}</span>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <Label className="text-xs text-green-600 mb-1 block">Depois</Label>
+                  <div className="bg-green-50 border border-green-200 rounded p-2 text-sm">
+                    {typeof valores.depois === 'object' ? (
+                      <pre className="text-xs overflow-auto">{JSON.stringify(valores.depois, null, 2)}</pre>
+                    ) : (
+                      <span>{String(valores.depois || '-')}</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    );
   };
 
   const estatisticas = {
@@ -223,76 +335,101 @@ export default function AdminAuditoria() {
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="space-y-4">
+            {/* Filtros rápidos de período */}
             <div>
-              <Label>Módulo</Label>
-              <Select value={filtros.modulo} onValueChange={(value) => setFiltros({ ...filtros, modulo: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {MODULOS.map(mod => (
-                    <SelectItem key={mod.value} value={mod.value}>{mod.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <Label className="mb-2 block">Período</Label>
+              <div className="flex flex-wrap gap-2">
+                {PERIODOS.map(p => (
+                  <Button
+                    key={p.value}
+                    size="sm"
+                    variant={filtros.periodo === p.value ? "default" : "outline"}
+                    onClick={() => aplicarPeriodo(p.value)}
+                    className="gap-1"
+                  >
+                    <Clock className="w-3 h-3" />
+                    {p.label}
+                  </Button>
+                ))}
+              </div>
             </div>
 
-            <div>
-              <Label>Ação</Label>
-              <Select value={filtros.acao} onValueChange={(value) => setFiltros({ ...filtros, acao: value })}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {ACOES.map(acao => (
-                    <SelectItem key={acao.value} value={acao.value}>{acao.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <Label>Módulo</Label>
+                <Select value={filtros.modulo} onValueChange={(value) => setFiltros({ ...filtros, modulo: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {MODULOS.map(mod => (
+                      <SelectItem key={mod.value} value={mod.value}>{mod.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Ação</Label>
+                <Select value={filtros.acao} onValueChange={(value) => setFiltros({ ...filtros, acao: value })}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ACOES.map(acao => (
+                      <SelectItem key={acao.value} value={acao.value}>{acao.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label>Usuário</Label>
+                <Input
+                  placeholder="Nome ou email..."
+                  value={filtros.usuario}
+                  onChange={(e) => setFiltros({ ...filtros, usuario: e.target.value })}
+                />
+              </div>
+
+              {filtros.periodo === "personalizado" && (
+                <>
+                  <div>
+                    <Label>Data Início</Label>
+                    <Input
+                      type="date"
+                      value={filtros.dataInicio}
+                      onChange={(e) => setFiltros({ ...filtros, dataInicio: e.target.value })}
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Data Fim</Label>
+                    <Input
+                      type="date"
+                      value={filtros.dataFim}
+                      onChange={(e) => setFiltros({ ...filtros, dataFim: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
+              <div>
+                <Label>Busca Geral</Label>
+                <Input
+                  placeholder="Buscar em registros..."
+                  value={filtros.busca}
+                  onChange={(e) => setFiltros({ ...filtros, busca: e.target.value })}
+                />
+              </div>
             </div>
 
-            <div>
-              <Label>Usuário</Label>
-              <Input
-                placeholder="Nome ou email..."
-                value={filtros.usuario}
-                onChange={(e) => setFiltros({ ...filtros, usuario: e.target.value })}
-              />
+            <div className="flex justify-end mt-4">
+              <Button variant="outline" onClick={limparFiltros}>
+                Limpar Filtros
+              </Button>
             </div>
-
-            <div>
-              <Label>Data Início</Label>
-              <Input
-                type="date"
-                value={filtros.dataInicio}
-                onChange={(e) => setFiltros({ ...filtros, dataInicio: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <Label>Data Fim</Label>
-              <Input
-                type="date"
-                value={filtros.dataFim}
-                onChange={(e) => setFiltros({ ...filtros, dataFim: e.target.value })}
-              />
-            </div>
-
-            <div>
-              <Label>Busca Geral</Label>
-              <Input
-                placeholder="Buscar em registros..."
-                value={filtros.busca}
-                onChange={(e) => setFiltros({ ...filtros, busca: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <div className="flex justify-end mt-4">
-            <Button variant="outline" onClick={limparFiltros}>
-              Limpar Filtros
-            </Button>
           </div>
         </CardContent>
       </Card>
@@ -313,7 +450,6 @@ export default function AdminAuditoria() {
                   <TableHead>Ação</TableHead>
                   <TableHead>Módulo</TableHead>
                   <TableHead>Registro</TableHead>
-                  <TableHead>IP</TableHead>
                   <TableHead>Ações</TableHead>
                 </TableRow>
               </TableHeader>
@@ -355,9 +491,6 @@ export default function AdminAuditoria() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <span className="text-xs text-gray-500">{log.ip_address || "-"}</span>
-                    </TableCell>
-                    <TableCell>
                       <Button
                         size="sm"
                         variant="ghost"
@@ -376,7 +509,7 @@ export default function AdminAuditoria() {
 
       {/* Dialog de Detalhes */}
       <Dialog open={detalhesOpen} onOpenChange={setDetalhesOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="w-5 h-5" />
@@ -430,8 +563,8 @@ export default function AdminAuditoria() {
 
                 <Card>
                   <CardContent className="p-4">
-                    <Label className="text-xs text-gray-500">IP Address</Label>
-                    <p className="text-sm font-medium">{logSelecionado.ip_address || "N/A"}</p>
+                    <Label className="text-xs text-gray-500">Entidade</Label>
+                    <p className="text-sm font-medium">{logSelecionado.entidade}</p>
                   </CardContent>
                 </Card>
               </div>
@@ -446,43 +579,33 @@ export default function AdminAuditoria() {
               )}
 
               {logSelecionado.acao === "editar" && (
-                <div className="grid grid-cols-2 gap-4">
-                  {logSelecionado.dados_anteriores && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-sm">Dados Anteriores</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <pre className="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-64">
-                          {JSON.stringify(logSelecionado.dados_anteriores, null, 2)}
-                        </pre>
-                      </CardContent>
-                    </Card>
-                  )}
-
-                  {logSelecionado.dados_novos && (
-                    <Card>
-                      <CardHeader>
-                        <CardTitle className="text-sm">Dados Novos</CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <pre className="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-64">
-                          {JSON.stringify(logSelecionado.dados_novos, null, 2)}
-                        </pre>
-                      </CardContent>
-                    </Card>
-                  )}
+                <div>
+                  <h3 className="font-semibold mb-3">Alterações Realizadas</h3>
+                  {renderComparacao(logSelecionado.dados_anteriores, logSelecionado.dados_novos)}
                 </div>
               )}
 
-              {(logSelecionado.acao === "criar" || logSelecionado.acao === "excluir") && logSelecionado.dados_novos && (
+              {(logSelecionado.acao === "criar" && logSelecionado.dados_novos) && (
                 <Card>
                   <CardHeader>
-                    <CardTitle className="text-sm">Dados do Registro</CardTitle>
+                    <CardTitle className="text-sm">Dados do Registro Criado</CardTitle>
                   </CardHeader>
                   <CardContent>
                     <pre className="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-64">
                       {JSON.stringify(logSelecionado.dados_novos, null, 2)}
+                    </pre>
+                  </CardContent>
+                </Card>
+              )}
+
+              {(logSelecionado.acao === "excluir" && logSelecionado.dados_anteriores) && (
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="text-sm">Dados do Registro Excluído</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <pre className="text-xs bg-gray-50 p-3 rounded overflow-auto max-h-64">
+                      {JSON.stringify(logSelecionado.dados_anteriores, null, 2)}
                     </pre>
                   </CardContent>
                 </Card>
