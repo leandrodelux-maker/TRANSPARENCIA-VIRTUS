@@ -27,6 +27,8 @@ export default function Ouvidoria() {
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
     queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
+    staleTime: 1000 * 60 * 10,
+    cacheTime: 1000 * 60 * 30,
   });
 
   const config = configuracoes[0] || {
@@ -184,6 +186,7 @@ export default function Ouvidoria() {
                 <img
                   src={config.logo_url}
                   alt="Logo"
+                  loading="lazy"
                   style={{
                     width: `${config.logo_largura}px`,
                     height: `${config.logo_altura}px`,
