@@ -101,7 +101,7 @@ export default function PesquisaGlobal({ isOpen, onClose, onNavigate }) {
       medicamentos: medicamentosResult,
       escalas: []
     });
-  }, [termoPesquisa, fuseUnidades, fuseFuncionarios, fuseVeiculos, fuseMedicamentos]);
+  }, [termoPesquisa]);
 
   // Filtrar resultados por tipo
   const resultadosFiltrados = useMemo(() => {

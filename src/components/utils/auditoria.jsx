@@ -23,10 +23,12 @@ export async function registrarAuditoria({
   detalhes = ""
 }) {
   try {
+    console.log("🔍 Tentando registrar auditoria:", { acao, modulo, entidade, registro_descricao });
+    
     const user = await base44.auth.me();
     
     if (!user) {
-      console.warn("Usuário não autenticado. Auditoria não registrada.");
+      console.warn("⚠️ Usuário não autenticado. Auditoria não registrada.");
       return;
     }
 
@@ -43,9 +45,11 @@ export async function registrarAuditoria({
       detalhes
     };
 
-    await base44.entities.LogAuditoria.create(logData);
+    console.log("📝 Criando log de auditoria:", logData);
+    const result = await base44.entities.LogAuditoria.create(logData);
+    console.log("✅ Log de auditoria criado com sucesso:", result.id);
   } catch (error) {
-    console.error("Erro ao registrar auditoria:", error);
+    console.error("❌ Erro ao registrar auditoria:", error);
     // Não lançar erro para não interromper a operação principal
   }
 }
