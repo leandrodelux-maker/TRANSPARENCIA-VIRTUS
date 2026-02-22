@@ -811,40 +811,58 @@ export default function AdminConfiguracaoTransparencia() {
               </Card>
             ))}
 
-            {/* Links Inferiores */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Links da Barra Inferior</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <Label>Política de Privacidade (LGPD)</Label>
-                  <Input
-                    value={formData.footer_link_politica_privacidade || ""}
-                    onChange={(e) => setFormData({ ...formData, footer_link_politica_privacidade: e.target.value })}
-                    placeholder="https://..."
-                  />
-                </div>
+            {/* Links Inferiores e Desenvolvedor */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Links da Barra Inferior</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Política de Privacidade (LGPD)</Label>
+                    <Input
+                      value={formData.footer_link_politica_privacidade || ""}
+                      onChange={(e) => setFormData({ ...formData, footer_link_politica_privacidade: e.target.value })}
+                      placeholder="https://..."
+                    />
+                  </div>
 
-                <div>
-                  <Label>Mapa do Site</Label>
-                  <Input
-                    value={formData.footer_link_mapa_site || ""}
-                    onChange={(e) => setFormData({ ...formData, footer_link_mapa_site: e.target.value })}
-                    placeholder="https://..."
-                  />
-                </div>
+                  <div>
+                    <Label>Mapa do Site</Label>
+                    <Input
+                      value={formData.footer_link_mapa_site || ""}
+                      onChange={(e) => setFormData({ ...formData, footer_link_mapa_site: e.target.value })}
+                      placeholder="https://..."
+                    />
+                  </div>
+                </CardContent>
+              </Card>
 
-                <div>
-                  <Label>Acessibilidade</Label>
-                  <Input
-                    value={formData.footer_link_acessibilidade || ""}
-                    onChange={(e) => setFormData({ ...formData, footer_link_acessibilidade: e.target.value })}
-                    placeholder="/Acessibilidade"
-                  />
-                </div>
-              </CardContent>
-            </Card>
+              <Card>
+                <CardHeader>
+                  <CardTitle>Desenvolvedor do Site</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <Label>Nome do Desenvolvedor</Label>
+                    <Input
+                      value={formData.footer_desenvolvedor_nome || ""}
+                      onChange={(e) => setFormData({ ...formData, footer_desenvolvedor_nome: e.target.value })}
+                      placeholder="Nome da empresa ou desenvolvedor"
+                    />
+                  </div>
+
+                  <div>
+                    <Label>Link do Site do Desenvolvedor</Label>
+                    <Input
+                      value={formData.footer_desenvolvedor_url || ""}
+                      onChange={(e) => setFormData({ ...formData, footer_desenvolvedor_url: e.target.value })}
+                      placeholder="https://..."
+                    />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
         </TabsContent>
       </Tabs>

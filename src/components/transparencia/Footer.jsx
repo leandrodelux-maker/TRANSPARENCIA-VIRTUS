@@ -154,13 +154,15 @@ export default function Footer({ config = {} }) {
                   Mapa do Site
                 </a>
               )}
-              {config.footer_link_acessibilidade && (
-                <Link 
-                  to={config.footer_link_acessibilidade} 
+              {config.footer_desenvolvedor_nome && config.footer_desenvolvedor_url && (
+                <a 
+                  href={config.footer_desenvolvedor_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:underline opacity-90 hover:opacity-100"
                 >
-                  Acessibilidade
-                </Link>
+                  {config.footer_desenvolvedor_nome}
+                </a>
               )}
             </div>
           </div>
