@@ -26,11 +26,13 @@ import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguraca
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 import AdminOuvidoria from "../components/admin/AdminOuvidoria";
 import AdminPaginas from "../components/admin/AdminPaginas";
+import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 
 export default function Admin() {
   const [user, setUser] = useState(null);
   const [activeTab, setActiveTab] = useState("dashboard");
   const [perfilOpen, setPerfilOpen] = useState(false);
+  const [pesquisaOpen, setPesquisaOpen] = useState(false);
 
   const { data: medicamentos = [] } = useQuery({
     queryKey: ["medicamentos"],
@@ -178,9 +180,27 @@ export default function Admin() {
       <div className="max-w-7xl mx-auto px-6 py-8">
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         
+        <PesquisaGlobal 
+          isOpen={pesquisaOpen}
+          onClose={() => setPesquisaOpen(false)}
+          onNavigate={(tab) => setActiveTab(tab)}
+        />
+        
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <div className="mb-8 bg-white rounded-lg shadow-sm border p-2">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+              {/* Pesquisa Global */}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setPesquisaOpen(true)}
+                className="flex items-center gap-2"
+              >
+                <Search className="w-4 h-4" />
+                Pesquisar
+              </Button>
+
               {/* Dashboard */}
               {hasAccess("dashboard") && (
                 <Button
@@ -364,6 +384,7 @@ export default function Admin() {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
+              </div>
             </div>
           </div>
 
