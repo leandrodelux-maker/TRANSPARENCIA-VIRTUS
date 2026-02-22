@@ -1,21 +1,18 @@
-import React, { useState, lazy, Suspense } from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Building2, Users, Car, Calendar, Pill, ExternalLink, Search } from "lucide-react";
+import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
+import FuncionariosPublicos from "../components/transparencia/FuncionariosPublicos";
+import FrotaPublica from "../components/transparencia/FrotaPublica";
+import EscalasPublicas from "../components/transparencia/EscalasPublicas";
+import MedicamentosPublicos from "../components/transparencia/MedicamentosPublicos";
 import TopNavbar from "../components/transparencia/TopNavbar";
 import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
-
-// Lazy loading dos componentes pesados
-const UnidadesPublicas = lazy(() => import("../components/transparencia/UnidadesPublicas"));
-const FuncionariosPublicos = lazy(() => import("../components/transparencia/FuncionariosPublicos"));
-const FrotaPublica = lazy(() => import("../components/transparencia/FrotaPublica"));
-const EscalasPublicas = lazy(() => import("../components/transparencia/EscalasPublicas"));
-const MedicamentosPublicos = lazy(() => import("../components/transparencia/MedicamentosPublicos"));
-const PesquisaGlobal = lazy(() => import("../components/transparencia/PesquisaGlobal"));
+import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 
 export default function Transparencia() {
   const [activeTab, setActiveTab] = useState("unidades");
@@ -23,9 +20,7 @@ export default function Transparencia() {
 
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
-    queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
-    staleTime: 1000 * 60 * 10, // 10 minutos
-    cacheTime: 1000 * 60 * 30, // 30 minutos
+    queryFn: () => base44.entities.ConfiguracaoTransparencia.list()
   });
 
   // Atalho de teclado Ctrl+K para abrir pesquisa
@@ -77,7 +72,6 @@ export default function Transparencia() {
               <img
                 src={config.logo_url}
                 alt="Logo"
-                loading="lazy"
                 style={{
                   width: `${Math.min(config.logo_largura, 80)}px`,
                   height: `${Math.min(config.logo_altura, 80)}px`,
@@ -205,43 +199,31 @@ export default function Transparencia() {
           </TabsList>
 
           <TabsContent value="unidades">
-            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-32 w-full" /><Skeleton className="h-32 w-full" /></div>}>
-              <UnidadesPublicas />
-            </Suspense>
+            <UnidadesPublicas />
           </TabsContent>
 
           <TabsContent value="funcionarios">
-            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-32 w-full" /><Skeleton className="h-32 w-full" /></div>}>
-              <FuncionariosPublicos />
-            </Suspense>
+            <FuncionariosPublicos />
           </TabsContent>
 
           <TabsContent value="frota">
-            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-32 w-full" /><Skeleton className="h-32 w-full" /></div>}>
-              <FrotaPublica />
-            </Suspense>
+            <FrotaPublica />
           </TabsContent>
 
           <TabsContent value="escalas">
-            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-32 w-full" /><Skeleton className="h-32 w-full" /></div>}>
-              <EscalasPublicas />
-            </Suspense>
+            <EscalasPublicas />
           </TabsContent>
 
           <TabsContent value="medicamentos">
-            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-32 w-full" /><Skeleton className="h-32 w-full" /></div>}>
-              <MedicamentosPublicos />
-            </Suspense>
+            <MedicamentosPublicos />
           </TabsContent>
         </Tabs>
       </div>
 
       <Footer config={config} />
-      <Suspense fallback={null}>
-        <PesquisaGlobal
-          isOpen={modalPesquisaAberto}
-          onClose={() => setModalPesquisaAberto(false)} />
-      </Suspense>
+      <PesquisaGlobal
+        isOpen={modalPesquisaAberto}
+        onClose={() => setModalPesquisaAberto(false)} />
 
     </div>);
 

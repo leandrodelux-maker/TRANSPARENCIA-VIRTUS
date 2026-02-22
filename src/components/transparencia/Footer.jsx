@@ -26,7 +26,6 @@ export default function Footer({ config = {} }) {
               <img 
                 src={config.footer_logo_url} 
                 alt="Logo"
-                loading="lazy"
                 className="h-24 object-contain"
               />
             ) : (
@@ -34,7 +33,6 @@ export default function Footer({ config = {} }) {
                 <img 
                   src={config.logo_url} 
                   alt="Logo"
-                  loading="lazy"
                   className="h-24 object-contain"
                 />
               )
