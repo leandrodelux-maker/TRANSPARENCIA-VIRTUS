@@ -21,6 +21,7 @@ import AdminUsuarios from "../components/admin/AdminUsuarios";
 import AdminPerfis from "../components/admin/AdminPerfis";
 import AdminAuditoria from "../components/admin/AdminAuditoria";
 import AdminRelatorios from "../components/admin/AdminRelatorios";
+import RelatoriosMedicamentos from "../components/admin/RelatoriosMedicamentos";
 import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguracaoTransparencia";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 import AdminOuvidoria from "../components/admin/AdminOuvidoria";
@@ -321,6 +322,10 @@ export default function Admin() {
                       <Search className="w-4 h-4 mr-2" />
                       Consulta Medicamentos
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setActiveTab("relatorios-medicamentos")}>
+                      <FileText className="w-4 h-4 mr-2" />
+                      Relatórios Medicamentos
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -444,6 +449,10 @@ export default function Admin() {
 
           <TabsContent value="consulta-medicamentos">
             <ConsultaMedicamentos />
+          </TabsContent>
+
+          <TabsContent value="relatorios-medicamentos">
+            <RelatoriosMedicamentos />
           </TabsContent>
 
           {(hasAccess("unidades") || hasAccess("veiculos") || hasAccess("medicamentos")) && (
