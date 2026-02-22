@@ -4,7 +4,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings, MessageSquare } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings, MessageSquare, Search } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -317,6 +317,10 @@ export default function Admin() {
                         Movimentações
                       </DropdownMenuItem>
                     )}
+                    <DropdownMenuItem onClick={() => setActiveTab("consulta-medicamentos")}>
+                      <Search className="w-4 h-4 mr-2" />
+                      Consulta Medicamentos
+                    </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
@@ -437,6 +441,10 @@ export default function Admin() {
               <AdminMovimentacoes canEdit={canEdit()} />
             </TabsContent>
           )}
+
+          <TabsContent value="consulta-medicamentos">
+            <ConsultaMedicamentos />
+          </TabsContent>
 
           {(hasAccess("unidades") || hasAccess("veiculos") || hasAccess("medicamentos")) && (
             <TabsContent value="relatorios">
