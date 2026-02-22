@@ -4,7 +4,8 @@ import { base44 } from "@/api/base44Client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Search, Building2, Users, Car, Pill, Calendar, X, MapPin, Phone, Stethoscope } from "lucide-react";
+import { Search, Building2, Users, Car, Pill, Calendar, X, MapPin, Phone, Stethoscope, Clock } from "lucide-react";
+import { format, startOfMonth, endOfMonth } from "date-fns";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function PesquisaGlobal({ isOpen, onClose }) {
@@ -38,6 +39,18 @@ export default function PesquisaGlobal({ isOpen, onClose }) {
   const { data: medicamentos = [], isLoading: loadingMedicamentos } = useQuery({
     queryKey: ["medicamentos-pesquisa"],
     queryFn: () => base44.entities.Medicamento.filter({ ativo: true }),
+    enabled: isOpen
+  });
+
+  const { data: escalas = [] } = useQuery({
+    queryKey: ["escalas-pesquisa"],
+    queryFn: async () => {
+      const [saude, motorista] = await Promise.all([
+        base44.entities.EscalaSaude.list(),
+        base44.entities.EscalaMotoristaGuarda.list()
+      ]);
+      return [...saude, ...motorista];
+    },
     enabled: isOpen
   });
 
@@ -187,24 +200,65 @@ export default function PesquisaGlobal({ isOpen, onClose }) {
 
           {/* Funcionários */}
           {resultados.funcionarios.length > 0 && (
-            <div>
-              <div className="flex items-center gap-2 mb-3">
-                <Users className="w-5 h-5 text-blue-600" />
-                <h3 className="font-semibold text-gray-800">Funcionários</h3>
-                <Badge variant="secondary">{resultados.funcionarios.length}</Badge>
-              </div>
-              <div className="space-y-2">
-                {resultados.funcionarios.map(func => (
-                  <div key={func.id} className="p-4 border border-blue-100 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer">
-                    <h4 className="font-medium text-gray-900">{func.nome_completo}</h4>
-                    <div className="flex items-center gap-2 mt-1">
-                      <Badge variant="outline" className="text-xs">{func.cargo}</Badge>
-                      <Badge variant="outline" className="text-xs">{func.setor}</Badge>
-                    </div>
+          <div>
+          <div className="flex items-center gap-2 mb-3">
+            <Users className="w-5 h-5 text-blue-600" />
+            <h3 className="font-semibold text-gray-800">Funcionários</h3>
+            <Badge variant="secondary">{resultados.funcionarios.length}</Badge>
+          </div>
+          <div className="space-y-2">
+            {resultados.funcionarios.map(func => {
+              const unidadeVinculada = unidades.find(u => u.id === func.unidade_id);
+              const escalasDoMes = escalas.filter(e => {
+                const dataEscala = new Date(e.data);
+                const hoje = new Date();
+                const inicioMes = startOfMonth(hoje);
+                const fimMes = endOfMonth(hoje);
+                return e.funcionario_id === func.id && 
+                       dataEscala >= inicioMes && 
+                       dataEscala <= fimMes;
+              });
+
+              return (
+                <div key={func.id} className="p-4 border border-blue-100 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer">
+                  <h4 className="font-medium text-gray-900">{func.nome_completo}</h4>
+                  <div className="flex items-center gap-2 mt-1 flex-wrap">
+                    <Badge variant="outline" className="text-xs">{func.cargo}</Badge>
+                    <Badge variant="outline" className="text-xs">{func.setor}</Badge>
                   </div>
-                ))}
-              </div>
-            </div>
+
+                  {unidadeVinculada && (
+                    <div className="flex items-center gap-1 mt-2 text-sm text-gray-600">
+                      <Building2 className="w-3 h-3" />
+                      <span>{unidadeVinculada.nome}</span>
+                    </div>
+                  )}
+
+                  {escalasDoMes.length > 0 && (
+                    <div className="mt-2 pt-2 border-t border-blue-100">
+                      <div className="flex items-center gap-1 text-xs text-gray-600 mb-1">
+                        <Calendar className="w-3 h-3" />
+                        <span className="font-semibold">Escalas do mês: {escalasDoMes.length}</span>
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {escalasDoMes.slice(0, 5).map((escala, idx) => (
+                          <Badge key={idx} variant="secondary" className="text-xs">
+                            {format(new Date(escala.data), 'dd/MM')} - {escala.turno}
+                          </Badge>
+                        ))}
+                        {escalasDoMes.length > 5 && (
+                          <Badge variant="secondary" className="text-xs">
+                            +{escalasDoMes.length - 5}
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          </div>
           )}
 
           {/* Veículos */}
