@@ -9,8 +9,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminFinalidades({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -29,35 +30,81 @@ export default function AdminFinalidades({ canEdit }) {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.FinalidadeViagem.create(data),
-    onSuccess: () => {
+    onSuccess: async (newItem, variables) => {
       queryClient.invalidateQueries({ queryKey: ["finalidades"] });
       toast.success("Finalidade criada!");
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "finalidades",
+        entidade: "FinalidadeViagem",
+        registro_id: newItem.id,
+        registro_descricao: variables.nome,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.FinalidadeViagem.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["finalidades"] });
       toast.success("Finalidade atualizada!");
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "finalidades",
+        entidade: "FinalidadeViagem",
+        registro_id: id,
+        registro_descricao: data.nome,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.FinalidadeViagem.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const itemExcluido = items.find(f => f.id === id);
       queryClient.invalidateQueries({ queryKey: ["finalidades"] });
       toast.success("Finalidade excluída!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "finalidades",
+        entidade: "FinalidadeViagem",
+        registro_id: id,
+        registro_descricao: itemExcluido?.nome || "Finalidade",
+        dados_anteriores: itemExcluido
+      });
     },
   });
 
   const toggleAtivaMutation = useMutation({
     mutationFn: ({ id, ativa }) => base44.entities.FinalidadeViagem.update(id, { ativa }),
+    onSuccess: async (updated, { id, ativa }) => {
+      queryClient.invalidateQueries({ queryKey: ["finalidades"] });
+      toast.success(ativa ? "Finalidade ativada!" : "Finalidade desativada!");
+      const item = items.find(f => f.id === id);
+      await registrarAuditoria({
+        acao: ativa ? "ativar" : "desativar",
+        modulo: "finalidades",
+        entidade: "FinalidadeViagem",
+        registro_id: id,
+        registro_descricao: item?.nome || "Finalidade",
+        dados_anteriores: item,
+        dados_novos: { ...item, ativa }
+      });
+    },
+  });
+
+  const reordenarMutation = useMutation({
+    mutationFn: async ({ id, novaOrdem }) => {
+      return base44.entities.FinalidadeViagem.update(id, { ordem: novaOrdem });
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["finalidades"] });
-      toast.success("Status alterado!");
+      toast.success("Ordem atualizada!");
     },
   });
 
@@ -66,7 +113,8 @@ export default function AdminFinalidades({ canEdit }) {
     if (editingItem) {
       updateMutation.mutate({ id: editingItem.id, data: formData });
     } else {
-      createMutation.mutate(formData);
+      const novaOrdem = items.length > 0 ? Math.max(...items.map(i => i.ordem || 0)) + 1 : 0;
+      createMutation.mutate({ ...formData, ordem: novaOrdem });
     }
   };
 
@@ -86,6 +134,23 @@ export default function AdminFinalidades({ canEdit }) {
     setDialogOpen(true);
   };
 
+  const moverItem = (index, direcao) => {
+    if (
+      (direcao === "cima" && index === 0) ||
+      (direcao === "baixo" && index === items.length - 1)
+    ) {
+      return;
+    }
+
+    const novoIndex = direcao === "cima" ? index - 1 : index + 1;
+    const itemAtual = items[index];
+    const itemTroca = items[novoIndex];
+
+    // Trocar as ordens
+    reordenarMutation.mutate({ id: itemAtual.id, novaOrdem: itemTroca.ordem });
+    reordenarMutation.mutate({ id: itemTroca.id, novaOrdem: itemAtual.ordem });
+  };
+
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
@@ -100,38 +165,33 @@ export default function AdminFinalidades({ canEdit }) {
                 <Plus className="w-4 h-4 mr-2" /> Nova Finalidade
               </Button>
             </DialogTrigger>
-            <DialogContent>
+            <DialogContent className="max-w-md">
               <DialogHeader>
                 <DialogTitle>{editingItem ? "Editar" : "Nova"} Finalidade</DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <Label>Nome da Finalidade *</Label>
-                  <Input 
-                    value={formData.nome} 
-                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })} 
-                    placeholder="Ex: Transporte Eletivo de Pacientes"
-                    required 
+                  <Input
+                    value={formData.nome}
+                    onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+                    required
+                    placeholder="Ex: Transporte de Paciente, Abastecimento, Manutenção..."
                   />
                 </div>
-                <div>
-                  <Label>Ordem de Exibição</Label>
-                  <Input 
-                    type="number" 
-                    value={formData.ordem} 
-                    onChange={(e) => setFormData({ ...formData, ordem: Number(e.target.value) })} 
-                  />
-                  <p className="text-xs text-gray-500 mt-1">Menor número aparece primeiro</p>
-                </div>
+                
                 <div className="flex items-center gap-2">
-                  <Switch 
-                    checked={formData.ativa} 
-                    onCheckedChange={(checked) => setFormData({ ...formData, ativa: checked })} 
+                  <Switch
+                    checked={formData.ativa}
+                    onCheckedChange={(checked) => setFormData({ ...formData, ativa: checked })}
                   />
-                  <Label>Ativa (disponível para seleção)</Label>
+                  <Label>Finalidade ativa</Label>
                 </div>
-                <div className="flex justify-end gap-3">
-                  <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+
+                <div className="flex justify-end gap-3 pt-4">
+                  <Button type="button" variant="outline" onClick={resetForm}>
+                    Cancelar
+                  </Button>
                   <Button type="submit" className="bg-green-600 hover:bg-green-700">
                     {editingItem ? "Atualizar" : "Criar"}
                   </Button>
@@ -144,33 +204,67 @@ export default function AdminFinalidades({ canEdit }) {
 
       <Card>
         <CardContent className="p-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Ordem</TableHead>
-                <TableHead>Nome</TableHead>
-                <TableHead>Status</TableHead>
-                {canEdit && <TableHead>Ações</TableHead>}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {items.length === 0 ? (
+          {items.length === 0 ? (
+            <div className="text-center py-12 text-gray-500">
+              <p className="text-lg mb-2">Nenhuma finalidade cadastrada</p>
+              <p className="text-sm">Comece criando a primeira finalidade de viagem</p>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={4} className="text-center text-gray-500">
-                    Nenhuma finalidade cadastrada
-                  </TableCell>
+                  <TableHead className="w-12">Ordem</TableHead>
+                  <TableHead>Nome</TableHead>
+                  <TableHead>Status</TableHead>
+                  {canEdit && <TableHead className="w-32">Ações</TableHead>}
                 </TableRow>
-              ) : (
-                items.map((item) => (
+              </TableHeader>
+              <TableBody>
+                {items.map((item, index) => (
                   <TableRow key={item.id}>
-                    <TableCell className="font-medium">{item.ordem}</TableCell>
-                    <TableCell>{item.nome}</TableCell>
                     <TableCell>
                       {canEdit ? (
-                        <Switch
-                          checked={item.ativa}
-                          onCheckedChange={(checked) => toggleAtivaMutation.mutate({ id: item.id, ativa: checked })}
-                        />
+                        <div className="flex items-center gap-1">
+                          <GripVertical className="w-4 h-4 text-gray-400" />
+                          <div className="flex flex-col gap-1">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-5 w-5"
+                              onClick={() => moverItem(index, "cima")}
+                              disabled={index === 0}
+                            >
+                              <ArrowUp className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-5 w-5"
+                              onClick={() => moverItem(index, "baixo")}
+                              disabled={index === items.length - 1}
+                            >
+                              <ArrowDown className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <span className="text-gray-500">{index + 1}</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="font-medium">{item.nome}</TableCell>
+                    <TableCell>
+                      {canEdit ? (
+                        <div className="flex items-center gap-2">
+                          <Switch
+                            checked={item.ativa}
+                            onCheckedChange={(checked) => 
+                              toggleAtivaMutation.mutate({ id: item.id, ativa: checked })
+                            }
+                          />
+                          <Badge variant={item.ativa ? "success" : "secondary"}>
+                            {item.ativa ? "Ativa" : "Inativa"}
+                          </Badge>
+                        </div>
                       ) : (
                         <Badge variant={item.ativa ? "success" : "secondary"}>
                           {item.ativa ? "Ativa" : "Inativa"}
@@ -180,15 +274,20 @@ export default function AdminFinalidades({ canEdit }) {
                     {canEdit && (
                       <TableCell>
                         <div className="flex gap-2">
-                          <Button size="icon" variant="ghost" onClick={() => handleEdit(item)}>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => handleEdit(item)}
+                          >
                             <Pencil className="w-4 h-4" />
                           </Button>
-                          <Button 
-                            size="icon" 
-                            variant="ghost" 
-                            onClick={() => { 
-                              if (confirm("Deseja excluir esta finalidade?")) 
-                                deleteMutation.mutate(item.id); 
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            onClick={() => {
+                              if (confirm("Deseja excluir esta finalidade?")) {
+                                deleteMutation.mutate(item.id);
+                              }
                             }}
                           >
                             <Trash2 className="w-4 h-4 text-red-500" />
@@ -197,10 +296,10 @@ export default function AdminFinalidades({ canEdit }) {
                       </TableCell>
                     )}
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </CardContent>
       </Card>
     </div>
