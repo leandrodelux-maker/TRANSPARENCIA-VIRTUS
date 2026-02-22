@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminFuncionarios({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -39,27 +40,53 @@ export default function AdminFuncionarios({ canEdit }) {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Funcionario.create(data),
-    onSuccess: () => {
+    onSuccess: async (newFunc, variables) => {
       queryClient.invalidateQueries({ queryKey: ["funcionarios"] });
       toast.success("Funcionário criado!");
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "funcionarios",
+        entidade: "Funcionario",
+        registro_id: newFunc.id,
+        registro_descricao: variables.nome_completo,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Funcionario.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["funcionarios"] });
       toast.success("Funcionário atualizado!");
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "funcionarios",
+        entidade: "Funcionario",
+        registro_id: id,
+        registro_descricao: data.nome_completo,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Funcionario.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const funcExcluido = items.find(f => f.id === id);
       queryClient.invalidateQueries({ queryKey: ["funcionarios"] });
       toast.success("Funcionário excluído!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "funcionarios",
+        entidade: "Funcionario",
+        registro_id: id,
+        registro_descricao: funcExcluido?.nome_completo || "Funcionário",
+        dados_anteriores: funcExcluido
+      });
     },
   });
 

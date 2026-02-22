@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminUnidades({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -35,27 +36,53 @@ export default function AdminUnidades({ canEdit }) {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.UnidadeSaude.create(data),
-    onSuccess: () => {
+    onSuccess: async (newUnidade, variables) => {
       queryClient.invalidateQueries({ queryKey: ["unidades"] });
       toast.success("Unidade criada com sucesso!");
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "unidades",
+        entidade: "UnidadeSaude",
+        registro_id: newUnidade.id,
+        registro_descricao: variables.nome,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.UnidadeSaude.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updatedUnidade, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["unidades"] });
       toast.success("Unidade atualizada com sucesso!");
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "unidades",
+        entidade: "UnidadeSaude",
+        registro_id: id,
+        registro_descricao: data.nome,
+        dados_anteriores: editingUnidade,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.UnidadeSaude.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const unidadeExcluida = unidades.find(u => u.id === id);
       queryClient.invalidateQueries({ queryKey: ["unidades"] });
       toast.success("Unidade excluída com sucesso!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "unidades",
+        entidade: "UnidadeSaude",
+        registro_id: id,
+        registro_descricao: unidadeExcluida?.nome || "Unidade",
+        dados_anteriores: unidadeExcluida
+      });
     },
   });
 

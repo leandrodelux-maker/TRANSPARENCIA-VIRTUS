@@ -11,6 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminVeiculos({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -41,27 +42,53 @@ export default function AdminVeiculos({ canEdit }) {
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Veiculo.create(data),
-    onSuccess: () => {
+    onSuccess: async (newVeiculo, variables) => {
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
       toast.success("Veículo criado!");
+      await registrarAuditoria({
+        acao: "criar",
+        modulo: "veiculos",
+        entidade: "Veiculo",
+        registro_id: newVeiculo.id,
+        registro_descricao: `${variables.placa} - ${variables.modelo}`,
+        dados_novos: variables
+      });
       resetForm();
     },
   });
 
   const updateMutation = useMutation({
     mutationFn: ({ id, data }) => base44.entities.Veiculo.update(id, data),
-    onSuccess: () => {
+    onSuccess: async (updated, { id, data }) => {
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
       toast.success("Veículo atualizado!");
+      await registrarAuditoria({
+        acao: "editar",
+        modulo: "veiculos",
+        entidade: "Veiculo",
+        registro_id: id,
+        registro_descricao: `${data.placa} - ${data.modelo}`,
+        dados_anteriores: editingItem,
+        dados_novos: data
+      });
       resetForm();
     },
   });
 
   const deleteMutation = useMutation({
     mutationFn: (id) => base44.entities.Veiculo.delete(id),
-    onSuccess: () => {
+    onSuccess: async (_, id) => {
+      const veiculoExcluido = items.find(v => v.id === id);
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
       toast.success("Veículo excluído!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "veiculos",
+        entidade: "Veiculo",
+        registro_id: id,
+        registro_descricao: veiculoExcluido ? `${veiculoExcluido.placa} - ${veiculoExcluido.modelo}` : "Veículo",
+        dados_anteriores: veiculoExcluido
+      });
     },
   });
 
