@@ -3,16 +3,18 @@ import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Pill, TrendingDown, AlertCircle, Package } from "lucide-react";
+import { Pill, TrendingDown, AlertCircle, Package, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function MedicamentosPublicos() {
   const [filtroEstoque, setFiltroEstoque] = useState("todos");
+  const [termoPesquisa, setTermoPesquisa] = useState("");
 
   const { data: medicamentos = [], isLoading } = useQuery({
     queryKey: ["medicamentos"],
@@ -37,12 +39,24 @@ export default function MedicamentosPublicos() {
   }, [medicamentos, movimentacoes]);
 
   const medicamentosFiltrados = useMemo(() => {
-    if (filtroEstoque === "todos") return medicamentos;
-    if (filtroEstoque === "zerado") return medicamentos.filter(m => m.estoque_atual === 0);
-    if (filtroEstoque === "baixo") return medicamentos.filter(m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0));
-    if (filtroEstoque === "normal") return medicamentos.filter(m => m.estoque_atual > (m.estoque_minimo || 0));
-    return medicamentos;
-  }, [medicamentos, filtroEstoque]);
+    let filtrados = medicamentos;
+    
+    // Filtro por estoque
+    if (filtroEstoque === "zerado") filtrados = filtrados.filter(m => m.estoque_atual === 0);
+    else if (filtroEstoque === "baixo") filtrados = filtrados.filter(m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0));
+    else if (filtroEstoque === "normal") filtrados = filtrados.filter(m => m.estoque_atual > (m.estoque_minimo || 0));
+    
+    // Filtro por pesquisa
+    if (termoPesquisa.trim()) {
+      const termo = termoPesquisa.toLowerCase();
+      filtrados = filtrados.filter(m => 
+        m.nome?.toLowerCase().includes(termo) ||
+        m.principio_ativo?.toLowerCase().includes(termo)
+      );
+    }
+    
+    return filtrados;
+  }, [medicamentos, filtroEstoque, termoPesquisa]);
 
   const getMedicamentoNome = (id) => {
     const med = medicamentos.find(m => m.id === id);
@@ -58,6 +72,26 @@ export default function MedicamentosPublicos() {
       <h2 className="text-2xl font-bold text-gray-800 mb-6">
         Gestão de Medicamentos
       </h2>
+
+      {/* Campo de Pesquisa */}
+      <Card className="mb-6">
+        <CardContent className="pt-6">
+          <div className="relative">
+            <Search className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+            <Input
+              placeholder="Pesquisar por nome ou princípio ativo..."
+              value={termoPesquisa}
+              onChange={(e) => setTermoPesquisa(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          {termoPesquisa && (
+            <p className="text-sm text-gray-600 mt-2">
+              Encontrados: <span className="font-semibold">{medicamentosFiltrados.length}</span> medicamento(s)
+            </p>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="mb-6">
         <p className="text-sm font-medium text-gray-700 mb-2">Filtrar por Estoque:</p>
