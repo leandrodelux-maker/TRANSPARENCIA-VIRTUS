@@ -495,43 +495,52 @@ export default function Ouvidoria() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div>
-                  <div className="text-sm font-semibold text-gray-600 mb-1">Ouvidoria do SUS</div>
-                  <div className="text-sm">136</div>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-gray-600 mb-1">Secretaria de Saúde</div>
-                  <div className="text-sm">(62) 3000-0000</div>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-gray-600 mb-1">E-mail</div>
-                  <div className="text-sm flex items-center gap-2">
-                    <Mail className="w-4 h-4 text-green-600" />
-                    ouvidoria@moipora.go.gov.br
+                {config.contato_telefone_ouvidoria && (
+                  <div>
+                    <div className="text-sm font-semibold text-gray-600 mb-1">Ouvidoria do SUS</div>
+                    <div className="text-sm">{config.contato_telefone_ouvidoria}</div>
                   </div>
-                </div>
-                <div>
-                  <div className="text-sm font-semibold text-gray-600 mb-1">Endereço</div>
-                  <div className="text-sm flex items-start gap-2">
-                    <MapPin className="w-4 h-4 text-green-600 mt-1" />
-                    <div>
-                      Secretaria Municipal de Saúde<br />
-                      Centro, Moiporá - GO
+                )}
+                {config.contato_telefone_principal && (
+                  <div>
+                    <div className="text-sm font-semibold text-gray-600 mb-1">Secretaria de Saúde</div>
+                    <div className="text-sm">{config.contato_telefone_principal}</div>
+                  </div>
+                )}
+                {config.contato_email_ouvidoria && (
+                  <div>
+                    <div className="text-sm font-semibold text-gray-600 mb-1">E-mail</div>
+                    <div className="text-sm flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-green-600" />
+                      {config.contato_email_ouvidoria}
                     </div>
                   </div>
-                </div>
+                )}
+                {(config.contato_endereco || config.contato_cidade) && (
+                  <div>
+                    <div className="text-sm font-semibold text-gray-600 mb-1">Endereço</div>
+                    <div className="text-sm flex items-start gap-2">
+                      <MapPin className="w-4 h-4 text-green-600 mt-1" />
+                      <div>
+                        {config.contato_endereco && <>{config.contato_endereco}<br /></>}
+                        {config.contato_cidade}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
 
-            <Card className="bg-green-50 border-green-200">
-              <CardHeader>
-                <CardTitle className="text-sm">Horário de Atendimento</CardTitle>
-              </CardHeader>
-              <CardContent className="text-sm">
-                <div>Segunda a Sexta-feira</div>
-                <div className="font-semibold">08:00 às 17:00</div>
-              </CardContent>
-            </Card>
+            {config.contato_horario_atendimento && (
+              <Card className="bg-green-50 border-green-200">
+                <CardHeader>
+                  <CardTitle className="text-sm">Horário de Atendimento</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm whitespace-pre-line">
+                  {config.contato_horario_atendimento}
+                </CardContent>
+              </Card>
+            )}
 
             <Card className="bg-gradient-to-br from-teal-600 to-blue-600 text-white border-0">
               <CardHeader>
