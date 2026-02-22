@@ -20,25 +20,33 @@ export default function PesquisaGlobal({ isOpen, onClose }) {
   const { data: unidades = [], isLoading: loadingUnidades } = useQuery({
     queryKey: ["unidades-pesquisa"],
     queryFn: () => base44.entities.UnidadeSaude.filter({ ativa: true }),
-    enabled: isOpen
+    enabled: isOpen,
+    staleTime: 1000 * 60 * 5,
+    cacheTime: 1000 * 60 * 15,
   });
 
   const { data: funcionarios = [], isLoading: loadingFuncionarios } = useQuery({
     queryKey: ["funcionarios-pesquisa"],
     queryFn: () => base44.entities.Funcionario.filter({ ativo: true }),
-    enabled: isOpen
+    enabled: isOpen,
+    staleTime: 1000 * 60 * 5,
+    cacheTime: 1000 * 60 * 15,
   });
 
   const { data: veiculos = [], isLoading: loadingVeiculos } = useQuery({
     queryKey: ["veiculos-pesquisa"],
     queryFn: () => base44.entities.Veiculo.list(),
-    enabled: isOpen
+    enabled: isOpen,
+    staleTime: 1000 * 60 * 5,
+    cacheTime: 1000 * 60 * 15,
   });
 
   const { data: medicamentos = [], isLoading: loadingMedicamentos } = useQuery({
     queryKey: ["medicamentos-pesquisa"],
     queryFn: () => base44.entities.Medicamento.filter({ ativo: true }),
-    enabled: isOpen
+    enabled: isOpen,
+    staleTime: 1000 * 60 * 5,
+    cacheTime: 1000 * 60 * 15,
   });
 
   useEffect(() => {
