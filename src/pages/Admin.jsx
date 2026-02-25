@@ -58,8 +58,8 @@ export default function Admin() {
 
         const currentUser = await base44.auth.me();
         
-        // Verificar se é admin
-        if (!currentUser || currentUser.role !== "admin") {
+        // Verificar se o usuário tem status_aprovacao = "aprovado" OU se não tem esse campo (usuários antigos)
+        if (currentUser.status_aprovacao === "rejeitado" || currentUser.status_aprovacao === "pendente") {
           window.location.href = "/";
           return;
         }
