@@ -312,7 +312,7 @@ export default function AdminUsuarios({ currentUser }) {
       </TableCell>
       <TableCell>
         {showActions && currentUser?.role === "admin" && usuario.id !== currentUser.id && (
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
             {usuario.status_aprovacao === "pendente" && (
               <>
                 <Button size="sm" variant="default" className="bg-green-600 hover:bg-green-700" onClick={() => handleApprove(usuario)}>
@@ -323,7 +323,7 @@ export default function AdminUsuarios({ currentUser }) {
                 </Button>
               </>
             )}
-            {usuario.status_aprovacao === "aprovado" && (
+            {(usuario.status_aprovacao === "aprovado" || !usuario.status_aprovacao) && (
               <>
                 <Button size="icon" variant="ghost" onClick={() => handleEdit(usuario)}>
                   <Edit className="w-4 h-4" />
