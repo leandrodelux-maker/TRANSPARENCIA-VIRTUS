@@ -221,7 +221,12 @@ export default function AdminUsuarios({ currentUser }) {
   };
 
   const usuariosPendentes = usuarios.filter(u => u.status_aprovacao === "pendente");
-  const usuariosAtivos = usuarios.filter(u => u.status_aprovacao === "aprovado" && u.ativo !== false);
+  const usuariosAtivos = usuarios.filter(u => {
+    // Usuários sem status_aprovacao (antigos) são considerados ativos por padrão
+    if (!u.status_aprovacao) return u.ativo !== false;
+    // Usuários com status aprovado e ativos
+    return u.status_aprovacao === "aprovado" && u.ativo !== false;
+  });
   const usuariosInativos = usuarios.filter(u => u.ativo === false || u.status_aprovacao === "rejeitado");
 
   const getPerfilNome = (user) => {
