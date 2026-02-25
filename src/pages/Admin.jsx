@@ -113,25 +113,7 @@ export default function Admin() {
     );
   }
 
-  if (user.role !== "admin") {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Card className="p-8 text-center">
-          <Shield className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold mb-2">Acesso Negado</h2>
-          <p className="text-gray-600">
-            Esta área é restrita a administradores do sistema.
-          </p>
-          <Button 
-            className="mt-4"
-            onClick={() => window.location.href = "/"}
-          >
-            Voltar para a Página Inicial
-          </Button>
-        </Card>
-      </div>
-    );
-  }
+
 
   return (
     <div className="min-h-screen bg-gray-50">
