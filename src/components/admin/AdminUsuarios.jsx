@@ -462,7 +462,15 @@ export default function AdminUsuarios({ currentUser }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {usuariosAtivos.map((usuario) => renderUserRow(usuario))}
+                  {usuariosAtivos.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                        Nenhum usuário ativo
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    usuariosAtivos.map((usuario) => renderUserRow(usuario))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
@@ -484,7 +492,15 @@ export default function AdminUsuarios({ currentUser }) {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {usuariosInativos.map((usuario) => renderUserRow(usuario))}
+                  {usuariosInativos.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-gray-500 py-8">
+                        Nenhum usuário inativo
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    usuariosInativos.map((usuario) => renderUserRow(usuario))
+                  )}
                 </TableBody>
               </Table>
             </CardContent>
