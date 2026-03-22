@@ -175,7 +175,7 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
       // Dados das escalas por funcionário
       dadosPorFunc.forEach(([nomeFunci, escs]) => {
         // Verificar se precisa de nova página
-        if (yPosition > pageHeight - 25) {
+        if (yPosition > pageHeight - 45) {
           addFooter(doc, pageCount, 1, pageWidth);
           doc.addPage();
           pageCount++;
@@ -183,19 +183,56 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
           yPosition = 40;
         }
 
-        // Nome do funcionário (estilo de card)
-        doc.setDrawColor(...hexToRgb(CORES.borda));
-        doc.setLineWidth(0.5);
-        doc.rect(12, yPosition - 2, pageWidth - 24, 7);
+        // Obter dados do funcionário
+        const func = funcionarios.find(f => f.nome_completo === nomeFunci);
 
-        doc.setFillColor(...hexToRgb(CORES.fundo));
-        doc.rect(12, yPosition - 2, pageWidth - 24, 7, "F");
+        // Cabeçalho do funcionário
+        doc.setFillColor(...hexToRgb(CORES.primaria));
+        doc.rect(12, yPosition - 2, pageWidth - 24, 8, "F");
 
-        doc.setTextColor(...hexToRgb(CORES.primaria));
+        doc.setTextColor(...hexToRgb(CORES.textoClaro));
         doc.setFontSize(10);
         doc.setFont("helvetica", "bold");
         doc.text(nomeFunci, 15, yPosition + 2);
         yPosition += 10;
+
+        // Informações do funcionário
+        if (func) {
+          doc.setTextColor(...hexToRgb(CORES.texto));
+          doc.setFontSize(8);
+          doc.setFont("helvetica", "normal");
+
+          const infoCol1 = [];
+          const infoCol2 = [];
+
+          if (func.setor) {
+            infoCol1.push(`Setor: ${func.setor.charAt(0).toUpperCase() + func.setor.slice(1).replace(/_/g, " ")}`);
+          }
+          if (func.carga_horaria_semanal) {
+            infoCol1.push(`Carga Horária: ${func.carga_horaria_semanal}h/semana`);
+          }
+          if (func.cargo) {
+            infoCol2.push(`Cargo: ${func.cargo}`);
+          }
+          if (func.tipo_contrato) {
+            infoCol2.push(`Contrato: ${func.tipo_contrato.charAt(0).toUpperCase() + func.tipo_contrato.slice(1)}`);
+          }
+
+          let infoY = yPosition;
+          infoCol1.forEach(info => {
+            doc.text(info, 15, infoY);
+            infoY += 4;
+          });
+
+          infoY = yPosition;
+          infoCol2.forEach(info => {
+            doc.text(info, pageWidth / 2, infoY);
+            infoY += 4;
+          });
+
+          yPosition += Math.max(infoCol1.length, infoCol2.length) * 4 + 2;
+        }
+        yPosition += 2;
 
         // Tabela com escalas
         const colWidths = { data: 20, turno: 30, horario: 25, local: 40 };
