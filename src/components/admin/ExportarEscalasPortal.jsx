@@ -192,7 +192,8 @@ export default function ExportarEscalasPortal() {
           // Unidade
           const unit = unidades.find(u => u.id === esc.unidade_id);
           doc.setTextColor(...hexToRgb(CORES.textoSecundario));
-          doc.text(unit?.nome || "N/A", xCard + 2, contentY, { maxWidth: cardWidth - 4 });
+          doc.setFontSize(6);
+          doc.text(`${unit?.nome || "N/A"}`, xCard + 2, contentY, { maxWidth: cardWidth - 4 });
 
           coluna++;
           if (coluna === 3) {
