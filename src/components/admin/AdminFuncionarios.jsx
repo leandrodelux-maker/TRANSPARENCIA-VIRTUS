@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { registrarAuditoria } from "../utils/auditoria";
+import ExportarFuncionariosPDFPremium from "./ExportarFuncionariosPDFPremium";
 
 export default function AdminFuncionarios({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
