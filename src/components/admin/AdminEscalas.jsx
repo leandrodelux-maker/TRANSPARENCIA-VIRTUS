@@ -14,6 +14,7 @@ import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
+import ExportarEscalasPDF from "./ExportarEscalasPDF";
 import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminEscalas({ canEdit }) {
