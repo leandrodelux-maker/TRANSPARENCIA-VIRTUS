@@ -269,6 +269,11 @@ export default function AdminEscalas({ canEdit }) {
         <h2 className="text-2xl font-bold">Escalas de Trabalho</h2>
         {canEdit && (
           <div className="flex gap-2">
+            <ExportarEscalasPDF 
+              escalasSaude={escalasSaude}
+              escalasMotorista={escalasMotorista}
+              funcionarios={funcionarios}
+            />
             <CriarEscalasMensais />
             <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
               <DialogTrigger asChild>
