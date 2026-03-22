@@ -18,6 +18,7 @@ const CORES = {
   fundo: "#f8fafc",
   texto: "#1e293b",
   textoClaro: "#ffffff",
+  textoSecundario: "#64748b",
   borda: "#e2e8f0"
 };
 
