@@ -296,10 +296,10 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
         doc.setFontSize(8);
         doc.setFont("helvetica", "bold");
 
-        doc.text("📅 Data", xPositions.data, yPosition);
-        doc.text("⏰ Turno", xPositions.turno, yPosition);
-        doc.text("🕐 Horário", xPositions.horario, yPosition);
-        doc.text("📍 Local", xPositions.unidade, yPosition);
+        doc.text("Data", xPositions.data, yPosition);
+        doc.text("Turno", xPositions.turno, yPosition);
+        doc.text("Horário", xPositions.horario, yPosition);
+        doc.text("Local", xPositions.unidade, yPosition);
         yPosition += 6;
 
         // Linhas da tabela
