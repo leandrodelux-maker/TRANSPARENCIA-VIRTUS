@@ -190,11 +190,14 @@ export default function ExportarEscalasPortal() {
           doc.text(`${esc.hora_entrada}-${esc.hora_saida}`, xCard + 2, contentY);
 
           contentY += 3;
-          // Unidade
+          // Unidade (Local)
           const unit = unidades.find(u => u.id === esc.unidade_id);
+          doc.setFont("helvetica", "bold");
           doc.setTextColor(...hexToRgb(CORES.textoSecundario));
           doc.setFontSize(6);
-          doc.text(`${unit?.nome || "N/A"}`, xCard + 2, contentY, { maxWidth: cardWidth - 4 });
+          doc.text("Local:", xCard + 2, contentY);
+          doc.setFont("helvetica", "normal");
+          doc.text(`${unit?.nome || "N/A"}`, xCard + 14, contentY, { maxWidth: cardWidth - 16 });
 
           coluna++;
           if (coluna === 3) {
