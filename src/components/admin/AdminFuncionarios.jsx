@@ -206,6 +206,7 @@ export default function AdminFuncionarios({ canEdit }) {
               </form>
             </DialogContent>
           </Dialog>
+          </div>
         )}
       </div>
 
