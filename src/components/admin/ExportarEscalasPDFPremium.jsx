@@ -213,53 +213,75 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
         // Obter dados do funcionário
         const func = funcionarios.find(f => f.nome_completo === nomeFunci);
 
-        // Cabeçalho do funcionário
-        doc.setFillColor(...hexToRgb(CORES.primaria));
-        doc.rect(12, yPosition - 2, pageWidth - 24, 8, "F");
+        // Card premium do funcionário
+        doc.setDrawColor(...hexToRgb(CORES.primaria));
+        doc.setLineWidth(1);
+        doc.rect(12, yPosition - 2, pageWidth - 24, 6, "S");
 
-        doc.setTextColor(...hexToRgb(CORES.textoClaro));
-        doc.setFontSize(10);
+        doc.setFillColor(...hexToRgb(CORES.primaria));
+        doc.rect(12, yPosition - 2, 5, 6, "F");
+
+        doc.setTextColor(...hexToRgb(CORES.primaria));
+        doc.setFontSize(11);
         doc.setFont("helvetica", "bold");
-        doc.text(nomeFunci, 15, yPosition + 2);
+        doc.text(nomeFunci, 20, yPosition + 2);
         yPosition += 10;
 
-        // Informações do funcionário
+        // Informações do funcionário em layout grid
         if (func) {
-          doc.setTextColor(...hexToRgb(CORES.texto));
-          doc.setFontSize(8);
+          // Fundo subtle para informações
+          doc.setFillColor(...hexToRgb(CORES.fundoCard));
+          doc.setDrawColor(...hexToRgb(CORES.borda));
+          doc.setLineWidth(0.3);
+          doc.rect(12, yPosition - 2, pageWidth - 24, 16, "S");
+
+          doc.setTextColor(...hexToRgb(CORES.textoSecundario));
+          doc.setFontSize(7);
           doc.setFont("helvetica", "normal");
 
-          const infoCol1 = [];
-          const infoCol2 = [];
-
+          // Coluna 1
+          let y = yPosition + 1;
           if (func.setor) {
-            infoCol1.push(`Setor: ${func.setor.charAt(0).toUpperCase() + func.setor.slice(1).replace(/_/g, " ")}`);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...hexToRgb(CORES.texto));
+            doc.text("Setor", 15, y);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...hexToRgb(CORES.textoSecundario));
+            doc.text(func.setor.charAt(0).toUpperCase() + func.setor.slice(1).replace(/_/g, " "), 15, y + 3);
+            y += 6;
           }
           if (func.carga_horaria_semanal) {
-            infoCol1.push(`Carga Horária: ${func.carga_horaria_semanal}h/semana`);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...hexToRgb(CORES.texto));
+            doc.text("Carga Horária", 15, y);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...hexToRgb(CORES.textoSecundario));
+            doc.text(`${func.carga_horaria_semanal}h/semana`, 15, y + 3);
           }
+
+          // Coluna 2
+          y = yPosition + 1;
           if (func.cargo) {
-            infoCol2.push(`Cargo: ${func.cargo}`);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...hexToRgb(CORES.texto));
+            doc.text("Cargo", pageWidth / 2 + 5, y);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...hexToRgb(CORES.textoSecundario));
+            doc.text(func.cargo, pageWidth / 2 + 5, y + 3);
+            y += 6;
           }
           if (func.tipo_contrato) {
-            infoCol2.push(`Contrato: ${func.tipo_contrato.charAt(0).toUpperCase() + func.tipo_contrato.slice(1)}`);
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(...hexToRgb(CORES.texto));
+            doc.text("Contrato", pageWidth / 2 + 5, y);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(...hexToRgb(CORES.textoSecundario));
+            doc.text(func.tipo_contrato.charAt(0).toUpperCase() + func.tipo_contrato.slice(1), pageWidth / 2 + 5, y + 3);
           }
 
-          let infoY = yPosition;
-          infoCol1.forEach(info => {
-            doc.text(info, 15, infoY);
-            infoY += 4;
-          });
-
-          infoY = yPosition;
-          infoCol2.forEach(info => {
-            doc.text(info, pageWidth / 2, infoY);
-            infoY += 4;
-          });
-
-          yPosition += Math.max(infoCol1.length, infoCol2.length) * 4 + 2;
+          yPosition += 18;
         }
-        yPosition += 2;
+        yPosition += 3;
 
         // Tabela com escalas
         const xPositions = { data: 15, turno: 32, horario: 60, unidade: 100 };
