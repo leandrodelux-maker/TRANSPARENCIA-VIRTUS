@@ -12,10 +12,15 @@ import { ptBR } from "date-fns/locale";
 const CORES = {
   primaria: "#16a34a",
   primariaDark: "#065f46",
-  texto: "#1f2937",
+  primarioLight: "#dcfce7",
+  texto: "#1e293b",
+  textoSecundario: "#64748b",
   textoClaro: "#ffffff",
-  fundo: "#f9fafb",
-  borda: "#e5e7eb"
+  fundo: "#f8fafc",
+  fundoCard: "#ffffff",
+  borda: "#e2e8f0",
+  bordaLight: "#f1f5f9",
+  destaque: "#f0fdf4"
 };
 
 export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotorista, funcionarios, config = {} }) {
