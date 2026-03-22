@@ -283,23 +283,24 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
         }
         yPosition += 3;
 
-        // Tabela com escalas
+        // Tabela com escalas estilizada
         const xPositions = { data: 15, turno: 32, horario: 60, unidade: 100 };
 
         // Cabeçalho da tabela
         doc.setFillColor(...hexToRgb(CORES.primaria));
-        doc.setDrawColor(...hexToRgb(CORES.borda));
-        doc.rect(12, yPosition - 3.5, pageWidth - 24, 5);
+        doc.setDrawColor(...hexToRgb(CORES.primaria));
+        doc.setLineWidth(0.5);
+        doc.rect(12, yPosition - 3.5, pageWidth - 24, 5, "F");
 
         doc.setTextColor(...hexToRgb(CORES.textoClaro));
         doc.setFontSize(8);
         doc.setFont("helvetica", "bold");
 
-        doc.text("Data", xPositions.data, yPosition);
-        doc.text("Turno", xPositions.turno, yPosition);
-        doc.text("Horário", xPositions.horario, yPosition);
-        doc.text("Unidade", xPositions.unidade, yPosition);
-        yPosition += 5;
+        doc.text("📅 Data", xPositions.data, yPosition);
+        doc.text("⏰ Turno", xPositions.turno, yPosition);
+        doc.text("🕐 Horário", xPositions.horario, yPosition);
+        doc.text("📍 Local", xPositions.unidade, yPosition);
+        yPosition += 6;
 
         // Linhas da tabela
         doc.setTextColor(...hexToRgb(CORES.texto));
@@ -315,16 +316,19 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
             yPosition = 40;
           }
 
-          // Alternância de cor de fundo
+          // Alternância de cor de fundo com subtle
           if (idx % 2 === 0) {
-            doc.setFillColor(...hexToRgb(CORES.fundo));
-            doc.rect(12, yPosition - 3, pageWidth - 24, 5, "F");
+            doc.setFillColor(...hexToRgb(CORES.fundoCard));
+          } else {
+            doc.setFillColor(...hexToRgb(CORES.bordaLight));
           }
+          doc.rect(12, yPosition - 3, pageWidth - 24, 5, "F");
 
           const dataFormatada = format(new Date(esc.data), "dd/MM");
           const turno = getTurnoLabel(esc.turno);
           const horario = `${esc.hora_entrada}-${esc.hora_saida}`;
 
+          doc.setTextColor(...hexToRgb(CORES.texto));
           doc.text(dataFormatada, xPositions.data, yPosition);
           doc.text(turno, xPositions.turno, yPosition);
           doc.text(horario, xPositions.horario, yPosition);
