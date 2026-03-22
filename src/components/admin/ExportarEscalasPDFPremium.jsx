@@ -327,11 +327,14 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
           const dataFormatada = format(new Date(esc.data), "dd/MM");
           const turno = getTurnoLabel(esc.turno);
           const horario = `${esc.hora_entrada}-${esc.hora_saida}`;
+          const unidade = unidades.find(u => u.id === esc.unidade_id);
+          const localNome = unidade?.nome || "N/A";
 
           doc.setTextColor(...hexToRgb(CORES.texto));
           doc.text(dataFormatada, xPositions.data, yPosition);
           doc.text(turno, xPositions.turno, yPosition);
           doc.text(horario, xPositions.horario, yPosition);
+          doc.text(localNome, xPositions.unidade, yPosition, { maxWidth: 40 });
 
           yPosition += 5;
         });
