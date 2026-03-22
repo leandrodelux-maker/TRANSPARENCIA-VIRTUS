@@ -126,7 +126,9 @@ export default function AdminFuncionarios({ canEdit }) {
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Funcionários</h2>
         {canEdit && (
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <div className="flex gap-2">
+            <ExportarFuncionariosPDFPremium />
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-green-600 hover:bg-green-700">
                 <Plus className="w-4 h-4 mr-2" /> Novo Funcionário
