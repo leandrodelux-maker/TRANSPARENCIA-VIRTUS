@@ -235,11 +235,13 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
         yPosition += 2;
 
         // Tabela com escalas
-        const colWidths = { data: 20, turno: 30, horario: 25, local: 40 };
-        const xPositions = { data: 15, turno: 40, horario: 75, local: 105 };
+        const xPositions = { data: 15, turno: 32, horario: 60, unidade: 100 };
 
         // Cabeçalho da tabela
         doc.setFillColor(...hexToRgb(CORES.primaria));
+        doc.setDrawColor(...hexToRgb(CORES.borda));
+        doc.rect(12, yPosition - 3.5, pageWidth - 24, 5);
+
         doc.setTextColor(...hexToRgb(CORES.textoClaro));
         doc.setFontSize(8);
         doc.setFont("helvetica", "bold");
@@ -247,7 +249,7 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
         doc.text("Data", xPositions.data, yPosition);
         doc.text("Turno", xPositions.turno, yPosition);
         doc.text("Horário", xPositions.horario, yPosition);
-        doc.text("Local", xPositions.local, yPosition);
+        doc.text("Unidade", xPositions.unidade, yPosition);
         yPosition += 5;
 
         // Linhas da tabela
@@ -273,20 +275,10 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
           const dataFormatada = format(new Date(esc.data), "dd/MM");
           const turno = getTurnoLabel(esc.turno);
           const horario = `${esc.hora_entrada}-${esc.hora_saida}`;
-          const unidade = funcionarios.find(f => f.id === esc.funcionario_id)?.nome_completo || "";
 
           doc.text(dataFormatada, xPositions.data, yPosition);
           doc.text(turno, xPositions.turno, yPosition);
           doc.text(horario, xPositions.horario, yPosition);
-          
-          // Quebra de texto longo
-          const maxWidth = colWidths.local - 3;
-          const linhasLocal = doc.splitTextToSize(turno, maxWidth);
-          if (linhasLocal.length > 1) {
-            doc.text(linhasLocal, xPositions.local, yPosition);
-          } else {
-            doc.text(turno, xPositions.local, yPosition);
-          }
 
           yPosition += 5;
         });
