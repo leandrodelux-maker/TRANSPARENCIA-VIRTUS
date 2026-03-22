@@ -124,24 +124,30 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
   };
 
   const addFooter = (doc, pageNum, totalPages, pageWidth) => {
-    const footerHeight = 15;
+    const footerHeight = 18;
     const pageHeight = doc.internal.pageSize.height;
     const footerY = pageHeight - footerHeight;
 
-    // Fundo do footer
-    doc.setFillColor(...hexToRgb(config.cor_fundo_footer || CORES.primariaDark));
+    // Linha decorativa superior
+    doc.setDrawColor(...hexToRgb(CORES.borda));
+    doc.setLineWidth(0.5);
+    doc.line(0, footerY, pageWidth, footerY);
+
+    // Fundo do footer sutil
+    doc.setFillColor(...hexToRgb(CORES.fundo));
     doc.rect(0, footerY, pageWidth, footerHeight, "F");
 
     // Texto do footer
-    doc.setTextColor(...hexToRgb(config.cor_texto_footer || CORES.textoClaro));
+    doc.setTextColor(...hexToRgb(CORES.textoSecundario));
     doc.setFontSize(7);
     doc.setFont("helvetica", "normal");
 
     const copyright = config.footer_texto_copyright || "© 2026 Prefeitura Municipal - Todos os direitos reservados.";
-    doc.text(copyright, 10, pageHeight - 8);
+    doc.text(copyright, 10, pageHeight - 6);
 
     // Número da página
-    doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - 30, pageHeight - 8);
+    doc.setTextColor(...hexToRgb(CORES.textoSecundario));
+    doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - 25, pageHeight - 6);
   };
 
   const exportarPDF = () => {
