@@ -86,31 +86,41 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
     const titulo = config.titulo_principal || "Portal de Transparência";
     const subtitulo = config.subtitulo || "Secretaria de Saúde de Moiporá - GO";
 
-    // Fundo do cabeçalho
+    // Gradiente simulado com retângulos
     doc.setFillColor(...hexToRgb(config.cor_fundo_topo || CORES.primaria));
-    doc.rect(0, 0, pageWidth, 35, "F");
+    doc.rect(0, 0, pageWidth, 40, "F");
+
+    // Linha decorativa
+    doc.setDrawColor(...hexToRgb(CORES.primarioLight));
+    doc.setLineWidth(2);
+    doc.line(0, 40, pageWidth, 40);
 
     // Logo (se houver)
     if (config.logo_url) {
       try {
-        doc.addImage(config.logo_url, "PNG", 10, 5, 15, 15);
+        doc.addImage(config.logo_url, "PNG", 10, 6, 12, 12);
       } catch (e) {
         // Logo não conseguiu carregar
       }
     }
 
-    // Textos
+    // Textos com melhor tipografia
     doc.setTextColor(...hexToRgb(config.cor_texto_topo || CORES.textoClaro));
-    doc.setFontSize(12);
+    doc.setFontSize(14);
     doc.setFont("helvetica", "bold");
-    doc.text(titulo, config.logo_url ? 30 : 10, 12);
+    doc.text(titulo, config.logo_url ? 28 : 10, 14);
     
     doc.setFontSize(9);
     doc.setFont("helvetica", "normal");
-    doc.text(subtitulo, config.logo_url ? 30 : 10, 18);
+    doc.setTextColor(...hexToRgb(config.cor_texto_topo || CORES.textoClaro));
+    doc.text(subtitulo, config.logo_url ? 28 : 10, 22);
 
+    // Data e hora à direita
     doc.setFontSize(8);
-    doc.text(`Gerado em: ${format(new Date(), "dd/MM/yyyy HH:mm")}`, pageWidth - 50, 12);
+    doc.setTextColor(...hexToRgb(config.cor_texto_topo || CORES.textoClaro));
+    const dataAtual = format(new Date(), "dd/MM/yyyy HH:mm");
+    const widthData = doc.getTextWidth(dataAtual);
+    doc.text(dataAtual, pageWidth - widthData - 10, 14);
   };
 
   const addFooter = (doc, pageNum, totalPages, pageWidth) => {
