@@ -276,6 +276,7 @@ export default function AdminEscalas({ canEdit }) {
               escalasMotorista={escalasMotorista}
               funcionarios={funcionarios}
             />
+            <ExportarEscalasPortal />
             <ExportarEscalasPDF 
               escalasSaude={escalasSaude}
               escalasMotorista={escalasMotorista}
