@@ -270,6 +270,11 @@ export default function AdminEscalas({ canEdit }) {
         <h2 className="text-2xl font-bold">Escalas de Trabalho</h2>
         {canEdit && (
           <div className="flex gap-2">
+            <ExportarEscalasPDFPremium
+              escalasSaude={escalasSaude}
+              escalasMotorista={escalasMotorista}
+              funcionarios={funcionarios}
+            />
             <ExportarEscalasPDF 
               escalasSaude={escalasSaude}
               escalasMotorista={escalasMotorista}
