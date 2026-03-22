@@ -1,0 +1,384 @@
+import React, { useState } from "react";
+import { jsPDF } from "jspdf";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Download } from "lucide-react";
+import { toast } from "sonner";
+import { format, parse } from "date-fns";
+import { ptBR } from "date-fns/locale";
+
+const CORES = {
+  primaria: "#16a34a",
+  primariaDark: "#065f46",
+  texto: "#1f2937",
+  textoClaro: "#ffffff",
+  fundo: "#f9fafb",
+  borda: "#e5e7eb"
+};
+
+export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotorista, funcionarios, config = {} }) {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [mesAno, setMesAno] = useState(format(new Date(), "yyyy-MM"));
+  const [categoria, setCategoria] = useState("todas");
+  const [tipo, setTipo] = useState("saude");
+  const [exportando, setExportando] = useState(false);
+
+  const getCategoriaLabel = (cat) => {
+    const labels = {
+      enfermeiro: "Enfermeiro",
+      medico: "Médico",
+      tecnico_enfermagem: "Técnico de Enfermagem",
+      motorista: "Motorista",
+      guarda: "Guarda"
+    };
+    return labels[cat] || cat;
+  };
+
+  const getTurnoLabel = (turno) => {
+    const labels = {
+      manha: "Manhã",
+      tarde: "Tarde",
+      noite: "Noite",
+      plantao_12h: "Plantão 12h",
+      plantao_24h: "Plantão 24h"
+    };
+    return labels[turno] || turno;
+  };
+
+  const filterEscalas = () => {
+    let escalas = tipo === "saude" ? escalasSaude : escalasMotorista;
+    const [year, month] = mesAno.split("-");
+
+    escalas = escalas.filter(e => {
+      const data = new Date(e.data);
+      return data.getFullYear() === parseInt(year) && data.getMonth() === parseInt(month) - 1;
+    });
+
+    if (categoria !== "todas") {
+      const field = tipo === "saude" ? "categoria" : "tipo";
+      escalas = escalas.filter(e => e[field] === categoria);
+    }
+
+    return escalas;
+  };
+
+  const agruparPorFuncionario = (escalas) => {
+    const agrupado = {};
+    escalas.forEach(escala => {
+      const func = funcionarios.find(f => f.id === escala.funcionario_id);
+      const nomeFunci = func?.nome_completo || "N/A";
+      if (!agrupado[nomeFunci]) {
+        agrupado[nomeFunci] = [];
+      }
+      agrupado[nomeFunci].push(escala);
+    });
+    return Object.entries(agrupado).sort((a, b) => a[0].localeCompare(b[0]));
+  };
+
+  const addHeader = (doc, pageWidth) => {
+    const titulo = config.titulo_principal || "Portal de Transparência";
+    const subtitulo = config.subtitulo || "Secretaria de Saúde de Moiporá - GO";
+
+    // Fundo do cabeçalho
+    doc.setFillColor(...hexToRgb(config.cor_fundo_topo || CORES.primaria));
+    doc.rect(0, 0, pageWidth, 35, "F");
+
+    // Logo (se houver)
+    if (config.logo_url) {
+      try {
+        doc.addImage(config.logo_url, "PNG", 10, 5, 15, 15);
+      } catch (e) {
+        // Logo não conseguiu carregar
+      }
+    }
+
+    // Textos
+    doc.setTextColor(...hexToRgb(config.cor_texto_topo || CORES.textoClaro));
+    doc.setFontSize(12);
+    doc.setFont("helvetica", "bold");
+    doc.text(titulo, config.logo_url ? 30 : 10, 12);
+    
+    doc.setFontSize(9);
+    doc.setFont("helvetica", "normal");
+    doc.text(subtitulo, config.logo_url ? 30 : 10, 18);
+
+    doc.setFontSize(8);
+    doc.text(`Gerado em: ${format(new Date(), "dd/MM/yyyy HH:mm")}`, pageWidth - 50, 12);
+  };
+
+  const addFooter = (doc, pageNum, totalPages, pageWidth) => {
+    const footerHeight = 15;
+    const pageHeight = doc.internal.pageSize.height;
+    const footerY = pageHeight - footerHeight;
+
+    // Fundo do footer
+    doc.setFillColor(...hexToRgb(config.cor_fundo_footer || CORES.primariaDark));
+    doc.rect(0, footerY, pageWidth, footerHeight, "F");
+
+    // Texto do footer
+    doc.setTextColor(...hexToRgb(config.cor_texto_footer || CORES.textoClaro));
+    doc.setFontSize(7);
+    doc.setFont("helvetica", "normal");
+
+    const copyright = config.footer_texto_copyright || "© 2026 Prefeitura Municipal - Todos os direitos reservados.";
+    doc.text(copyright, 10, pageHeight - 8);
+
+    // Número da página
+    doc.text(`Página ${pageNum} de ${totalPages}`, pageWidth - 30, pageHeight - 8);
+  };
+
+  const exportarPDF = () => {
+    try {
+      setExportando(true);
+      const escalas = filterEscalas();
+
+      if (escalas.length === 0) {
+        toast.error("Nenhuma escala encontrada para os filtros selecionados");
+        return;
+      }
+
+      const doc = new jsPDF("p", "mm", "a4");
+      const pageWidth = doc.internal.pageSize.width;
+      const pageHeight = doc.internal.pageSize.height;
+      let yPosition = 40;
+      let pageCount = 1;
+
+      const dadosPorFunc = agruparPorFuncionario(escalas);
+
+      // Adiciona header da primeira página
+      addHeader(doc, pageWidth);
+
+      // Título da seção
+      doc.setTextColor(...hexToRgb(CORES.texto));
+      doc.setFontSize(14);
+      doc.setFont("helvetica", "bold");
+      doc.text("ESCALAS DE TRABALHO", 15, 36);
+
+      // Informações do filtro
+      doc.setFontSize(9);
+      doc.setFont("helvetica", "normal");
+      const [year, month] = mesAno.split("-");
+      const mesNome = format(parse(`${year}-${month}-01`, "yyyy-MM-dd", new Date()), "MMMM/yyyy", { locale: ptBR });
+      doc.text(`Período: ${mesNome.charAt(0).toUpperCase() + mesNome.slice(1)}`, 15, 42);
+      
+      if (categoria !== "todas") {
+        doc.text(`Categoria: ${getCategoriaLabel(categoria)}`, 15, 47);
+        yPosition = 52;
+      } else {
+        yPosition = 47;
+      }
+
+      yPosition += 5;
+
+      // Dados das escalas por funcionário
+      dadosPorFunc.forEach(([nomeFunci, escs]) => {
+        // Verificar se precisa de nova página
+        if (yPosition > pageHeight - 25) {
+          addFooter(doc, pageCount, 1, pageWidth);
+          doc.addPage();
+          pageCount++;
+          addHeader(doc, pageWidth);
+          yPosition = 40;
+        }
+
+        // Nome do funcionário (estilo de card)
+        doc.setDrawColor(...hexToRgb(CORES.borda));
+        doc.setLineWidth(0.5);
+        doc.rect(12, yPosition - 2, pageWidth - 24, 7);
+
+        doc.setFillColor(...hexToRgb(CORES.fundo));
+        doc.rect(12, yPosition - 2, pageWidth - 24, 7, "F");
+
+        doc.setTextColor(...hexToRgb(CORES.primaria));
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.text(nomeFunci, 15, yPosition + 2);
+        yPosition += 10;
+
+        // Tabela com escalas
+        const colWidths = { data: 20, turno: 30, horario: 25, local: 40 };
+        const xPositions = { data: 15, turno: 40, horario: 75, local: 105 };
+
+        // Cabeçalho da tabela
+        doc.setFillColor(...hexToRgb(CORES.primaria));
+        doc.setTextColor(...hexToRgb(CORES.textoClaro));
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "bold");
+
+        doc.text("Data", xPositions.data, yPosition);
+        doc.text("Turno", xPositions.turno, yPosition);
+        doc.text("Horário", xPositions.horario, yPosition);
+        doc.text("Local", xPositions.local, yPosition);
+        yPosition += 5;
+
+        // Linhas da tabela
+        doc.setTextColor(...hexToRgb(CORES.texto));
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(8);
+
+        escs.forEach((esc, idx) => {
+          if (yPosition > pageHeight - 25) {
+            addFooter(doc, pageCount, 1, pageWidth);
+            doc.addPage();
+            pageCount++;
+            addHeader(doc, pageWidth);
+            yPosition = 40;
+          }
+
+          // Alternância de cor de fundo
+          if (idx % 2 === 0) {
+            doc.setFillColor(...hexToRgb(CORES.fundo));
+            doc.rect(12, yPosition - 3, pageWidth - 24, 5, "F");
+          }
+
+          const dataFormatada = format(new Date(esc.data), "dd/MM");
+          const turno = getTurnoLabel(esc.turno);
+          const horario = `${esc.hora_entrada}-${esc.hora_saida}`;
+          const unidade = funcionarios.find(f => f.id === esc.funcionario_id)?.nome_completo || "";
+
+          doc.text(dataFormatada, xPositions.data, yPosition);
+          doc.text(turno, xPositions.turno, yPosition);
+          doc.text(horario, xPositions.horario, yPosition);
+          
+          // Quebra de texto longo
+          const maxWidth = colWidths.local - 3;
+          const linhasLocal = doc.splitTextToSize(turno, maxWidth);
+          if (linhasLocal.length > 1) {
+            doc.text(linhasLocal, xPositions.local, yPosition);
+          } else {
+            doc.text(turno, xPositions.local, yPosition);
+          }
+
+          yPosition += 5;
+        });
+
+        yPosition += 3;
+      });
+
+      addFooter(doc, pageCount, 1, pageWidth);
+
+      const nomeArquivo = `escalas_${tipo === "saude" ? "saude" : "motoristas"}_${mesAno}${categoria !== "todas" ? `_${categoria}` : ""}.pdf`;
+      doc.save(nomeArquivo);
+      toast.success("PDF exportado com sucesso!");
+      setDialogOpen(false);
+    } catch (error) {
+      toast.error("Erro ao exportar PDF");
+      console.error(error);
+    } finally {
+      setExportando(false);
+    }
+  };
+
+  const hexToRgb = (hex) => {
+    const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return result ? [
+      parseInt(result[1], 16),
+      parseInt(result[2], 16),
+      parseInt(result[3], 16)
+    ] : [0, 0, 0];
+  };
+
+  const getCategorias = () => {
+    if (tipo === "saude") {
+      return ["enfermeiro", "medico", "tecnico_enfermagem"];
+    } else {
+      return ["motorista", "guarda"];
+    }
+  };
+
+  const getMesesDisponiveis = () => {
+    const escalas = tipo === "saude" ? escalasSaude : escalasMotorista;
+    const meses = new Set();
+    escalas.forEach(e => {
+      const data = new Date(e.data);
+      meses.add(format(data, "yyyy-MM"));
+    });
+    return Array.from(meses).sort().reverse();
+  };
+
+  return (
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          className="flex items-center gap-2"
+        >
+          <Download className="w-4 h-4" />
+          Exportar PDF Premium
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Exportar Escalas em PDF</DialogTitle>
+        </DialogHeader>
+        
+        <div className="space-y-4">
+          <div>
+            <Label>Tipo de Escala</Label>
+            <Select value={tipo} onValueChange={setTipo}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="saude">Profissionais de Saúde</SelectItem>
+                <SelectItem value="motorista">Motoristas/Guardas</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label>Período (Mês/Ano)</Label>
+            <Select value={mesAno} onValueChange={setMesAno}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {getMesesDisponiveis().map(mes => (
+                  <SelectItem key={mes} value={mes}>
+                    {format(parse(mes + "-01", "yyyy-MM-dd", new Date()), "MMMM/yyyy", { locale: ptBR })}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label>Categoria</Label>
+            <Select value={categoria} onValueChange={setCategoria}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todas">Todas as Categorias</SelectItem>
+                {getCategorias().map(cat => (
+                  <SelectItem key={cat} value={cat}>
+                    {getCategoriaLabel(cat)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex gap-2 pt-4">
+            <Button
+              variant="outline"
+              onClick={() => setDialogOpen(false)}
+            >
+              Cancelar
+            </Button>
+            <Button
+              onClick={exportarPDF}
+              disabled={exportando}
+              className="flex-1"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              {exportando ? "Exportando..." : "Exportar PDF"}
+            </Button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
