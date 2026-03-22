@@ -16,6 +16,7 @@ import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
 import ExportarEscalasPDF from "./ExportarEscalasPDF";
 import ExportarEscalasPDFPremium from "./ExportarEscalasPDFPremium";
+import ExportarEscalasPortal from "./ExportarEscalasPortal";
 import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminEscalas({ canEdit }) {
