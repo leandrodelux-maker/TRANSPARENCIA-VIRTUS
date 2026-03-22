@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
 import ExportarEscalasPDF from "./ExportarEscalasPDF";
+import ExportarEscalasPDFPremium from "./ExportarEscalasPDFPremium";
 import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminEscalas({ canEdit }) {
