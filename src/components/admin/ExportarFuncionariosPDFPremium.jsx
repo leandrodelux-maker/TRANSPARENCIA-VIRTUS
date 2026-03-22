@@ -224,7 +224,12 @@ export default function ExportarFuncionariosPDFPremium({ config = {} }) {
         doc.setFontSize(7);
 
         funcs.forEach((func, idx) => {
-          if (yPosition > pageHeight - 25) {
+          // Calcular altura necessária para o nome com quebra de linhas
+          const splitNome = doc.splitTextToSize(func.nome_completo, 50);
+          const alturaLinhas = splitNome.length;
+          const alturaLinha = 5 * Math.max(alturaLinhas, 1);
+
+          if (yPosition + alturaLinha > pageHeight - 25) {
             addFooter(doc, pageCount, pageWidth);
             doc.addPage();
             pageCount++;
@@ -238,16 +243,18 @@ export default function ExportarFuncionariosPDFPremium({ config = {} }) {
           } else {
             doc.setFillColor(...hexToRgb(CORES.bordaLight));
           }
-          doc.rect(12, yPosition - 3, pageWidth - 24, 5, "F");
+          doc.rect(12, yPosition - 3, pageWidth - 24, alturaLinha, "F");
 
           doc.setTextColor(...hexToRgb(CORES.texto));
-          doc.text(func.nome_completo, 15, yPosition, { maxWidth: 48 });
-          doc.text(getSetorLabel(func.setor), 65, yPosition, { maxWidth: 33 });
-          doc.text(func.cargo || "N/A", 100, yPosition, { maxWidth: 38 });
-          doc.text(`${func.carga_horaria_semanal}h`, 140, yPosition, { maxWidth: 30 });
-          doc.text(getTipoContratoLabel(func.tipo_contrato), 172, yPosition, { maxWidth: 22 });
+          doc.text(splitNome, 15, yPosition, { maxWidth: 50 });
+          
+          const yMid = yPosition + (alturaLinha / 2) - 1.5;
+          doc.text(getSetorLabel(func.setor), 65, yMid, { maxWidth: 33 });
+          doc.text(func.cargo || "N/A", 100, yMid, { maxWidth: 38 });
+          doc.text(`${func.carga_horaria_semanal}h`, 140, yMid, { maxWidth: 30 });
+          doc.text(getTipoContratoLabel(func.tipo_contrato), 172, yMid, { maxWidth: 22 });
 
-          yPosition += 5;
+          yPosition += alturaLinha;
         });
 
         yPosition += 3;
