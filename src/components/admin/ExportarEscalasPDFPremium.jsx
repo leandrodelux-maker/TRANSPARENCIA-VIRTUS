@@ -23,7 +23,7 @@ const CORES = {
   destaque: "#f0fdf4"
 };
 
-export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotorista, funcionarios, config = {} }) {
+export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotorista, funcionarios, unidades = [], config = {} }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [mesAno, setMesAno] = useState(format(new Date(), "yyyy-MM"));
   const [categoria, setCategoria] = useState("todas");
