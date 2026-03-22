@@ -171,27 +171,33 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
       // Adiciona header da primeira página
       addHeader(doc, pageWidth);
 
-      // Título da seção
+      // Título premium da seção
       doc.setTextColor(...hexToRgb(CORES.texto));
-      doc.setFontSize(14);
+      doc.setFontSize(16);
       doc.setFont("helvetica", "bold");
-      doc.text("ESCALAS DE TRABALHO", 15, 36);
+      doc.text("ESCALAS DE TRABALHO", 15, 50);
 
-      // Informações do filtro
+      // Box de informações
+      doc.setFillColor(...hexToRgb(CORES.primarioLight));
+      doc.rect(15, 53, pageWidth - 30, 18, "F");
+
+      doc.setTextColor(...hexToRgb(CORES.primaria));
       doc.setFontSize(9);
-      doc.setFont("helvetica", "normal");
+      doc.setFont("helvetica", "bold");
+      
       const [year, month] = mesAno.split("-");
       const mesNome = format(parse(`${year}-${month}-01`, "yyyy-MM-dd", new Date()), "MMMM/yyyy", { locale: ptBR });
-      doc.text(`Período: ${mesNome.charAt(0).toUpperCase() + mesNome.slice(1)}`, 15, 42);
+      const mesFormatado = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
+      
+      doc.text(`📅 Período: ${mesFormatado}`, 18, 58);
       
       if (categoria !== "todas") {
-        doc.text(`Categoria: ${getCategoriaLabel(categoria)}`, 15, 47);
-        yPosition = 52;
+        doc.text(`👤 Categoria: ${getCategoriaLabel(categoria)}`, 18, 64);
       } else {
-        yPosition = 47;
+        doc.text(`👤 Todas as Categorias`, 18, 64);
       }
 
-      yPosition += 5;
+      yPosition = 75;
 
       // Dados das escalas por funcionário
       dadosPorFunc.forEach(([nomeFunci, escs]) => {
