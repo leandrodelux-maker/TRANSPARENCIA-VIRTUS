@@ -189,12 +189,12 @@ export default function ExportarEscalasPDFPremium({ escalasSaude, escalasMotoris
       const mesNome = format(parse(`${year}-${month}-01`, "yyyy-MM-dd", new Date()), "MMMM/yyyy", { locale: ptBR });
       const mesFormatado = mesNome.charAt(0).toUpperCase() + mesNome.slice(1);
       
-      doc.text(`📅 Período: ${mesFormatado}`, 18, 58);
+      doc.text(`Período: ${mesFormatado}`, 18, 58);
       
       if (categoria !== "todas") {
-        doc.text(`👤 Categoria: ${getCategoriaLabel(categoria)}`, 18, 64);
+        doc.text(`Categoria: ${getCategoriaLabel(categoria)}`, 18, 64);
       } else {
-        doc.text(`👤 Todas as Categorias`, 18, 64);
+        doc.text(`Todas as Categorias`, 18, 64);
       }
 
       yPosition = 75;
