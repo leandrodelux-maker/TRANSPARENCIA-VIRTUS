@@ -1,0 +1,98 @@
+{
+  "name": "User",
+  "type": "object",
+  "properties": {
+    "role": {
+      "type": "string",
+      "enum": [
+        "admin",
+        "custom"
+      ],
+      "default": "custom",
+      "description": "admin = total acesso | custom = perfil personalizado"
+    },
+    "perfil_id": {
+      "type": "string",
+      "description": "ID do perfil customizado (se role = custom)"
+    },
+    "status_aprovacao": {
+      "type": "string",
+      "enum": [
+        "pendente",
+        "aprovado",
+        "rejeitado"
+      ],
+      "default": "pendente",
+      "description": "Status da solicita\u00e7\u00e3o de cadastro"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se o usu\u00e1rio est\u00e1 ativo (aprovado e habilitado)"
+    },
+    "modulos_permitidos": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "dashboard",
+          "unidades",
+          "funcionarios",
+          "veiculos",
+          "viagens",
+          "finalidades",
+          "manutencoes",
+          "escalas",
+          "medicamentos",
+          "movimentacoes"
+        ]
+      },
+      "description": "M\u00f3dulos permitidos (vem do perfil ou customizado)",
+      "default": []
+    },
+    "pode_editar": {
+      "type": "boolean",
+      "default": false,
+      "description": "Se pode editar dados ou apenas visualizar"
+    },
+    "cargo": {
+      "type": "string",
+      "description": "Cargo/fun\u00e7\u00e3o do usu\u00e1rio"
+    },
+    "setor": {
+      "type": "string",
+      "description": "Setor de atua\u00e7\u00e3o"
+    },
+    "telefone": {
+      "type": "string",
+      "description": "Telefone de contato"
+    },
+    "motivo_solicitacao": {
+      "type": "string",
+      "description": "Motivo da solicita\u00e7\u00e3o de acesso"
+    },
+    "data_aprovacao": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Data de aprova\u00e7\u00e3o do cadastro"
+    },
+    "aprovado_por": {
+      "type": "string",
+      "description": "Email do admin que aprovou"
+    },
+    "observacoes_admin": {
+      "type": "string",
+      "description": "Observa\u00e7\u00f5es do administrador"
+    }
+  },
+  "required": [
+    "perfil_id",
+    "cargo",
+    "setor",
+    "telefone",
+    "motivo_solicitacao",
+    "data_aprovacao",
+    "aprovado_por",
+    "observacoes_admin"
+  ]
+}

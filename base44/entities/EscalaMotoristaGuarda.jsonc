@@ -1,0 +1,55 @@
+{
+  "name": "EscalaMotoristaGuarda",
+  "type": "object",
+  "properties": {
+    "funcionario_id": {
+      "type": "string",
+      "description": "ID do funcion\u00e1rio"
+    },
+    "data": {
+      "type": "string",
+      "format": "date"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "motorista",
+        "guarda"
+      ],
+      "description": "Tipo de profissional"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "manha",
+        "tarde",
+        "noite",
+        "plantao_24h"
+      ],
+      "description": "Per\u00edodo de trabalho"
+    },
+    "hora_entrada": {
+      "type": "string",
+      "description": "Formato HH:MM"
+    },
+    "hora_saida": {
+      "type": "string",
+      "description": "Formato HH:MM"
+    },
+    "unidade_id": {
+      "type": "string",
+      "description": "Local de trabalho"
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "funcionario_id",
+    "data",
+    "tipo",
+    "turno",
+    "hora_entrada",
+    "hora_saida"
+  ]
+}

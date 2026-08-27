@@ -1,0 +1,35 @@
+{
+  "name": "DashboardPreferencia",
+  "type": "object",
+  "properties": {
+    "usuario_email": {
+      "type": "string",
+      "description": "Email do usu\u00e1rio"
+    },
+    "modulo": {
+      "type": "string",
+      "enum": [
+        "unidades",
+        "frotas",
+        "farmacia"
+      ],
+      "description": "M\u00f3dulo do dashboard"
+    },
+    "widgets_visiveis": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Lista de widgets ativos no dashboard"
+    },
+    "layout": {
+      "type": "object",
+      "description": "Configura\u00e7\u00e3o de layout dos widgets"
+    }
+  },
+  "required": [
+    "usuario_email",
+    "modulo",
+    "widgets_visiveis"
+  ]
+}

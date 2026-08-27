@@ -1,0 +1,72 @@
+{
+  "name": "ManutencaoVeiculo",
+  "type": "object",
+  "properties": {
+    "veiculo_id": {
+      "type": "string",
+      "description": "ID do ve\u00edculo"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "preventiva",
+        "corretiva"
+      ],
+      "description": "Tipo de manuten\u00e7\u00e3o"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "agendada",
+        "em_andamento",
+        "concluida",
+        "cancelada"
+      ],
+      "default": "agendada",
+      "description": "Status da manuten\u00e7\u00e3o"
+    },
+    "data_agendada": {
+      "type": "string",
+      "format": "date",
+      "description": "Data agendada para a manuten\u00e7\u00e3o"
+    },
+    "data_conclusao": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de conclus\u00e3o da manuten\u00e7\u00e3o"
+    },
+    "km_veiculo": {
+      "type": "number",
+      "description": "Quilometragem no momento da manuten\u00e7\u00e3o"
+    },
+    "descricao": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o do servi\u00e7o realizado"
+    },
+    "oficina": {
+      "type": "string",
+      "description": "Nome da oficina ou respons\u00e1vel"
+    },
+    "valor": {
+      "type": "number",
+      "description": "Valor da manuten\u00e7\u00e3o"
+    },
+    "pecas_trocadas": {
+      "type": "string",
+      "description": "Lista de pe\u00e7as trocadas"
+    },
+    "observacoes": {
+      "type": "string"
+    },
+    "funcionario_responsavel_id": {
+      "type": "string",
+      "description": "Funcion\u00e1rio respons\u00e1vel pelo registro"
+    }
+  },
+  "required": [
+    "veiculo_id",
+    "tipo",
+    "data_agendada",
+    "descricao"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "FinalidadeViagem",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "description": "Nome da finalidade da viagem"
+    },
+    "ativa": {
+      "type": "boolean",
+      "default": true,
+      "description": "Se a finalidade est\u00e1 ativa para sele\u00e7\u00e3o"
+    },
+    "ordem": {
+      "type": "number",
+      "description": "Ordem de exibi\u00e7\u00e3o"
+    }
+  },
+  "required": [
+    "nome"
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "name": "LogAuditoria",
+  "type": "object",
+  "properties": {
+    "usuario_email": {
+      "type": "string",
+      "description": "Email do usu\u00e1rio que executou a a\u00e7\u00e3o"
+    },
+    "usuario_nome": {
+      "type": "string",
+      "description": "Nome do usu\u00e1rio"
+    },
+    "acao": {
+      "type": "string",
+      "enum": [
+        "criar",
+        "editar",
+        "excluir",
+        "aprovar",
+        "rejeitar",
+        "ativar",
+        "desativar"
+      ],
+      "description": "Tipo de a\u00e7\u00e3o realizada"
+    },
+    "modulo": {
+      "type": "string",
+      "enum": [
+        "unidades",
+        "funcionarios",
+        "veiculos",
+        "viagens",
+        "finalidades",
+        "manutencoes",
+        "escalas",
+        "medicamentos",
+        "movimentacoes",
+        "usuarios",
+        "perfis"
+      ],
+      "description": "M\u00f3dulo onde a a\u00e7\u00e3o foi executada"
+    },
+    "entidade": {
+      "type": "string",
+      "description": "Nome da entidade afetada"
+    },
+    "registro_id": {
+      "type": "string",
+      "description": "ID do registro afetado"
+    },
+    "registro_descricao": {
+      "type": "string",
+      "description": "Descri\u00e7\u00e3o resumida do registro (ex: nome, placa, t\u00edtulo)"
+    },
+    "dados_anteriores": {
+      "type": "object",
+      "description": "Dados antes da modifica\u00e7\u00e3o (para edi\u00e7\u00f5es)"
+    },
+    "dados_novos": {
+      "type": "object",
+      "description": "Dados ap\u00f3s a modifica\u00e7\u00e3o"
+    },
+    "ip_address": {
+      "type": "string",
+      "description": "Endere\u00e7o IP de origem"
+    },
+    "detalhes": {
+      "type": "string",
+      "description": "Detalhes adicionais da a\u00e7\u00e3o"
+    }
+  },
+  "required": [
+    "usuario_email",
+    "usuario_nome",
+    "acao",
+    "modulo",
+    "entidade"
+  ]
+}

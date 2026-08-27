@@ -1,0 +1,83 @@
+{
+  "name": "PadraoEscala",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "description": "Nome do padr\u00e3o (ex: Escala Rotativa Enfermagem)"
+    },
+    "tipo_escala": {
+      "type": "string",
+      "enum": [
+        "saude",
+        "motorista"
+      ],
+      "description": "Tipo de profissional"
+    },
+    "funcionarios_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "IDs dos funcion\u00e1rios neste padr\u00e3o"
+    },
+    "dias_semana": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Dias da semana (0=Dom, 1=Seg...6=S\u00e1b)"
+    },
+    "horario_entrada": {
+      "type": "string",
+      "description": "Hor\u00e1rio padr\u00e3o de entrada"
+    },
+    "horario_saida": {
+      "type": "string",
+      "description": "Hor\u00e1rio padr\u00e3o de sa\u00edda"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "manha",
+        "tarde",
+        "noite",
+        "plantao_12h",
+        "plantao_24h"
+      ],
+      "description": "Turno padr\u00e3o"
+    },
+    "unidade_id": {
+      "type": "string",
+      "description": "Unidade padr\u00e3o"
+    },
+    "categoria": {
+      "type": "string",
+      "description": "Categoria (para profissionais de sa\u00fade)"
+    },
+    "tipo": {
+      "type": "string",
+      "description": "Tipo (para motoristas/guardas)"
+    },
+    "modo_distribuicao": {
+      "type": "string",
+      "enum": [
+        "fixo",
+        "rotativo",
+        "intercalado"
+      ],
+      "default": "fixo",
+      "description": "Como distribuir entre funcion\u00e1rios"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "nome",
+    "tipo_escala",
+    "funcionarios_ids",
+    "dias_semana"
+  ]
+}

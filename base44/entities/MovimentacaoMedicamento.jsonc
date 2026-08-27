@@ -1,0 +1,70 @@
+{
+  "name": "MovimentacaoMedicamento",
+  "type": "object",
+  "properties": {
+    "medicamento_id": {
+      "type": "string",
+      "description": "ID do medicamento"
+    },
+    "tipo_movimentacao": {
+      "type": "string",
+      "enum": [
+        "entrada",
+        "saida",
+        "dispensacao",
+        "ajuste"
+      ],
+      "description": "Tipo de movimento"
+    },
+    "quantidade": {
+      "type": "number",
+      "description": "Quantidade movimentada"
+    },
+    "data_movimentacao": {
+      "type": "string",
+      "format": "date"
+    },
+    "unidade_id": {
+      "type": "string",
+      "description": "Unidade onde ocorreu a movimenta\u00e7\u00e3o"
+    },
+    "funcionario_responsavel_id": {
+      "type": "string",
+      "description": "Quem realizou a movimenta\u00e7\u00e3o"
+    },
+    "numero_atendimentos": {
+      "type": "number",
+      "description": "Para dispensa\u00e7\u00e3o: n\u00famero de pacientes atendidos (sem identifica\u00e7\u00e3o)"
+    },
+    "observacoes": {
+      "type": "string"
+    },
+    "nota_fiscal": {
+      "type": "string",
+      "description": "N\u00famero da NF (para entradas)"
+    },
+    "fornecedor": {
+      "type": "string",
+      "description": "Nome do fornecedor (para entradas)"
+    },
+    "lote_entrada": {
+      "type": "string",
+      "description": "Lote do medicamento na entrada"
+    },
+    "validade_entrada": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de validade na entrada"
+    },
+    "justificativa_ajuste": {
+      "type": "string",
+      "description": "Justificativa para ajustes manuais de estoque"
+    }
+  },
+  "required": [
+    "medicamento_id",
+    "tipo_movimentacao",
+    "quantidade",
+    "data_movimentacao"
+  ]
+}

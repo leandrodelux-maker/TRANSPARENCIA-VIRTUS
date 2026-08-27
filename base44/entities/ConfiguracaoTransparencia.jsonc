@@ -1,0 +1,279 @@
+{
+  "name": "ConfiguracaoTransparencia",
+  "type": "object",
+  "properties": {
+    "titulo_principal": {
+      "type": "string",
+      "default": "Portal de Transpar\u00eancia",
+      "description": "T\u00edtulo principal exibido no topo"
+    },
+    "subtitulo": {
+      "type": "string",
+      "default": "Secretaria de Sa\u00fade de Moipor\u00e1 - GO",
+      "description": "Subt\u00edtulo abaixo do t\u00edtulo principal"
+    },
+    "descricao": {
+      "type": "string",
+      "default": "Dados p\u00fablicos para consulta do MP/TCM e cidad\u00e3os",
+      "description": "Descri\u00e7\u00e3o abaixo do subt\u00edtulo"
+    },
+    "cor_fundo_topo": {
+      "type": "string",
+      "default": "#16a34a",
+      "description": "Cor de fundo do cabe\u00e7alho (hex)"
+    },
+    "cor_texto_topo": {
+      "type": "string",
+      "default": "#ffffff",
+      "description": "Cor do texto do cabe\u00e7alho (hex)"
+    },
+    "cor_fundo_navbar": {
+      "type": "string",
+      "default": "#16a34a",
+      "description": "Cor de fundo da navbar superior (hex)"
+    },
+    "cor_texto_navbar": {
+      "type": "string",
+      "default": "#ffffff",
+      "description": "Cor do texto da navbar superior (hex)"
+    },
+    "cor_fundo_footer": {
+      "type": "string",
+      "default": "#065f46",
+      "description": "Cor de fundo do footer (hex)"
+    },
+    "cor_texto_footer": {
+      "type": "string",
+      "default": "#ffffff",
+      "description": "Cor do texto do footer (hex)"
+    },
+    "cor_tema_principal": {
+      "type": "string",
+      "default": "#16a34a",
+      "description": "Cor do tema principal usada nos bot\u00f5es (hex)"
+    },
+    "cor_texto_abas_inativas": {
+      "type": "string",
+      "default": "#16a34a",
+      "description": "Cor do texto das abas n\u00e3o selecionadas (hex)"
+    },
+    "cor_botoes_header": {
+      "type": "string",
+      "default": "#ffffff",
+      "description": "Cor de fundo dos bot\u00f5es do cabe\u00e7alho (hex)"
+    },
+    "cor_texto_botoes_header": {
+      "type": "string",
+      "default": "#16a34a",
+      "description": "Cor do texto dos bot\u00f5es do cabe\u00e7alho (hex)"
+    },
+    "logo_url": {
+      "type": "string",
+      "description": "URL do logo a ser exibido"
+    },
+    "logo_largura": {
+      "type": "number",
+      "default": 120,
+      "description": "Largura do logo em pixels"
+    },
+    "logo_altura": {
+      "type": "number",
+      "default": 120,
+      "description": "Altura do logo em pixels"
+    },
+    "botao1_nome": {
+      "type": "string",
+      "default": "Portal da Transpar\u00eancia",
+      "description": "Nome do primeiro bot\u00e3o"
+    },
+    "botao1_url": {
+      "type": "string",
+      "description": "URL do primeiro bot\u00e3o"
+    },
+    "botao2_nome": {
+      "type": "string",
+      "default": "Site Oficial do Munic\u00edpio",
+      "description": "Nome do segundo bot\u00e3o"
+    },
+    "botao2_url": {
+      "type": "string",
+      "description": "URL do segundo bot\u00e3o"
+    },
+    "topnav_link1_nome": {
+      "type": "string",
+      "default": "Mapa do Site",
+      "description": "Nome do link 1 da navbar superior"
+    },
+    "topnav_link1_url": {
+      "type": "string",
+      "default": "#",
+      "description": "URL do link 1"
+    },
+    "topnav_link2_nome": {
+      "type": "string",
+      "default": "Telefones",
+      "description": "Nome do link 2"
+    },
+    "topnav_link2_url": {
+      "type": "string",
+      "default": "#",
+      "description": "URL do link 2"
+    },
+    "topnav_link3_nome": {
+      "type": "string",
+      "default": "Ouvidoria",
+      "description": "Nome do link 3"
+    },
+    "topnav_link3_url": {
+      "type": "string",
+      "default": "/Ouvidoria",
+      "description": "URL do link 3"
+    },
+    "topnav_link4_nome": {
+      "type": "string",
+      "default": "Acessibilidade",
+      "description": "Nome do link 4"
+    },
+    "topnav_link4_url": {
+      "type": "string",
+      "default": "/Acessibilidade",
+      "description": "URL do link 4"
+    },
+    "redes_facebook": {
+      "type": "string",
+      "description": "URL do Facebook"
+    },
+    "redes_instagram": {
+      "type": "string",
+      "description": "URL do Instagram"
+    },
+    "redes_youtube": {
+      "type": "string",
+      "description": "URL do YouTube"
+    },
+    "footer_logo_url": {
+      "type": "string",
+      "description": "URL do logo do footer"
+    },
+    "footer_texto_copyright": {
+      "type": "string",
+      "default": "\u00a9 2026 Prefeitura Municipal - Todos os direitos reservados.",
+      "description": "Texto de copyright"
+    },
+    "footer_secao1_titulo": {
+      "type": "string",
+      "default": "SERVI\u00c7OS",
+      "description": "T\u00edtulo da se\u00e7\u00e3o 1"
+    },
+    "footer_secao1_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "Links da se\u00e7\u00e3o 1"
+    },
+    "footer_secao2_titulo": {
+      "type": "string",
+      "default": "TRANSPAR\u00caNCIA",
+      "description": "T\u00edtulo da se\u00e7\u00e3o 2"
+    },
+    "footer_secao2_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "Links da se\u00e7\u00e3o 2"
+    },
+    "footer_secao3_titulo": {
+      "type": "string",
+      "default": "INSTITUCIONAL",
+      "description": "T\u00edtulo da se\u00e7\u00e3o 3"
+    },
+    "footer_secao3_links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
+      "default": [],
+      "description": "Links da se\u00e7\u00e3o 3"
+    },
+    "footer_link_politica_privacidade": {
+      "type": "string",
+      "description": "URL da pol\u00edtica de privacidade"
+    },
+    "footer_link_mapa_site": {
+      "type": "string",
+      "description": "URL do mapa do site"
+    },
+    "footer_desenvolvedor_nome": {
+      "type": "string",
+      "description": "Nome do desenvolvedor do site"
+    },
+    "footer_desenvolvedor_url": {
+      "type": "string",
+      "description": "URL do site do desenvolvedor"
+    },
+    "contato_telefone_principal": {
+      "type": "string",
+      "description": "Telefone principal de contato (ex: (62) 3000-0000)"
+    },
+    "contato_telefone_ouvidoria": {
+      "type": "string",
+      "default": "136",
+      "description": "Telefone da Ouvidoria do SUS"
+    },
+    "contato_email_principal": {
+      "type": "string",
+      "description": "E-mail principal de contato (ex: contato@municipio.go.gov.br)"
+    },
+    "contato_email_ouvidoria": {
+      "type": "string",
+      "description": "E-mail espec\u00edfico da ouvidoria (ex: ouvidoria@municipio.go.gov.br)"
+    },
+    "contato_email_acessibilidade": {
+      "type": "string",
+      "description": "E-mail para quest\u00f5es de acessibilidade (ex: acessibilidade@municipio.go.gov.br)"
+    },
+    "contato_endereco": {
+      "type": "string",
+      "description": "Endere\u00e7o completo (ex: Rua Principal, 123 - Centro)"
+    },
+    "contato_cidade": {
+      "type": "string",
+      "description": "Cidade - Estado (ex: Moipor\u00e1 - GO)"
+    },
+    "contato_horario_atendimento": {
+      "type": "string",
+      "description": "Hor\u00e1rio de atendimento (ex: Segunda a Sexta-feira, 08:00 \u00e0s 17:00)"
+    }
+  },
+  "required": [
+    "titulo_principal"
+  ]
+}

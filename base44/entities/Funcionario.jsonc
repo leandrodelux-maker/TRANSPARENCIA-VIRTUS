@@ -1,0 +1,66 @@
+{
+  "name": "Funcionario",
+  "type": "object",
+  "properties": {
+    "nome_completo": {
+      "type": "string",
+      "description": "Nome completo do funcion\u00e1rio"
+    },
+    "setor": {
+      "type": "string",
+      "enum": [
+        "enfermagem",
+        "medico",
+        "tecnico_enfermagem",
+        "farmacia",
+        "laboratorio",
+        "acs",
+        "ace",
+        "administrativo",
+        "saude_bucal",
+        "motorista",
+        "guarda",
+        "limpeza",
+        "manutencao",
+        "outras_areas"
+      ],
+      "description": "Setor de atua\u00e7\u00e3o"
+    },
+    "cargo": {
+      "type": "string",
+      "description": "Cargo espec\u00edfico"
+    },
+    "unidade_id": {
+      "type": "string",
+      "description": "ID da unidade onde trabalha"
+    },
+    "carga_horaria_semanal": {
+      "type": "number",
+      "description": "Horas semanais"
+    },
+    "tipo_contrato": {
+      "type": "string",
+      "enum": [
+        "efetivo",
+        "contrato",
+        "terceirizado",
+        "estagiario"
+      ],
+      "description": "Tipo de v\u00ednculo"
+    },
+    "registro_profissional": {
+      "type": "string",
+      "description": "CRM, COREN, CRO, etc (se aplic\u00e1vel)"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "nome_completo",
+    "setor",
+    "cargo",
+    "carga_horaria_semanal"
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "name": "ViagemVeiculo",
+  "type": "object",
+  "properties": {
+    "veiculo_id": {
+      "type": "string",
+      "description": "ID do ve\u00edculo"
+    },
+    "motorista_id": {
+      "type": "string",
+      "description": "ID do funcion\u00e1rio motorista"
+    },
+    "data": {
+      "type": "string",
+      "format": "date",
+      "description": "Data da viagem"
+    },
+    "km_inicial": {
+      "type": "number"
+    },
+    "km_final": {
+      "type": "number"
+    },
+    "km_rodados": {
+      "type": "number",
+      "description": "Calculado automaticamente"
+    },
+    "litros_abastecidos": {
+      "type": "number",
+      "description": "Litros de combust\u00edvel"
+    },
+    "valor_abastecimento": {
+      "type": "number"
+    },
+    "destino": {
+      "type": "string",
+      "description": "Destino da viagem"
+    },
+    "finalidade": {
+      "type": "string",
+      "description": "Motivo da viagem"
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "veiculo_id",
+    "motorista_id",
+    "data",
+    "km_inicial",
+    "km_final"
+  ]
+}

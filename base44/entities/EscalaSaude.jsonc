@@ -1,0 +1,62 @@
+{
+  "name": "EscalaSaude",
+  "type": "object",
+  "properties": {
+    "funcionario_id": {
+      "type": "string",
+      "description": "ID do profissional de sa\u00fade"
+    },
+    "data": {
+      "type": "string",
+      "format": "date"
+    },
+    "categoria": {
+      "type": "string",
+      "enum": [
+        "enfermeiro",
+        "medico",
+        "tecnico_enfermagem"
+      ],
+      "description": "Categoria profissional"
+    },
+    "especialidade": {
+      "type": "string",
+      "description": "Especialidade m\u00e9dica (se aplic\u00e1vel)"
+    },
+    "turno": {
+      "type": "string",
+      "enum": [
+        "manha",
+        "tarde",
+        "noite",
+        "plantao_12h",
+        "plantao_24h"
+      ],
+      "description": "Per\u00edodo de trabalho"
+    },
+    "hora_entrada": {
+      "type": "string",
+      "description": "Formato HH:MM"
+    },
+    "hora_saida": {
+      "type": "string",
+      "description": "Formato HH:MM"
+    },
+    "unidade_id": {
+      "type": "string",
+      "description": "Unidade de atendimento"
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "funcionario_id",
+    "data",
+    "categoria",
+    "turno",
+    "hora_entrada",
+    "hora_saida",
+    "unidade_id"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "name": "Medicamento",
+  "type": "object",
+  "properties": {
+    "nome": {
+      "type": "string",
+      "description": "Nome do medicamento"
+    },
+    "principio_ativo": {
+      "type": "string"
+    },
+    "dosagem": {
+      "type": "string",
+      "description": "Ex: 500mg, 10ml"
+    },
+    "forma_farmaceutica": {
+      "type": "string",
+      "enum": [
+        "comprimido",
+        "capsula",
+        "xarope",
+        "solucao",
+        "pomada",
+        "creme",
+        "injetavel",
+        "supositorio"
+      ],
+      "description": "Forma de apresenta\u00e7\u00e3o"
+    },
+    "unidade_medida": {
+      "type": "string",
+      "enum": [
+        "comprimido",
+        "capsula",
+        "frasco",
+        "bisnaga",
+        "ampola",
+        "unidade"
+      ],
+      "description": "Unidade de contagem"
+    },
+    "estoque_atual": {
+      "type": "number",
+      "description": "Quantidade atual em estoque",
+      "default": 0
+    },
+    "estoque_minimo": {
+      "type": "number",
+      "description": "Alerta de estoque baixo"
+    },
+    "lote": {
+      "type": "string"
+    },
+    "validade": {
+      "type": "string",
+      "format": "date"
+    },
+    "ativo": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "nome",
+    "forma_farmaceutica",
+    "unidade_medida"
+  ]
+}

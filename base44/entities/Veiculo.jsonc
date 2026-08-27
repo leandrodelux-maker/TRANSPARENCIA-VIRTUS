@@ -1,0 +1,63 @@
+{
+  "name": "Veiculo",
+  "type": "object",
+  "properties": {
+    "placa": {
+      "type": "string",
+      "description": "Placa do ve\u00edculo"
+    },
+    "modelo": {
+      "type": "string",
+      "description": "Modelo do ve\u00edculo"
+    },
+    "ano": {
+      "type": "number"
+    },
+    "tipo": {
+      "type": "string",
+      "enum": [
+        "ambulancia",
+        "carro",
+        "van",
+        "moto",
+        "caminhonete"
+      ],
+      "description": "Tipo de ve\u00edculo"
+    },
+    "unidade_vinculada_id": {
+      "type": "string",
+      "description": "ID da unidade onde o ve\u00edculo est\u00e1 alocado"
+    },
+    "km_atual": {
+      "type": "number",
+      "description": "Quilometragem atual"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "ativo",
+        "manutencao",
+        "inativo"
+      ],
+      "default": "ativo"
+    },
+    "data_vencimento_licenciamento": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de vencimento do licenciamento"
+    },
+    "data_vencimento_seguro": {
+      "type": "string",
+      "format": "date",
+      "description": "Data de vencimento do seguro"
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "placa",
+    "modelo",
+    "tipo"
+  ]
+}
