@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { FileText, Download, Filter, Calendar, TrendingUp, TrendingDown, Package, AlertCircle } from "lucide-react";
 import { format, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import GraficosConsumoMedicamentos from "./GraficosConsumoMedicamentos";
 
 export default function RelatoriosMedicamentos() {
   const [configuracao, setConfiguracao] = useState({
@@ -310,6 +311,9 @@ export default function RelatoriosMedicamentos() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Gráficos de Movimentação e Consumo */}
+      <GraficosConsumoMedicamentos />
 
       {/* Estatísticas */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
