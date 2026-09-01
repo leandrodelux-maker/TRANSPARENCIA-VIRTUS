@@ -13,6 +13,7 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import AlertasMedicamentos from "./AlertasMedicamentos";
+import ExportarMedicamentosPDFPremium from "./ExportarMedicamentosPDFPremium";
 import { registrarAuditoria } from "../utils/auditoria";
 
 export default function AdminMedicamentos({ canEdit }) {
@@ -127,86 +128,89 @@ export default function AdminMedicamentos({ canEdit }) {
       
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Medicamentos</h2>
-        {canEdit && (
-          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-            <DialogTrigger asChild>
-              <Button className="bg-green-600 hover:bg-green-700">
-                <Plus className="w-4 h-4 mr-2" /> Novo Medicamento
-              </Button>
-            </DialogTrigger>
-            <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-              <DialogHeader>
-                <DialogTitle>{editingItem ? "Editar" : "Novo"} Medicamento</DialogTitle>
-              </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2">
-                    <Label>Nome *</Label>
-                    <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />
+        <div className="flex gap-2">
+          <ExportarMedicamentosPDFPremium />
+          {canEdit && (
+            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+              <DialogTrigger asChild>
+                <Button className="bg-green-600 hover:bg-green-700">
+                  <Plus className="w-4 h-4 mr-2" /> Novo Medicamento
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                  <DialogTitle>{editingItem ? "Editar" : "Novo"} Medicamento</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="col-span-2">
+                      <Label>Nome *</Label>
+                      <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />
+                    </div>
+                    <div>
+                      <Label>Princípio Ativo</Label>
+                      <Input value={formData.principio_ativo} onChange={(e) => setFormData({ ...formData, principio_ativo: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Dosagem</Label>
+                      <Input value={formData.dosagem} onChange={(e) => setFormData({ ...formData, dosagem: e.target.value })} placeholder="Ex: 500mg" />
+                    </div>
+                    <div>
+                      <Label>Forma Farmacêutica *</Label>
+                      <Select value={formData.forma_farmaceutica} onValueChange={(value) => setFormData({ ...formData, forma_farmaceutica: value })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="comprimido">Comprimido</SelectItem>
+                          <SelectItem value="capsula">Cápsula</SelectItem>
+                          <SelectItem value="xarope">Xarope</SelectItem>
+                          <SelectItem value="solucao">Solução</SelectItem>
+                          <SelectItem value="pomada">Pomada</SelectItem>
+                          <SelectItem value="creme">Creme</SelectItem>
+                          <SelectItem value="injetavel">Injetável</SelectItem>
+                          <SelectItem value="supositorio">Supositório</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Unidade de Medida *</Label>
+                      <Select value={formData.unidade_medida} onValueChange={(value) => setFormData({ ...formData, unidade_medida: value })}>
+                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="comprimido">Comprimido</SelectItem>
+                          <SelectItem value="capsula">Cápsula</SelectItem>
+                          <SelectItem value="frasco">Frasco</SelectItem>
+                          <SelectItem value="bisnaga">Bisnaga</SelectItem>
+                          <SelectItem value="ampola">Ampola</SelectItem>
+                          <SelectItem value="unidade">Unidade</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div>
+                      <Label>Estoque Atual</Label>
+                      <Input type="number" value={formData.estoque_atual} onChange={(e) => setFormData({ ...formData, estoque_atual: Number(e.target.value) })} />
+                    </div>
+                    <div>
+                      <Label>Estoque Mínimo</Label>
+                      <Input type="number" value={formData.estoque_minimo} onChange={(e) => setFormData({ ...formData, estoque_minimo: Number(e.target.value) })} />
+                    </div>
+                    <div>
+                      <Label>Lote</Label>
+                      <Input value={formData.lote} onChange={(e) => setFormData({ ...formData, lote: e.target.value })} />
+                    </div>
+                    <div>
+                      <Label>Validade</Label>
+                      <Input type="date" value={formData.validade} onChange={(e) => setFormData({ ...formData, validade: e.target.value })} />
+                    </div>
                   </div>
-                  <div>
-                    <Label>Princípio Ativo</Label>
-                    <Input value={formData.principio_ativo} onChange={(e) => setFormData({ ...formData, principio_ativo: e.target.value })} />
+                  <div className="flex justify-end gap-3">
+                    <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
+                    <Button type="submit" className="bg-green-600 hover:bg-green-700">{editingItem ? "Atualizar" : "Criar"}</Button>
                   </div>
-                  <div>
-                    <Label>Dosagem</Label>
-                    <Input value={formData.dosagem} onChange={(e) => setFormData({ ...formData, dosagem: e.target.value })} placeholder="Ex: 500mg" />
-                  </div>
-                  <div>
-                    <Label>Forma Farmacêutica *</Label>
-                    <Select value={formData.forma_farmaceutica} onValueChange={(value) => setFormData({ ...formData, forma_farmaceutica: value })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="comprimido">Comprimido</SelectItem>
-                        <SelectItem value="capsula">Cápsula</SelectItem>
-                        <SelectItem value="xarope">Xarope</SelectItem>
-                        <SelectItem value="solucao">Solução</SelectItem>
-                        <SelectItem value="pomada">Pomada</SelectItem>
-                        <SelectItem value="creme">Creme</SelectItem>
-                        <SelectItem value="injetavel">Injetável</SelectItem>
-                        <SelectItem value="supositorio">Supositório</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Unidade de Medida *</Label>
-                    <Select value={formData.unidade_medida} onValueChange={(value) => setFormData({ ...formData, unidade_medida: value })}>
-                      <SelectTrigger><SelectValue /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="comprimido">Comprimido</SelectItem>
-                        <SelectItem value="capsula">Cápsula</SelectItem>
-                        <SelectItem value="frasco">Frasco</SelectItem>
-                        <SelectItem value="bisnaga">Bisnaga</SelectItem>
-                        <SelectItem value="ampola">Ampola</SelectItem>
-                        <SelectItem value="unidade">Unidade</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <div>
-                    <Label>Estoque Atual</Label>
-                    <Input type="number" value={formData.estoque_atual} onChange={(e) => setFormData({ ...formData, estoque_atual: Number(e.target.value) })} />
-                  </div>
-                  <div>
-                    <Label>Estoque Mínimo</Label>
-                    <Input type="number" value={formData.estoque_minimo} onChange={(e) => setFormData({ ...formData, estoque_minimo: Number(e.target.value) })} />
-                  </div>
-                  <div>
-                    <Label>Lote</Label>
-                    <Input value={formData.lote} onChange={(e) => setFormData({ ...formData, lote: e.target.value })} />
-                  </div>
-                  <div>
-                    <Label>Validade</Label>
-                    <Input type="date" value={formData.validade} onChange={(e) => setFormData({ ...formData, validade: e.target.value })} />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-3">
-                  <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
-                  <Button type="submit" className="bg-green-600 hover:bg-green-700">{editingItem ? "Atualizar" : "Criar"}</Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
-        )}
+                </form>
+              </DialogContent>
+            </Dialog>
+          )}
+        </div>
       </div>
 
       <Card>
