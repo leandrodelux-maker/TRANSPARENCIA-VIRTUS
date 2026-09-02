@@ -46,7 +46,7 @@ export default function PortalHeader({ config = {}, activeTab, onNavigate, onSea
 
   const renderNavItem = (item) => {
     const active = isItemActive(item);
-    const cls = `px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+    const cls = `px-3 py-2.5 lg:py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center ${
       active ? "text-white" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
     }`;
     const style = active ? { backgroundColor: tema } : undefined;
@@ -74,7 +74,6 @@ export default function PortalHeader({ config = {}, activeTab, onNavigate, onSea
 
   return (
     <header className="sticky top-0 z-40">
-      {/* Skip link target */}
       {/* Top strip */}
       <div className="text-sm border-b border-white/10" style={{ backgroundColor: corNavbar, color: corTextoNavbar }}>
         <div className="max-w-7xl mx-auto px-4">
@@ -153,26 +152,26 @@ export default function PortalHeader({ config = {}, activeTab, onNavigate, onSea
 
             <div className="flex items-center gap-2">
               {onSearch && (
-                <button onClick={onSearch} aria-label="Pesquisar no portal" className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 text-sm text-gray-500 transition-colors w-64">
-                  <Search className="w-4 h-4 text-gray-400" aria-hidden="true" />
+                <button onClick={onSearch} className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 text-sm text-gray-500 transition-colors w-64">
+                  <Search className="w-4 h-4 text-gray-400" />
                   <span>Pesquisar no portal...</span>
-                  <kbd className="ml-auto px-1.5 py-0.5 text-xs bg-white text-gray-500 rounded border border-gray-200" aria-hidden="true">Ctrl K</kbd>
+                  <kbd className="ml-auto px-1.5 py-0.5 text-xs bg-white text-gray-500 rounded border border-gray-200">Ctrl K</kbd>
                 </button>
               )}
               {onSearch && (
-                <button onClick={onSearch} aria-label="Pesquisar no portal" className="md:hidden p-2.5 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50">
-                  <Search className="w-5 h-5" aria-hidden="true" />
+                <button onClick={onSearch} className="md:hidden p-2.5 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50">
+                  <Search className="w-5 h-5" />
                 </button>
               )}
-              <button onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileOpen} className="lg:hidden p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50">
-                {mobileOpen ? <X className="w-5 h-5" aria-hidden="true" /> : <Menu className="w-5 h-5" aria-hidden="true" />}
+              <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50">
+                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
         </div>
 
         {/* Nav bar - desktop */}
-        <nav className="hidden lg:block border-t border-gray-100" aria-label="Navegação principal">
+        <nav className="hidden lg:block border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-4">
             <div className="flex items-center gap-1 py-2 overflow-x-auto">
               {NAV_ITEMS.map((item) => renderNavItem(item))}
@@ -182,7 +181,7 @@ export default function PortalHeader({ config = {}, activeTab, onNavigate, onSea
 
         {/* Nav bar - mobile */}
         {mobileOpen && (
-          <nav className="lg:hidden border-t border-gray-100 bg-white" aria-label="Navegação principal">
+          <nav className="lg:hidden border-t border-gray-100 bg-white">
             <div className="max-w-7xl mx-auto px-4 py-3 space-y-1">
               {NAV_ITEMS.map((item) => renderNavItem(item))}
             </div>

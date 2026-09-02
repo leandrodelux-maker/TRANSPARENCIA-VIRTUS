@@ -163,7 +163,6 @@ export default function FuncionariosPublicos() {
           value={termoBusca}
           onChange={(e) => { setTermoBusca(e.target.value); resetPagina(); }}
           className="pl-11 h-12 text-base rounded-xl"
-          aria-label="Buscar profissional por nome, cargo ou unidade"
         />
       </div>
 
@@ -333,21 +332,19 @@ export default function FuncionariosPublicos() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0}
-                aria-label="Página anterior"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+                <ChevronLeft className="w-5 h-5" />
               </button>
-              <span className="text-sm text-gray-600 px-2" aria-current="page">
+              <span className="text-sm text-gray-600 px-2">
                 Página <span className="font-semibold text-gray-900">{pagina + 1}</span> de <span className="font-semibold text-gray-900">{totalPaginas}</span>
               </span>
               <button
                 onClick={() => setPagina(p => Math.min(totalPaginas - 1, p + 1))}
                 disabled={pagina >= totalPaginas - 1}
-                aria-label="Próxima página"
-                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                <ChevronRight className="w-5 h-5" />
               </button>
             </div>
           )}

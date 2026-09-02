@@ -171,7 +171,6 @@ export default function Ouvidoria() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <a href="#conteudo-principal" className="skip-link">Pular para o conteúdo</a>
       <Acessibilidade />
       <PortalHeader config={config} breadcrumb={breadcrumb} />
 
@@ -185,7 +184,7 @@ export default function Ouvidoria() {
         </div>
       </div>
 
-      <div id="conteudo-principal" className="flex-1 max-w-6xl w-full mx-auto px-4 py-8" tabIndex={-1}>
+      <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2 border-gray-100 shadow-sm">
             <CardContent className="p-6">
@@ -228,12 +227,12 @@ export default function Ouvidoria() {
                         <strong>Protocolo:</strong> {protocolo}
                       </div>
 
-                      <div className="flex gap-3 justify-center pt-4">
-                        <Button onClick={() => setShowSuccess(false)} className="bg-green-700 hover:bg-green-800">
+                      <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
+                        <Button onClick={() => setShowSuccess(false)} className="bg-green-700 hover:bg-green-800 w-full sm:w-auto">
                           <Send className="w-4 h-4 mr-2" />
                           Enviar nova mensagem
                         </Button>
-                        <Button variant="outline" onClick={() => setActiveTab("consultar")}>
+                        <Button variant="outline" onClick={() => setActiveTab("consultar")} className="w-full sm:w-auto">
                           Voltar à página inicial
                         </Button>
                       </div>

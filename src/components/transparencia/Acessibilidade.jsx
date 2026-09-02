@@ -110,13 +110,12 @@ export default function Acessibilidade() {
         onClick={() => setOpen(true)}
         className="fixed right-0 top-1/2 -translate-y-1/2 bg-green-700 hover:bg-green-800 text-white rounded-l-full rounded-r-none shadow-lg z-50 p-4"
         title="Acessibilidade"
-        aria-label="Abrir opções de acessibilidade"
       >
-        <Accessibility className="w-6 h-6" aria-hidden="true" />
+        <Accessibility className="w-6 h-6" />
       </Button>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="w-[95vw] max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Accessibility className="w-5 h-5" />

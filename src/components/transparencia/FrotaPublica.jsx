@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Car, Ambulance, Bus, Bike, Truck, Search, MapPin, Gauge, FileText, Building2, TrendingUp, Fuel, Info } from "lucide-react";
+import { Car, Ambulance, Bus, Bike, Truck, Search, MapPin, Gauge, FileText, Building2, TrendingUp, Fuel, Info, User, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -174,7 +174,6 @@ export default function FrotaPublica() {
           value={termoBusca}
           onChange={(e) => setTermoBusca(e.target.value)}
           className="pl-11 h-12 text-base rounded-xl"
-          aria-label="Buscar veículo por modelo ou placa"
         />
       </div>
 
@@ -299,47 +298,74 @@ export default function FrotaPublica() {
             <StatCard icon={TrendingUp} label="KM rodados (total)" value={estatisticasViagens.totalKm.toLocaleString()} color="blue" />
             <StatCard icon={Fuel} label="Combustível (L)" value={estatisticasViagens.totalLitros.toFixed(0)} color="orange" />
           </div>
-          <TableCard title="Últimas 100 Viagens">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Veículo</TableHead>
-                  <TableHead>Motorista</TableHead>
-                  <TableHead>Destino</TableHead>
-                  <TableHead>Finalidade</TableHead>
-                  <TableHead>KM</TableHead>
-                  <TableHead>Combustível</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {viagens.length === 0 ? (
+          <div className="hidden md:block">
+            <TableCard title="Últimas 100 Viagens">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-gray-500 py-8">
-                      Nenhuma viagem registrada
-                    </TableCell>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Veículo</TableHead>
+                    <TableHead>Motorista</TableHead>
+                    <TableHead>Destino</TableHead>
+                    <TableHead>Finalidade</TableHead>
+                    <TableHead>KM</TableHead>
+                    <TableHead>Combustível</TableHead>
                   </TableRow>
-                ) : (
-                  viagens.map((viagem) => (
-                    <TableRow key={viagem.id}>
-                      <TableCell>{format(new Date(viagem.data), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
-                      <TableCell className="text-sm">{getVeiculoInfo(viagem.veiculo_id)}</TableCell>
-                      <TableCell className="text-sm">{getFuncionarioNome(viagem.motorista_id)}</TableCell>
-                      <TableCell>
-                        <span className="flex items-center gap-1 text-sm">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                          {viagem.destino}
-                        </span>
+                </TableHeader>
+                <TableBody>
+                  {viagens.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                        Nenhuma viagem registrada
                       </TableCell>
-                      <TableCell><Badge variant="secondary">{viagem.finalidade || "-"}</Badge></TableCell>
-                      <TableCell>{viagem.km_rodados || 0} km</TableCell>
-                      <TableCell>{viagem.litros_abastecidos || 0}L</TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableCard>
+                  ) : (
+                    viagens.map((viagem) => (
+                      <TableRow key={viagem.id}>
+                        <TableCell>{format(new Date(viagem.data), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
+                        <TableCell className="text-sm">{getVeiculoInfo(viagem.veiculo_id)}</TableCell>
+                        <TableCell className="text-sm">{getFuncionarioNome(viagem.motorista_id)}</TableCell>
+                        <TableCell>
+                          <span className="flex items-center gap-1 text-sm">
+                            <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                            {viagem.destino}
+                          </span>
+                        </TableCell>
+                        <TableCell><Badge variant="secondary">{viagem.finalidade || "-"}</Badge></TableCell>
+                        <TableCell>{viagem.km_rodados || 0} km</TableCell>
+                        <TableCell>{viagem.litros_abastecidos || 0}L</TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableCard>
+          </div>
+          <div className="md:hidden space-y-3">
+            {viagens.length === 0 ? (
+              <div className="text-center text-gray-500 py-8 bg-white rounded-2xl border border-gray-100">Nenhuma viagem registrada</div>
+            ) : (
+              viagens.map((viagem) => (
+                <div key={viagem.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-gray-900 text-sm leading-tight">{getVeiculoInfo(viagem.veiculo_id)}</h4>
+                      <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(viagem.data), "dd/MM/yyyy", { locale: ptBR })}</p>
+                    </div>
+                    <Badge variant="secondary" className="text-xs flex-shrink-0">{viagem.finalidade || "-"}</Badge>
+                  </div>
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex items-center gap-2 text-gray-600"><MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />{viagem.destino || "—"}</div>
+                    <div className="flex items-center gap-2 text-gray-600"><User className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />{getFuncionarioNome(viagem.motorista_id)}</div>
+                    <div className="flex gap-3 text-xs text-gray-500 pt-1.5 border-t border-gray-50">
+                      <span>{viagem.km_rodados || 0} km</span>
+                      <span>{viagem.litros_abastecidos || 0}L</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </TabsContent>
       </Tabs>
     </div>

@@ -38,7 +38,7 @@ function IndicatorCard({ icon: Icon, label, value, color, onClick, loading }) {
       </div>
       <div className="min-w-0">
         <p className="text-sm text-gray-500 truncate">{label}</p>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
+        <p className="text-xl sm:text-2xl font-bold text-gray-900">{value}</p>
       </div>
     </button>
   );
@@ -222,28 +222,28 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
                   <Package className="w-4 h-4 text-gray-500" />
                   <p className="text-xs text-gray-500">Total de medicamentos</p>
                 </div>
-                <p className="text-2xl font-bold text-gray-900">{farmacia.total}</p>
+                <p className="text-xl sm:text-2xl font-bold text-gray-900">{farmacia.total}</p>
               </div>
               <div className="bg-green-50 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <CheckCircle2 className="w-4 h-4 text-green-600" />
                   <p className="text-xs text-gray-500">Disponíveis</p>
                 </div>
-                <p className="text-2xl font-bold text-green-700">{farmacia.disponiveis}</p>
+                <p className="text-xl sm:text-2xl font-bold text-green-700">{farmacia.disponiveis}</p>
               </div>
               <div className="bg-orange-50 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <TrendingDown className="w-4 h-4 text-orange-600" />
                   <p className="text-xs text-gray-500">Estoque baixo</p>
                 </div>
-                <p className="text-2xl font-bold text-orange-700">{farmacia.baixo}</p>
+                <p className="text-xl sm:text-2xl font-bold text-orange-700">{farmacia.baixo}</p>
               </div>
               <div className="bg-red-50 rounded-2xl p-4">
                 <div className="flex items-center gap-2 mb-1">
                   <AlertCircle className="w-4 h-4 text-red-600" />
                   <p className="text-xs text-gray-500">Estoque zerado</p>
                 </div>
-                <p className="text-2xl font-bold text-red-700">{farmacia.zerado}</p>
+                <p className="text-xl sm:text-2xl font-bold text-red-700">{farmacia.zerado}</p>
               </div>
             </div>
 
@@ -278,7 +278,7 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
       </section>
 
       {/* Última atualização */}
-      <section className="flex items-center justify-center gap-2 text-sm text-gray-400 pt-2">
+      <section className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-sm text-gray-400 pt-2 text-center">
         <Activity className="w-4 h-4" />
         <span>Última atualização dos dados:</span>
         {ultimaAtualizacao ? (

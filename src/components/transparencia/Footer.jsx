@@ -21,19 +21,19 @@ export default function Footer({ config = {} }) {
             <p className="text-sm opacity-80 leading-relaxed">
               {config.descricao || "Dados públicos para consulta do MP/TCM e cidadãos"}
             </p>
-            <div className="flex gap-2">
+            <div className="flex gap-3">
               {config.redes_facebook && (
-                <a href={config.redes_facebook} target="_blank" rel="noopener noreferrer" className="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                <a href={config.redes_facebook} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
                   <Facebook className="w-4 h-4" />
                 </a>
               )}
               {config.redes_instagram && (
-                <a href={config.redes_instagram} target="_blank" rel="noopener noreferrer" className="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                <a href={config.redes_instagram} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
                   <Instagram className="w-4 h-4" />
                 </a>
               )}
               {config.redes_youtube && (
-                <a href={config.redes_youtube} target="_blank" rel="noopener noreferrer" className="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
+                <a href={config.redes_youtube} target="_blank" rel="noopener noreferrer" className="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center hover:bg-white/20 transition-colors">
                   <Youtube className="w-4 h-4" />
                 </a>
               )}

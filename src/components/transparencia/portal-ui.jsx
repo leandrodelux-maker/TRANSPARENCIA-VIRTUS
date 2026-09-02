@@ -12,13 +12,13 @@ const COLOR_MAP = {
 
 export function StatCard({ icon: Icon, label, value, color = "green", subtitle }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-      <div className={cn("p-3 rounded-xl", COLOR_MAP[color])}>
-        <Icon className="w-6 h-6" />
+    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+      <div className={cn("p-2.5 sm:p-3 rounded-xl flex-shrink-0", COLOR_MAP[color])}>
+        <Icon className="w-5 h-5 sm:w-6 sm:h-6" />
       </div>
       <div className="min-w-0">
-        <p className="text-sm text-gray-500 truncate">{label}</p>
-        <p className="text-2xl font-bold text-gray-900">{value}</p>
+        <p className="text-xs sm:text-sm text-gray-500 truncate">{label}</p>
+        <p className="text-xl sm:text-2xl font-bold text-gray-900">{value}</p>
         {subtitle && <p className="text-xs text-gray-400">{subtitle}</p>}
       </div>
     </div>
@@ -56,14 +56,12 @@ export function EmptyState({ icon: Icon, title, subtitle }) {
   );
 }
 
-export function FilterChip({ active, onClick, children, "aria-label": ariaLabel }) {
+export function FilterChip({ active, onClick, children }) {
   return (
     <button
       onClick={onClick}
-      aria-pressed={active}
-      aria-label={ariaLabel}
       className={cn(
-        "px-4 py-1.5 rounded-full text-sm font-medium transition-all border whitespace-nowrap",
+        "px-4 py-2 rounded-full text-sm font-medium transition-all border whitespace-nowrap",
         active
           ? "bg-green-600 text-white border-green-600 shadow-sm"
           : "bg-white text-gray-600 border-gray-200 hover:border-green-300 hover:bg-green-50"

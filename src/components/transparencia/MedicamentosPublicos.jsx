@@ -147,29 +147,29 @@ export default function MedicamentosPublicos() {
       />
 
       {/* Indicadores grandes */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-blue-50 text-blue-600 flex-shrink-0"><Package className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Total de medicamentos</p><p className="text-3xl font-bold text-gray-900">{estatisticas.total}</p></div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-blue-50 text-blue-600 flex-shrink-0"><Package className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Total de medicamentos</p><p className="text-2xl sm:text-3xl font-bold text-gray-900">{estatisticas.total}</p></div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-green-50 text-green-600 flex-shrink-0"><CheckCircle2 className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Disponíveis</p><p className="text-3xl font-bold text-green-700">{estatisticas.disponiveis}</p></div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-green-50 text-green-600 flex-shrink-0"><CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Disponíveis</p><p className="text-2xl sm:text-3xl font-bold text-green-700">{estatisticas.disponiveis}</p></div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-orange-50 text-orange-600 flex-shrink-0"><TrendingDown className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Estoque baixo</p><p className="text-3xl font-bold text-orange-700">{estatisticas.baixo}</p></div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-orange-50 text-orange-600 flex-shrink-0"><TrendingDown className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Estoque baixo</p><p className="text-2xl sm:text-3xl font-bold text-orange-700">{estatisticas.baixo}</p></div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-red-50 text-red-600 flex-shrink-0"><AlertCircle className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Estoque zerado</p><p className="text-3xl font-bold text-red-700">{estatisticas.zerado}</p></div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-red-50 text-red-600 flex-shrink-0"><AlertCircle className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Estoque zerado</p><p className="text-2xl sm:text-3xl font-bold text-red-700">{estatisticas.zerado}</p></div>
         </div>
       </div>
 
       {/* Última atualização */}
       {ultimaAtualizacao && (
-        <div className="flex items-center gap-1.5 text-sm text-gray-400 mb-6">
-          <Clock className="w-3.5 h-3.5" />
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-gray-400 mb-6">
+          <Clock className="w-3.5 h-3.5 flex-shrink-0" />
           <span>Dados atualizados em:</span>
           <span className="font-medium text-gray-600">
             {format(ultimaAtualizacao, "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
@@ -186,8 +186,6 @@ export default function MedicamentosPublicos() {
           onChange={(e) => setTermoPesquisa(e.target.value)}
           className="pl-13 h-14 text-base rounded-2xl shadow-sm border-gray-200"
           style={{ paddingLeft: "3.25rem" }}
-          autoFocus
-          aria-label="Buscar medicamento por nome"
         />
       </div>
 
@@ -252,8 +250,8 @@ export default function MedicamentosPublicos() {
                             <TableCell className="text-sm text-gray-600">{med.dosagem || "—"}</TableCell>
                             <TableCell className="text-sm text-gray-600">{med.unidade_medida || "—"}</TableCell>
                             <TableCell>
-                              <span role="status" aria-label={`Situação: ${status.label}`} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.badge}`}>
-                                <status.Icon className="w-3.5 h-3.5" aria-hidden="true" />{status.label}
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.badge}`}>
+                                <status.Icon className="w-3.5 h-3.5" />{status.label}
                               </span>
                             </TableCell>
                             <TableCell className="font-semibold text-gray-800">{med.estoque_atual} <span className="text-xs font-normal text-gray-400">{med.unidade_medida}</span></TableCell>
@@ -279,8 +277,8 @@ export default function MedicamentosPublicos() {
                           <h3 className="font-semibold text-gray-900 leading-tight">{med.nome}</h3>
                           {med.principio_ativo && <p className="text-xs text-gray-400 mt-0.5">{med.principio_ativo}</p>}
                         </div>
-                        <span role="status" aria-label={`Situação: ${status.label}`} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${status.badge}`}>
-                          <status.Icon className="w-3.5 h-3.5" aria-hidden="true" />{status.label}
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${status.badge}`}>
+                          <status.Icon className="w-3.5 h-3.5" />{status.label}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm mt-2">
@@ -298,46 +296,77 @@ export default function MedicamentosPublicos() {
         </TabsContent>
 
         <TabsContent value="movimentacoes">
-          <TableCard title="Últimas 200 Movimentações">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Medicamento</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Quantidade</TableHead>
-                  <TableHead>Atendimentos</TableHead>
-                  <TableHead>Fornecedor/NF</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {movimentacoes.length === 0 ? (
+          <div className="hidden md:block">
+            <TableCard title="Últimas 200 Movimentações">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-gray-500 py-8">Nenhuma movimentação registrada</TableCell>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Medicamento</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Quantidade</TableHead>
+                    <TableHead>Atendimentos</TableHead>
+                    <TableHead>Fornecedor/NF</TableHead>
                   </TableRow>
-                ) : (
-                  movimentacoes.map((mov) => (
-                    <TableRow key={mov.id}>
-                      <TableCell className="whitespace-nowrap">{format(new Date(mov.data_movimentacao), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
-                      <TableCell className="text-sm font-medium">{getMedicamentoNome(mov.medicamento_id)}</TableCell>
-                      <TableCell>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${tipoCores[mov.tipo_movimentacao] || tipoCores.ajuste}`}>
-                          {tipoLabels[mov.tipo_movimentacao] || mov.tipo_movimentacao}
-                        </span>
-                      </TableCell>
-                      <TableCell className="font-medium">{mov.quantidade}</TableCell>
-                      <TableCell>{mov.numero_atendimentos ? <span className="text-blue-600 font-medium">{mov.numero_atendimentos} pacientes</span> : "—"}</TableCell>
-                      <TableCell className="text-sm text-gray-600">
-                        {mov.fornecedor && <div>{mov.fornecedor}</div>}
-                        {mov.nota_fiscal && <div className="text-xs text-gray-400">NF: {mov.nota_fiscal}</div>}
-                        {!mov.fornecedor && !mov.nota_fiscal && "—"}
-                      </TableCell>
+                </TableHeader>
+                <TableBody>
+                  {movimentacoes.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-gray-500 py-8">Nenhuma movimentação registrada</TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableCard>
+                  ) : (
+                    movimentacoes.map((mov) => (
+                      <TableRow key={mov.id}>
+                        <TableCell className="whitespace-nowrap">{format(new Date(mov.data_movimentacao), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
+                        <TableCell className="text-sm font-medium">{getMedicamentoNome(mov.medicamento_id)}</TableCell>
+                        <TableCell>
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${tipoCores[mov.tipo_movimentacao] || tipoCores.ajuste}`}>
+                            {tipoLabels[mov.tipo_movimentacao] || mov.tipo_movimentacao}
+                          </span>
+                        </TableCell>
+                        <TableCell className="font-medium">{mov.quantidade}</TableCell>
+                        <TableCell>{mov.numero_atendimentos ? <span className="text-blue-600 font-medium">{mov.numero_atendimentos} pacientes</span> : "—"}</TableCell>
+                        <TableCell className="text-sm text-gray-600">
+                          {mov.fornecedor && <div>{mov.fornecedor}</div>}
+                          {mov.nota_fiscal && <div className="text-xs text-gray-400">NF: {mov.nota_fiscal}</div>}
+                          {!mov.fornecedor && !mov.nota_fiscal && "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableCard>
+          </div>
+          <div className="md:hidden space-y-3">
+            {movimentacoes.length === 0 ? (
+              <div className="text-center text-gray-500 py-8 bg-white rounded-2xl border border-gray-100">Nenhuma movimentação registrada</div>
+            ) : (
+              movimentacoes.map((mov) => (
+                <div key={mov.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-gray-900 text-sm leading-tight">{getMedicamentoNome(mov.medicamento_id)}</h4>
+                      <p className="text-xs text-gray-400 mt-0.5">{format(new Date(mov.data_movimentacao), "dd/MM/yyyy", { locale: ptBR })}</p>
+                    </div>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${tipoCores[mov.tipo_movimentacao] || tipoCores.ajuste}`}>
+                      {tipoLabels[mov.tipo_movimentacao] || mov.tipo_movimentacao}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm pt-2 border-t border-gray-50">
+                    <span className="text-gray-500">Qtd: <b className="text-gray-800">{mov.quantidade}</b></span>
+                    {mov.numero_atendimentos ? <span className="text-blue-600 font-medium">{mov.numero_atendimentos} pacientes</span> : null}
+                  </div>
+                  {(mov.fornecedor || mov.nota_fiscal) && (
+                    <div className="text-xs text-gray-500 mt-1.5">
+                      {mov.fornecedor && <div>{mov.fornecedor}</div>}
+                      {mov.nota_fiscal && <div className="text-gray-400">NF: {mov.nota_fiscal}</div>}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 
