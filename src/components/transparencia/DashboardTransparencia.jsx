@@ -46,7 +46,7 @@ function IndicatorCard({ icon: Icon, label, value, color, onClick, loading }) {
 
 export default function DashboardTransparencia({ config = {}, onNavigate }) {
   const { data: funcionarios = [], isLoading: loadingFunc } = useQuery({
-    queryKey: ["funcionarios"],
+    queryKey: ["funcionarios-ativos"],
     queryFn: () => base44.entities.Funcionario.filter({ ativo: true }),
   });
 
@@ -57,12 +57,12 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
 
   const { data: escalasSaude = [], isLoading: loadingEscSaude } = useQuery({
     queryKey: ["escalas-saude"],
-    queryFn: () => base44.entities.EscalaSaude.list(),
+    queryFn: () => base44.entities.EscalaSaude.list("-data", 500),
   });
 
   const { data: escalasMotorista = [], isLoading: loadingEscMot } = useQuery({
     queryKey: ["escalas-motorista"],
-    queryFn: () => base44.entities.EscalaMotoristaGuarda.list(),
+    queryFn: () => base44.entities.EscalaMotoristaGuarda.list("-data", 500),
   });
 
   const { data: medicamentos = [], isLoading: loadingMeds } = useQuery({
@@ -71,8 +71,8 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
   });
 
   const { data: unidades = [], isLoading: loadingUnid } = useQuery({
-    queryKey: ["unidades"],
-    queryFn: () => base44.entities.UnidadeSaude.filter({ ativa: true }),
+    queryKey: ["unidades-ativas"],
+    queryFn: () => base44.entities.UnidadeSaude.filter({ ativa: true }, "-created_date"),
   });
 
   const loadingGeral = loadingFunc || loadingVeic || loadingEscSaude || loadingEscMot || loadingUnid;

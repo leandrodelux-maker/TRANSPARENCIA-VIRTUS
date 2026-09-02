@@ -6,11 +6,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Car, Ambulance, Bus, Bike, Truck, Search, MapPin, Gauge, FileText, Building2, TrendingUp, Fuel, Info } from "lucide-react";
+import { Car, Ambulance, Bus, Bike, Truck, Search, MapPin, Gauge, FileText, Building2, TrendingUp, Fuel, Info, User, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { SectionHeader, EmptyState, StatCard, TableCard, ErrorState, FilterFeedback, SearchFeedback } from "./portal-ui";
+import { SectionHeader, EmptyState, StatCard, TableCard } from "./portal-ui";
 
 const tipoLabels = {
   ambulancia: "Ambulância",
@@ -47,26 +47,18 @@ export default function FrotaPublica() {
   const [filtroTipo, setFiltroTipo] = useState("todos");
   const [filtroStatus, setFiltroStatus] = useState("todos");
   const [filtroUnidade, setFiltroUnidade] = useState("todas");
+  const [abaAtiva, setAbaAtiva] = useState("veiculos");
 
-  const { data: veiculos = [], isLoading: loadingVeiculos, isError: errorVeiculos, refetch: refetchVeiculos } = useQuery({
+  const { data: veiculos = [], isLoading: loadingVeiculos } = useQuery({
     queryKey: ["veiculos"],
     queryFn: () => base44.entities.Veiculo.list(),
   });
 
-  const { data: viagens = [], isLoading: loadingViagens, isError: errorViagens } = useQuery({
+  const { data: viagens = [], isLoading: loadingViagens } = useQuery({
     queryKey: ["viagens"],
     queryFn: () => base44.entities.ViagemVeiculo.list("-data", 100),
+    enabled: abaAtiva === "viagens",
   });
-
-  const limparFiltros = () => {
-    setTermoBusca("");
-    setFiltroTipo("todos");
-    setFiltroStatus("todos");
-    setFiltroUnidade("todas");
-  };
-
-  const temFiltros = termoBusca.trim() || filtroTipo !== "todos" || filtroStatus !== "todos" || filtroUnidade !== "todas";
-  const filtrosAtivos = (filtroTipo !== "todos" ? 1 : 0) + (filtroStatus !== "todos" ? 1 : 0) + (filtroUnidade !== "todas" ? 1 : 0) + (termoBusca.trim() ? 1 : 0);
 
   const { data: funcionarios = [] } = useQuery({
     queryKey: ["funcionarios"],
@@ -78,20 +70,27 @@ export default function FrotaPublica() {
     queryFn: () => base44.entities.UnidadeSaude.list(),
   });
 
-  const getUnidadeNome = (id) => {
-    const unidade = unidades.find(u => u.id === id);
-    return unidade?.nome || "Não vinculado";
-  };
+  const unidadeMap = useMemo(() => {
+    const map = new Map();
+    unidades.forEach(u => map.set(u.id, u.nome));
+    return map;
+  }, [unidades]);
 
-  const getFuncionarioNome = (id) => {
-    const func = funcionarios.find(f => f.id === id);
-    return func?.nome_completo || "N/A";
-  };
+  const funcionarioMap = useMemo(() => {
+    const map = new Map();
+    funcionarios.forEach(f => map.set(f.id, f.nome_completo));
+    return map;
+  }, [funcionarios]);
 
-  const getVeiculoInfo = (id) => {
-    const veiculo = veiculos.find(v => v.id === id);
-    return veiculo ? `${veiculo.modelo} - ${veiculo.placa}` : "N/A";
-  };
+  const veiculoMap = useMemo(() => {
+    const map = new Map();
+    veiculos.forEach(v => map.set(v.id, `${v.modelo} - ${v.placa}`));
+    return map;
+  }, [veiculos]);
+
+  const getUnidadeNome = (id) => unidadeMap.get(id) || "Não vinculado";
+  const getFuncionarioNome = (id) => funcionarioMap.get(id) || "N/A";
+  const getVeiculoInfo = (id) => veiculoMap.get(id) || "N/A";
 
   // Indicadores (só status reais)
   const indicadores = useMemo(() => {
@@ -147,47 +146,15 @@ export default function FrotaPublica() {
     return resultado;
   }, [veiculos, termoBusca, filtroTipo, filtroStatus, filtroUnidade]);
 
-  if (loadingVeiculos || loadingViagens) {
+  if (loadingVeiculos) {
     return (
       <div>
         <SectionHeader icon={Car} title="Frota da Saúde" subtitle="Carregando..." />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-              <Skeleton className="w-11 h-11 rounded-xl flex-shrink-0" />
-              <div className="space-y-2 flex-1">
-                <Skeleton className="h-3 w-20" />
-                <Skeleton className="h-6 w-14" />
-              </div>
-            </div>
-          ))}
+          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
         </div>
-        <Skeleton className="h-12 w-full max-w-xl mb-4 rounded-xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          {[1, 2, 3].map(i => <Skeleton key={i} className="h-11 rounded-xl" />)}
-        </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3, 4, 5, 6].map(i => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-              <Skeleton className="h-24 w-full" />
-              <div className="p-5 space-y-2.5">
-                <Skeleton className="h-4 w-2/3" />
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-3/4" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (errorVeiculos || errorViagens) {
-    return (
-      <div>
-        <SectionHeader icon={Car} title="Frota da Saúde" subtitle="Consulta de veículos municipais" />
-        <ErrorState onRetry={refetchVeiculos} />
+        <Skeleton className="h-12 w-full mb-4 rounded-xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -216,7 +183,6 @@ export default function FrotaPublica() {
           value={termoBusca}
           onChange={(e) => setTermoBusca(e.target.value)}
           className="pl-11 h-12 text-base rounded-xl"
-          aria-label="Buscar veículo por modelo ou placa"
         />
       </div>
 
@@ -253,14 +219,6 @@ export default function FrotaPublica() {
         </Select>
       </div>
 
-      {/* Feedback de filtros ativos */}
-      {temFiltros && (
-        <div className="flex flex-wrap items-center gap-2 mb-4">
-          <SearchFeedback term={termoBusca} onClear={() => setTermoBusca("")} />
-          <FilterFeedback count={filtrosAtivos} onClear={limparFiltros} />
-        </div>
-      )}
-
       {/* Legenda de status */}
       <div className="flex flex-wrap items-center gap-4 mb-6 px-4 py-3 bg-gray-50 rounded-xl text-sm">
         <span className="font-medium text-gray-500">Legenda:</span>
@@ -272,7 +230,7 @@ export default function FrotaPublica() {
         ))}
       </div>
 
-      <Tabs defaultValue="veiculos">
+      <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
         <TabsList className="mb-4">
           <TabsTrigger value="veiculos">Veículos ({veiculosFiltrados.length})</TabsTrigger>
           <TabsTrigger value="viagens">Histórico de Viagens</TabsTrigger>
@@ -280,12 +238,7 @@ export default function FrotaPublica() {
 
         <TabsContent value="veiculos">
           {veiculosFiltrados.length === 0 ? (
-            <EmptyState
-              icon={Car}
-              title="Nenhum veículo encontrado"
-              subtitle={temFiltros ? "Ajuste a busca ou os filtros para ver mais resultados" : "Não há veículos cadastrados"}
-              onClear={temFiltros ? limparFiltros : undefined}
-            />
+            <EmptyState icon={Car} title="Nenhum veículo encontrado" subtitle="Tente ajustar a busca ou os filtros" />
           ) : (
             <>
               <p className="text-sm text-gray-600 mb-4">
@@ -350,51 +303,90 @@ export default function FrotaPublica() {
         </TabsContent>
 
         <TabsContent value="viagens">
+          {loadingViagens ? (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <Skeleton className="h-20 rounded-2xl" />
+                <Skeleton className="h-20 rounded-2xl" />
+              </div>
+              <Skeleton className="h-96 w-full rounded-2xl" />
+            </div>
+          ) : (
+          <>
           <div className="grid grid-cols-2 gap-4 mb-4">
             <StatCard icon={TrendingUp} label="KM rodados (total)" value={estatisticasViagens.totalKm.toLocaleString()} color="blue" />
             <StatCard icon={Fuel} label="Combustível (L)" value={estatisticasViagens.totalLitros.toFixed(0)} color="orange" />
           </div>
-          <TableCard title="Últimas 100 Viagens">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Veículo</TableHead>
-                  <TableHead>Motorista</TableHead>
-                  <TableHead>Destino</TableHead>
-                  <TableHead>Finalidade</TableHead>
-                  <TableHead>KM</TableHead>
-                  <TableHead>Combustível</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {viagens.length === 0 ? (
+          <div className="hidden md:block">
+            <TableCard title="Últimas 100 Viagens">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center text-gray-500 py-8">
-                      Nenhuma viagem registrada
-                    </TableCell>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Veículo</TableHead>
+                    <TableHead>Motorista</TableHead>
+                    <TableHead>Destino</TableHead>
+                    <TableHead>Finalidade</TableHead>
+                    <TableHead>KM</TableHead>
+                    <TableHead>Combustível</TableHead>
                   </TableRow>
-                ) : (
-                  viagens.map((viagem) => (
-                    <TableRow key={viagem.id}>
-                      <TableCell>{format(new Date(viagem.data), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
-                      <TableCell className="text-sm">{getVeiculoInfo(viagem.veiculo_id)}</TableCell>
-                      <TableCell className="text-sm">{getFuncionarioNome(viagem.motorista_id)}</TableCell>
-                      <TableCell>
-                        <span className="flex items-center gap-1 text-sm">
-                          <MapPin className="w-3.5 h-3.5 text-gray-400" />
-                          {viagem.destino}
-                        </span>
+                </TableHeader>
+                <TableBody>
+                  {viagens.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={7} className="text-center text-gray-500 py-8">
+                        Nenhuma viagem registrada
                       </TableCell>
-                      <TableCell><Badge variant="secondary">{viagem.finalidade || "-"}</Badge></TableCell>
-                      <TableCell>{viagem.km_rodados || 0} km</TableCell>
-                      <TableCell>{viagem.litros_abastecidos || 0}L</TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableCard>
+                  ) : (
+                    viagens.map((viagem) => (
+                      <TableRow key={viagem.id}>
+                        <TableCell>{format(new Date(viagem.data), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
+                        <TableCell className="text-sm">{getVeiculoInfo(viagem.veiculo_id)}</TableCell>
+                        <TableCell className="text-sm">{getFuncionarioNome(viagem.motorista_id)}</TableCell>
+                        <TableCell>
+                          <span className="flex items-center gap-1 text-sm">
+                            <MapPin className="w-3.5 h-3.5 text-gray-400" />
+                            {viagem.destino}
+                          </span>
+                        </TableCell>
+                        <TableCell><Badge variant="secondary">{viagem.finalidade || "-"}</Badge></TableCell>
+                        <TableCell>{viagem.km_rodados || 0} km</TableCell>
+                        <TableCell>{viagem.litros_abastecidos || 0}L</TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableCard>
+          </div>
+          <div className="md:hidden space-y-3">
+            {viagens.length === 0 ? (
+              <div className="text-center text-gray-500 py-8 bg-white rounded-2xl border border-gray-100">Nenhuma viagem registrada</div>
+            ) : (
+              viagens.map((viagem) => (
+                <div key={viagem.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-gray-900 text-sm leading-tight">{getVeiculoInfo(viagem.veiculo_id)}</h4>
+                      <p className="text-xs text-gray-400 mt-0.5 flex items-center gap-1"><Calendar className="w-3 h-3" />{format(new Date(viagem.data), "dd/MM/yyyy", { locale: ptBR })}</p>
+                    </div>
+                    <Badge variant="secondary" className="text-xs flex-shrink-0">{viagem.finalidade || "-"}</Badge>
+                  </div>
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex items-center gap-2 text-gray-600"><MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />{viagem.destino || "—"}</div>
+                    <div className="flex items-center gap-2 text-gray-600"><User className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />{getFuncionarioNome(viagem.motorista_id)}</div>
+                    <div className="flex gap-3 text-xs text-gray-500 pt-1.5 border-t border-gray-50">
+                      <span>{viagem.km_rodados || 0} km</span>
+                      <span>{viagem.litros_abastecidos || 0}L</span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+          </>
+          )}
         </TabsContent>
       </Tabs>
     </div>

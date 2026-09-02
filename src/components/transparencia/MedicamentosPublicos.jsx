@@ -68,7 +68,7 @@ export default function MedicamentosPublicos() {
 
   const { data: medicamentos = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["medicamentos"],
-    queryFn: () => base44.entities.Medicamento.filter({ ativo: true }, "nome"),
+    queryFn: () => base44.entities.Medicamento.filter({ ativo: true }),
   });
 
   const { data: movimentacoes = [] } = useQuery({
@@ -220,9 +220,7 @@ export default function MedicamentosPublicos() {
           placeholder="Digite o nome do medicamento..."
           value={termoPesquisa}
           onChange={(e) => setTermoPesquisa(e.target.value)}
-          className="pl-13 h-14 text-base rounded-2xl shadow-sm border-gray-200"
-          style={{ paddingLeft: "3.25rem" }}
-          autoFocus
+          className="pl-12 h-14 text-base rounded-2xl shadow-sm border-gray-200"
           aria-label="Buscar medicamento por nome"
         />
       </div>

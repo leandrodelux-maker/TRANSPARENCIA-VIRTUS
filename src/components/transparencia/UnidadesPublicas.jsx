@@ -15,7 +15,7 @@ export default function UnidadesPublicas() {
   const [unidadeExpandida, setUnidadeExpandida] = useState(null);
 
   const { data: unidades = [], isLoading, isError, refetch } = useQuery({
-    queryKey: ["unidades"],
+    queryKey: ["unidades-ativas"],
     queryFn: () => base44.entities.UnidadeSaude.filter({ ativa: true }, "-created_date"),
   });
 
