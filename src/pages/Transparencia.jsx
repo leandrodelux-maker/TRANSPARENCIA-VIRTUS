@@ -97,7 +97,8 @@ export default function Transparencia() {
       <Footer config={config} />
       <PesquisaGlobal
         isOpen={modalPesquisaAberto}
-        onClose={() => setModalPesquisaAberto(false)} />
+        onClose={() => setModalPesquisaAberto(false)}
+        onNavigate={handleNavigate} />
     </div>
   );
 }
