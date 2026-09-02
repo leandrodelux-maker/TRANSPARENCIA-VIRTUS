@@ -138,6 +138,7 @@ export default function PesquisaGlobal({ isOpen, onClose, onNavigate }) {
             onChange={(e) => setTermoPesquisa(e.target.value)}
             className="pl-11 pr-10 h-12 text-base rounded-xl"
             autoFocus
+            aria-label="Pesquisar no portal"
           />
           {termoPesquisa && (
             <button onClick={() => setTermoPesquisa("")} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600">

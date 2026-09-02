@@ -56,10 +56,12 @@ export function EmptyState({ icon: Icon, title, subtitle }) {
   );
 }
 
-export function FilterChip({ active, onClick, children }) {
+export function FilterChip({ active, onClick, children, "aria-label": ariaLabel }) {
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
+      aria-label={ariaLabel}
       className={cn(
         "px-4 py-1.5 rounded-full text-sm font-medium transition-all border whitespace-nowrap",
         active

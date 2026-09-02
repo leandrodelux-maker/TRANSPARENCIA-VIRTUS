@@ -174,6 +174,7 @@ export default function FrotaPublica() {
           value={termoBusca}
           onChange={(e) => setTermoBusca(e.target.value)}
           className="pl-11 h-12 text-base rounded-xl"
+          aria-label="Buscar veículo por modelo ou placa"
         />
       </div>
 

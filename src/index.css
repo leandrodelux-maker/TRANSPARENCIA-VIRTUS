@@ -85,4 +85,34 @@
   body {
     @apply bg-background text-foreground;
   }
+
+  /* Foco visível acessível para navegação por teclado */
+  *:focus-visible {
+    @apply outline-2 outline-offset-2 outline-green-700;
+  }
+
+  /* Link de pular para conteúdo */
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 9999;
+    padding: 0.75rem 1.5rem;
+    background: #16a34a;
+    color: #fff;
+    font-weight: 600;
+    border-radius: 0 0 0.5rem 0;
+    text-decoration: none;
+  }
+  .skip-link:focus {
+    left: 0;
+  }
+
+  /* Respeita preferência por menos movimento */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
 }

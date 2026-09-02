@@ -187,6 +187,7 @@ export default function MedicamentosPublicos() {
           className="pl-13 h-14 text-base rounded-2xl shadow-sm border-gray-200"
           style={{ paddingLeft: "3.25rem" }}
           autoFocus
+          aria-label="Buscar medicamento por nome"
         />
       </div>
 
@@ -251,8 +252,8 @@ export default function MedicamentosPublicos() {
                             <TableCell className="text-sm text-gray-600">{med.dosagem || "—"}</TableCell>
                             <TableCell className="text-sm text-gray-600">{med.unidade_medida || "—"}</TableCell>
                             <TableCell>
-                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.badge}`}>
-                                <status.Icon className="w-3.5 h-3.5" />{status.label}
+                              <span role="status" aria-label={`Situação: ${status.label}`} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.badge}`}>
+                                <status.Icon className="w-3.5 h-3.5" aria-hidden="true" />{status.label}
                               </span>
                             </TableCell>
                             <TableCell className="font-semibold text-gray-800">{med.estoque_atual} <span className="text-xs font-normal text-gray-400">{med.unidade_medida}</span></TableCell>
@@ -278,8 +279,8 @@ export default function MedicamentosPublicos() {
                           <h3 className="font-semibold text-gray-900 leading-tight">{med.nome}</h3>
                           {med.principio_ativo && <p className="text-xs text-gray-400 mt-0.5">{med.principio_ativo}</p>}
                         </div>
-                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${status.badge}`}>
-                          <status.Icon className="w-3.5 h-3.5" />{status.label}
+                        <span role="status" aria-label={`Situação: ${status.label}`} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${status.badge}`}>
+                          <status.Icon className="w-3.5 h-3.5" aria-hidden="true" />{status.label}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm mt-2">

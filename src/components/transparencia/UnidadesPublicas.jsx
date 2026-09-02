@@ -94,6 +94,7 @@ export default function UnidadesPublicas() {
           value={termoBusca}
           onChange={(e) => setTermoBusca(e.target.value)}
           className="pl-11 h-12 text-base rounded-xl"
+          aria-label="Buscar unidade ou serviço"
         />
       </div>
 
@@ -203,9 +204,11 @@ export default function UnidadesPublicas() {
                   <div className="mt-auto pt-3">
                     <button
                       onClick={() => setUnidadeExpandida(expandida ? null : unidade.id)}
+                      aria-expanded={expandida}
+                      aria-label={expandida ? `Ver menos detalhes de ${unidade.nome}` : `Ver detalhes de ${unidade.nome}`}
                       className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-green-700 hover:text-green-800 hover:bg-green-50 rounded-lg py-2 transition-colors"
                     >
-                      {expandida ? (<><ChevronUp className="w-4 h-4" />Ver menos</>) : (<><ChevronDown className="w-4 h-4" />Ver detalhes da unidade</>)}
+                      {expandida ? (<><ChevronUp className="w-4 h-4" aria-hidden="true" />Ver menos</>) : (<><ChevronDown className="w-4 h-4" aria-hidden="true" />Ver detalhes da unidade</>)}
                     </button>
                   </div>
                 </div>

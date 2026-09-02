@@ -171,6 +171,7 @@ export default function Ouvidoria() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
+      <a href="#conteudo-principal" className="skip-link">Pular para o conteúdo</a>
       <Acessibilidade />
       <PortalHeader config={config} breadcrumb={breadcrumb} />
 
@@ -184,7 +185,7 @@ export default function Ouvidoria() {
         </div>
       </div>
 
-      <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+      <div id="conteudo-principal" className="flex-1 max-w-6xl w-full mx-auto px-4 py-8" tabIndex={-1}>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="lg:col-span-2 border-gray-100 shadow-sm">
             <CardContent className="p-6">

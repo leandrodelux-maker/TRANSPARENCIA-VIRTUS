@@ -76,6 +76,7 @@ export default function Transparencia() {
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
+      <a href="#conteudo-principal" className="skip-link">Pular para o conteúdo</a>
       <Acessibilidade />
       <PortalHeader
         config={config}
@@ -85,7 +86,7 @@ export default function Transparencia() {
         breadcrumb={breadcrumb}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+      <main id="conteudo-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 py-8" tabIndex={-1}>
         {activeTab === "dashboard" && <DashboardTransparencia config={config} onNavigate={handleNavigate} />}
         {activeTab === "unidades" && <UnidadesPublicas />}
         {activeTab === "funcionarios" && <FuncionariosPublicos />}
