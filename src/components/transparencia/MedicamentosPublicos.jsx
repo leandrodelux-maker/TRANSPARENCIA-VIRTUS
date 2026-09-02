@@ -4,11 +4,11 @@ import { base44 } from "@/api/base44Client";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Pill, TrendingDown, AlertCircle, Package, Search, CheckCircle2, AlertTriangle, XCircle, Clock, Info, ArrowDownUp } from "lucide-react";
+import { Pill, TrendingDown, AlertCircle, Package, Search, CheckCircle2, AlertTriangle, XCircle, Clock, Info, ArrowDownUp, ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { SectionHeader, EmptyState, FilterChip, TableCard, ErrorState, FilterFeedback } from "./portal-ui";
+import { SectionHeader, EmptyState, FilterChip, TableCard } from "./portal-ui";
 
 const tipoLabels = {
   entrada: "Entrada",
@@ -62,27 +62,30 @@ const getStatusInfo = (med) => {
   };
 };
 
+const ITENS_POR_PAGINA = 12;
+
 export default function MedicamentosPublicos() {
   const [filtroEstoque, setFiltroEstoque] = useState("todos");
   const [termoPesquisa, setTermoPesquisa] = useState("");
+  const [abaAtiva, setAbaAtiva] = useState("estoque");
+  const [pagina, setPagina] = useState(0);
 
-  const { data: medicamentos = [], isLoading, isError, refetch } = useQuery({
+  const { data: medicamentos = [], isLoading } = useQuery({
     queryKey: ["medicamentos"],
-    queryFn: () => base44.entities.Medicamento.filter({ ativo: true }),
+    queryFn: () => base44.entities.Medicamento.filter({ ativo: true }, "nome"),
   });
 
-  const { data: movimentacoes = [] } = useQuery({
+  const { data: movimentacoes = [], isLoading: loadingMov } = useQuery({
     queryKey: ["movimentacoes"],
     queryFn: () => base44.entities.MovimentacaoMedicamento.list("-data_movimentacao", 200),
+    enabled: abaAtiva === "movimentacoes",
   });
 
-  const limparFiltros = () => {
-    setFiltroEstoque("todos");
-    setTermoPesquisa("");
-  };
-
-  const temFiltros = filtroEstoque !== "todos" || termoPesquisa.trim() !== "";
-  const filtrosAtivos = (filtroEstoque !== "todos" ? 1 : 0) + (termoPesquisa.trim() ? 1 : 0);
+  const medicamentoMap = useMemo(() => {
+    const map = new Map();
+    medicamentos.forEach(m => map.set(m.id, m.nome));
+    return map;
+  }, [medicamentos]);
 
   // Indicadores (mesma lógica existente)
   const estatisticas = useMemo(() => {
@@ -128,48 +131,24 @@ export default function MedicamentosPublicos() {
     });
   }, [medicamentosFiltrados]);
 
-  const getMedicamentoNome = (id) => {
-    const med = medicamentos.find(m => m.id === id);
-    return med?.nome || "N/A";
-  };
+  const getMedicamentoNome = (id) => medicamentoMap.get(id) || "N/A";
+
+  // Paginação
+  const totalPaginas = Math.ceil(medicamentosOrdenados.length / ITENS_POR_PAGINA);
+  const inicio = pagina * ITENS_POR_PAGINA;
+  const medicamentosPagina = medicamentosOrdenados.slice(inicio, inicio + ITENS_POR_PAGINA);
+
+  const resetPagina = () => setPagina(0);
 
   if (isLoading) {
     return (
       <div>
         <SectionHeader icon={Pill} title="Medicamentos da Farmácia Básica" subtitle="Carregando..." />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {[1, 2, 3, 4].map(i => (
-            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-              <Skeleton className="w-12 h-12 rounded-xl flex-shrink-0" />
-              <div className="space-y-2 flex-1">
-                <Skeleton className="h-3 w-24" />
-                <Skeleton className="h-6 w-16" />
-              </div>
-            </div>
-          ))}
+          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-28 rounded-2xl" />)}
         </div>
-        <Skeleton className="h-14 w-full max-w-2xl mx-auto mb-4 rounded-2xl" />
-        <Skeleton className="h-10 w-full mb-4 rounded-xl" />
-        <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-          {[1, 2, 3, 4, 5].map(i => (
-            <div key={i} className="flex items-center gap-4 px-5 py-3.5 border-b border-gray-50">
-              <Skeleton className="h-4 flex-1" />
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-5 w-28 rounded-full" />
-              <Skeleton className="h-4 w-16" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div>
-        <SectionHeader icon={Pill} title="Medicamentos da Farmácia Básica" subtitle="Consulta de disponibilidade" />
-        <ErrorState onRetry={refetch} />
+        <Skeleton className="h-16 w-full mb-4 rounded-2xl" />
+        <Skeleton className="h-96 w-full rounded-2xl" />
       </div>
     );
   }
@@ -183,29 +162,29 @@ export default function MedicamentosPublicos() {
       />
 
       {/* Indicadores grandes */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-blue-50 text-blue-600 flex-shrink-0"><Package className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Total de medicamentos</p><p className="text-3xl font-bold text-gray-900">{estatisticas.total}</p></div>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4">
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-blue-50 text-blue-600 flex-shrink-0"><Package className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Total de medicamentos</p><p className="text-2xl sm:text-3xl font-bold text-gray-900">{estatisticas.total}</p></div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-green-50 text-green-600 flex-shrink-0"><CheckCircle2 className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Disponíveis</p><p className="text-3xl font-bold text-green-700">{estatisticas.disponiveis}</p></div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-green-50 text-green-600 flex-shrink-0"><CheckCircle2 className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Disponíveis</p><p className="text-2xl sm:text-3xl font-bold text-green-700">{estatisticas.disponiveis}</p></div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-orange-50 text-orange-600 flex-shrink-0"><TrendingDown className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Estoque baixo</p><p className="text-3xl font-bold text-orange-700">{estatisticas.baixo}</p></div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-orange-50 text-orange-600 flex-shrink-0"><TrendingDown className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Estoque baixo</p><p className="text-2xl sm:text-3xl font-bold text-orange-700">{estatisticas.baixo}</p></div>
         </div>
-        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
-          <div className="p-3 rounded-xl bg-red-50 text-red-600 flex-shrink-0"><AlertCircle className="w-7 h-7" /></div>
-          <div><p className="text-sm text-gray-500">Estoque zerado</p><p className="text-3xl font-bold text-red-700">{estatisticas.zerado}</p></div>
+        <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-5 flex items-center gap-3 sm:gap-4">
+          <div className="p-2.5 sm:p-3 rounded-xl bg-red-50 text-red-600 flex-shrink-0"><AlertCircle className="w-6 h-6 sm:w-7 sm:h-7" /></div>
+          <div className="min-w-0"><p className="text-xs sm:text-sm text-gray-500 truncate">Estoque zerado</p><p className="text-2xl sm:text-3xl font-bold text-red-700">{estatisticas.zerado}</p></div>
         </div>
       </div>
 
       {/* Última atualização */}
       {ultimaAtualizacao && (
-        <div className="flex items-center gap-1.5 text-sm text-gray-400 mb-6">
-          <Clock className="w-3.5 h-3.5" />
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-sm text-gray-400 mb-6">
+          <Clock className="w-3.5 h-3.5 flex-shrink-0" />
           <span>Dados atualizados em:</span>
           <span className="font-medium text-gray-600">
             {format(ultimaAtualizacao, "dd 'de' MMMM 'de' yyyy 'às' HH:mm", { locale: ptBR })}
@@ -219,25 +198,24 @@ export default function MedicamentosPublicos() {
         <Input
           placeholder="Digite o nome do medicamento..."
           value={termoPesquisa}
-          onChange={(e) => setTermoPesquisa(e.target.value)}
-          className="pl-12 h-14 text-base rounded-2xl shadow-sm border-gray-200"
-          aria-label="Buscar medicamento por nome"
+          onChange={(e) => { setTermoPesquisa(e.target.value); setPagina(0); }}
+          className="pl-13 h-14 text-base rounded-2xl shadow-sm border-gray-200"
+          style={{ paddingLeft: "3.25rem" }}
         />
       </div>
 
       {/* Filtros */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <FilterChip active={filtroEstoque === "todos"} onClick={() => setFiltroEstoque("todos")}>Todos ({estatisticas.total})</FilterChip>
-        <FilterChip active={filtroEstoque === "disponivel"} onClick={() => setFiltroEstoque("disponivel")}>
+        <FilterChip active={filtroEstoque === "todos"} onClick={() => { setFiltroEstoque("todos"); resetPagina(); }}>Todos ({estatisticas.total})</FilterChip>
+        <FilterChip active={filtroEstoque === "disponivel"} onClick={() => { setFiltroEstoque("disponivel"); resetPagina(); }}>
           <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-green-600" />Disponível ({estatisticas.disponiveis})
         </FilterChip>
-        <FilterChip active={filtroEstoque === "baixo"} onClick={() => setFiltroEstoque("baixo")}>
+        <FilterChip active={filtroEstoque === "baixo"} onClick={() => { setFiltroEstoque("baixo"); resetPagina(); }}>
           <AlertTriangle className="w-3.5 h-3.5 inline mr-1 text-orange-600" />Estoque baixo ({estatisticas.baixo})
         </FilterChip>
-        <FilterChip active={filtroEstoque === "zerado"} onClick={() => setFiltroEstoque("zerado")}>
+        <FilterChip active={filtroEstoque === "zerado"} onClick={() => { setFiltroEstoque("zerado"); resetPagina(); }}>
           <XCircle className="w-3.5 h-3.5 inline mr-1 text-red-600" />Zerado ({estatisticas.zerado})
         </FilterChip>
-        {temFiltros && <FilterFeedback count={filtrosAtivos} onClear={limparFiltros} />}
       </div>
 
       {/* Legenda */}
@@ -248,7 +226,7 @@ export default function MedicamentosPublicos() {
         <span className="flex items-center gap-1.5"><XCircle className="w-4 h-4 text-red-600" /><b>Indisponível</b> = estoque zerado no momento</span>
       </div>
 
-      <Tabs defaultValue="estoque">
+      <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
         <TabsList className="mb-4">
           <TabsTrigger value="estoque">Estoque Atual ({medicamentosOrdenados.length})</TabsTrigger>
           <TabsTrigger value="movimentacoes">Histórico de Movimentações</TabsTrigger>
@@ -256,12 +234,7 @@ export default function MedicamentosPublicos() {
 
         <TabsContent value="estoque">
           {medicamentosOrdenados.length === 0 ? (
-            <EmptyState
-              icon={Pill}
-              title="Nenhum medicamento encontrado"
-              subtitle={temFiltros ? "Ajuste a busca ou os filtros para ver mais resultados" : "Não há medicamentos cadastrados"}
-              onClear={temFiltros ? limparFiltros : undefined}
-            />
+            <EmptyState icon={Pill} title="Nenhum medicamento encontrado" subtitle="Tente ajustar a busca ou os filtros" />
           ) : (
             <>
               {/* Desktop: tabela */}
@@ -280,7 +253,7 @@ export default function MedicamentosPublicos() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {medicamentosOrdenados.map((med) => {
+                      {medicamentosPagina.map((med) => {
                         const status = getStatusInfo(med);
                         return (
                           <TableRow key={med.id} className={status.row}>
@@ -292,8 +265,8 @@ export default function MedicamentosPublicos() {
                             <TableCell className="text-sm text-gray-600">{med.dosagem || "—"}</TableCell>
                             <TableCell className="text-sm text-gray-600">{med.unidade_medida || "—"}</TableCell>
                             <TableCell>
-                              <span role="status" aria-label={`Situação: ${status.label}`} className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.badge}`}>
-                                <status.Icon className="w-3.5 h-3.5" aria-hidden="true" />{status.label}
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${status.badge}`}>
+                                <status.Icon className="w-3.5 h-3.5" />{status.label}
                               </span>
                             </TableCell>
                             <TableCell className="font-semibold text-gray-800">{med.estoque_atual} <span className="text-xs font-normal text-gray-400">{med.unidade_medida}</span></TableCell>
@@ -310,7 +283,7 @@ export default function MedicamentosPublicos() {
 
               {/* Mobile: cards */}
               <div className="md:hidden space-y-3">
-                {medicamentosOrdenados.map((med) => {
+                {medicamentosPagina.map((med) => {
                   const status = getStatusInfo(med);
                   return (
                     <div key={med.id} className={`rounded-2xl border border-gray-100 shadow-sm p-4 ${status.row}`}>
@@ -319,8 +292,8 @@ export default function MedicamentosPublicos() {
                           <h3 className="font-semibold text-gray-900 leading-tight">{med.nome}</h3>
                           {med.principio_ativo && <p className="text-xs text-gray-400 mt-0.5">{med.principio_ativo}</p>}
                         </div>
-                        <span role="status" aria-label={`Situação: ${status.label}`} className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${status.badge}`}>
-                          <status.Icon className="w-3.5 h-3.5" aria-hidden="true" />{status.label}
+                        <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${status.badge}`}>
+                          <status.Icon className="w-3.5 h-3.5" />{status.label}
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-sm mt-2">
@@ -333,51 +306,107 @@ export default function MedicamentosPublicos() {
                   );
                 })}
               </div>
+
+              {/* Paginação */}
+              {totalPaginas > 1 && (
+                <div className="flex items-center justify-center gap-2 mt-6">
+                  <button
+                    onClick={() => setPagina(p => Math.max(0, p - 1))}
+                    disabled={pagina === 0}
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    aria-label="Página anterior"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <span className="text-sm text-gray-600 px-2">
+                    Página <span className="font-semibold text-gray-900">{pagina + 1}</span> de <span className="font-semibold text-gray-900">{totalPaginas}</span>
+                  </span>
+                  <button
+                    onClick={() => setPagina(p => Math.min(totalPaginas - 1, p + 1))}
+                    disabled={pagina >= totalPaginas - 1}
+                    className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                    aria-label="Próxima página"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
             </>
           )}
         </TabsContent>
 
         <TabsContent value="movimentacoes">
-          <TableCard title="Últimas 200 Movimentações">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Medicamento</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead>Quantidade</TableHead>
-                  <TableHead>Atendimentos</TableHead>
-                  <TableHead>Fornecedor/NF</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {movimentacoes.length === 0 ? (
+          <div className="hidden md:block">
+            <TableCard title="Últimas 200 Movimentações">
+              <Table>
+                <TableHeader>
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center text-gray-500 py-8">Nenhuma movimentação registrada</TableCell>
+                    <TableHead>Data</TableHead>
+                    <TableHead>Medicamento</TableHead>
+                    <TableHead>Tipo</TableHead>
+                    <TableHead>Quantidade</TableHead>
+                    <TableHead>Atendimentos</TableHead>
+                    <TableHead>Fornecedor/NF</TableHead>
                   </TableRow>
-                ) : (
-                  movimentacoes.map((mov) => (
-                    <TableRow key={mov.id}>
-                      <TableCell className="whitespace-nowrap">{format(new Date(mov.data_movimentacao), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
-                      <TableCell className="text-sm font-medium">{getMedicamentoNome(mov.medicamento_id)}</TableCell>
-                      <TableCell>
-                        <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${tipoCores[mov.tipo_movimentacao] || tipoCores.ajuste}`}>
-                          {tipoLabels[mov.tipo_movimentacao] || mov.tipo_movimentacao}
-                        </span>
-                      </TableCell>
-                      <TableCell className="font-medium">{mov.quantidade}</TableCell>
-                      <TableCell>{mov.numero_atendimentos ? <span className="text-blue-600 font-medium">{mov.numero_atendimentos} pacientes</span> : "—"}</TableCell>
-                      <TableCell className="text-sm text-gray-600">
-                        {mov.fornecedor && <div>{mov.fornecedor}</div>}
-                        {mov.nota_fiscal && <div className="text-xs text-gray-400">NF: {mov.nota_fiscal}</div>}
-                        {!mov.fornecedor && !mov.nota_fiscal && "—"}
-                      </TableCell>
+                </TableHeader>
+                <TableBody>
+                  {movimentacoes.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} className="text-center text-gray-500 py-8">Nenhuma movimentação registrada</TableCell>
                     </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </TableCard>
+                  ) : (
+                    movimentacoes.map((mov) => (
+                      <TableRow key={mov.id}>
+                        <TableCell className="whitespace-nowrap">{format(new Date(mov.data_movimentacao), "dd/MM/yyyy", { locale: ptBR })}</TableCell>
+                        <TableCell className="text-sm font-medium">{getMedicamentoNome(mov.medicamento_id)}</TableCell>
+                        <TableCell>
+                          <span className={`px-2.5 py-1 rounded-full text-xs font-medium border ${tipoCores[mov.tipo_movimentacao] || tipoCores.ajuste}`}>
+                            {tipoLabels[mov.tipo_movimentacao] || mov.tipo_movimentacao}
+                          </span>
+                        </TableCell>
+                        <TableCell className="font-medium">{mov.quantidade}</TableCell>
+                        <TableCell>{mov.numero_atendimentos ? <span className="text-blue-600 font-medium">{mov.numero_atendimentos} pacientes</span> : "—"}</TableCell>
+                        <TableCell className="text-sm text-gray-600">
+                          {mov.fornecedor && <div>{mov.fornecedor}</div>}
+                          {mov.nota_fiscal && <div className="text-xs text-gray-400">NF: {mov.nota_fiscal}</div>}
+                          {!mov.fornecedor && !mov.nota_fiscal && "—"}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TableCard>
+          </div>
+          <div className="md:hidden space-y-3">
+            {movimentacoes.length === 0 ? (
+              <div className="text-center text-gray-500 py-8 bg-white rounded-2xl border border-gray-100">Nenhuma movimentação registrada</div>
+            ) : (
+              movimentacoes.map((mov) => (
+                <div key={mov.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+                  <div className="flex items-start justify-between gap-2 mb-2">
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-gray-900 text-sm leading-tight">{getMedicamentoNome(mov.medicamento_id)}</h4>
+                      <p className="text-xs text-gray-400 mt-0.5">{format(new Date(mov.data_movimentacao), "dd/MM/yyyy", { locale: ptBR })}</p>
+                    </div>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-medium border flex-shrink-0 ${tipoCores[mov.tipo_movimentacao] || tipoCores.ajuste}`}>
+                      {tipoLabels[mov.tipo_movimentacao] || mov.tipo_movimentacao}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm pt-2 border-t border-gray-50">
+                    <span className="text-gray-500">Qtd: <b className="text-gray-800">{mov.quantidade}</b></span>
+                    {mov.numero_atendimentos ? <span className="text-blue-600 font-medium">{mov.numero_atendimentos} pacientes</span> : null}
+                  </div>
+                  {(mov.fornecedor || mov.nota_fiscal) && (
+                    <div className="text-xs text-gray-500 mt-1.5">
+                      {mov.fornecedor && <div>{mov.fornecedor}</div>}
+                      {mov.nota_fiscal && <div className="text-gray-400">NF: {mov.nota_fiscal}</div>}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 

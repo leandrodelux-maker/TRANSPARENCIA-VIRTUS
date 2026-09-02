@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Badge } from "@/components/ui/badge";
@@ -174,6 +174,9 @@ export default function EscalasPublicas() {
     setPeriodo(p);
     if (p === "data") setDataFiltro(hojeStr());
   };
+
+  // Reset limite de exibição ao mudar filtros
+  useEffect(() => { setLimiteExibicao(30); }, [periodo, dataFiltro, filtroUnidade, filtroCategoria, filtroProfissional]);
 
   const isLoading = loadingSaude || loadingMotorista;
 
@@ -436,6 +439,17 @@ export default function EscalasPublicas() {
               </div>
             </div>
           ))}
+
+          {escalasFiltradas.length > limiteExibicao && (
+            <div className="flex justify-center pt-2">
+              <button
+                onClick={() => setLimiteExibicao(l => l + 30)}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl border border-green-200 bg-white text-green-700 font-medium hover:bg-green-50 transition-colors"
+              >
+                Mostrar mais ({escalasFiltradas.length - limiteExibicao} restantes)
+              </button>
+            </div>
+          )}
         </div>
       )}
     </div>

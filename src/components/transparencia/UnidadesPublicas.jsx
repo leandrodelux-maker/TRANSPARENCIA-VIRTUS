@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MapPin, Phone, Clock, Stethoscope, Building2, Heart, Search, ChevronDown, ChevronUp, Navigation } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SectionHeader, EmptyState, FilterChip, ErrorState, FilterFeedback, SearchFeedback } from "./portal-ui";
+import { SectionHeader, EmptyState, FilterChip } from "./portal-ui";
 
 export default function UnidadesPublicas() {
   const [tipoFiltro, setTipoFiltro] = useState("todos");
@@ -14,19 +14,10 @@ export default function UnidadesPublicas() {
   const [termoBusca, setTermoBusca] = useState("");
   const [unidadeExpandida, setUnidadeExpandida] = useState(null);
 
-  const { data: unidades = [], isLoading, isError, refetch } = useQuery({
-    queryKey: ["unidades-ativas"],
+  const { data: unidades = [], isLoading } = useQuery({
+    queryKey: ["unidades"],
     queryFn: () => base44.entities.UnidadeSaude.filter({ ativa: true }, "-created_date"),
   });
-
-  const limparFiltros = () => {
-    setTipoFiltro("todos");
-    setServicoFiltro("todos");
-    setTermoBusca("");
-  };
-
-  const temFiltros = tipoFiltro !== "todos" || servicoFiltro !== "todos" || termoBusca.trim() !== "";
-  const filtrosAtivos = (tipoFiltro !== "todos" ? 1 : 0) + (servicoFiltro !== "todos" ? 1 : 0) + (termoBusca.trim() ? 1 : 0);
 
   const tiposDisponiveis = useMemo(() => {
     const tipos = [...new Set(unidades.map(u => u.tipo).filter(Boolean))];
@@ -71,11 +62,6 @@ export default function UnidadesPublicas() {
     return (
       <div>
         <SectionHeader icon={Building2} title="Unidades de Saúde" subtitle="Carregando unidades..." />
-        <Skeleton className="h-12 w-full max-w-2xl mb-4 rounded-xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
-          <Skeleton className="h-11 rounded-xl" />
-          <Skeleton className="h-11 rounded-xl" />
-        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
             <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
@@ -88,15 +74,6 @@ export default function UnidadesPublicas() {
             </div>
           ))}
         </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div>
-        <SectionHeader icon={Building2} title="Unidades de Saúde" subtitle="Consulta de unidades municipais" />
-        <ErrorState onRetry={refetch} />
       </div>
     );
   }
@@ -117,12 +94,11 @@ export default function UnidadesPublicas() {
           value={termoBusca}
           onChange={(e) => setTermoBusca(e.target.value)}
           className="pl-11 h-12 text-base rounded-xl"
-          aria-label="Buscar unidade ou serviço"
         />
       </div>
 
       {/* Filtros */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         <Select value={tipoFiltro} onValueChange={setTipoFiltro}>
           <SelectTrigger className="h-11 rounded-xl"><SelectValue placeholder="Tipo de unidade" /></SelectTrigger>
           <SelectContent>
@@ -144,22 +120,9 @@ export default function UnidadesPublicas() {
         </Select>
       </div>
 
-      {/* Feedback de filtros ativos */}
-      {temFiltros && (
-        <div className="flex flex-wrap items-center gap-2 mb-6">
-          <SearchFeedback term={termoBusca} onClear={() => setTermoBusca("")} />
-          <FilterFeedback count={filtrosAtivos} onClear={limparFiltros} />
-        </div>
-      )}
-
       {/* Cards */}
       {unidadesFiltradas.length === 0 ? (
-        <EmptyState
-          icon={Heart}
-          title="Nenhuma unidade encontrada"
-          subtitle={temFiltros ? "Ajuste a busca ou os filtros para ver mais resultados" : "Não há unidades cadastradas"}
-          onClear={temFiltros ? limparFiltros : undefined}
-        />
+        <EmptyState icon={Heart} title="Nenhuma unidade encontrada" subtitle="Tente ajustar a busca ou os filtros" />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {unidadesFiltradas.map((unidade) => {
@@ -174,6 +137,7 @@ export default function UnidadesPublicas() {
                   <img
                     src={getImagemUnidade(unidade.tipo)}
                     alt={unidade.nome}
+                    loading="lazy"
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
@@ -240,11 +204,9 @@ export default function UnidadesPublicas() {
                   <div className="mt-auto pt-3">
                     <button
                       onClick={() => setUnidadeExpandida(expandida ? null : unidade.id)}
-                      aria-expanded={expandida}
-                      aria-label={expandida ? `Ver menos detalhes de ${unidade.nome}` : `Ver detalhes de ${unidade.nome}`}
-                      className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-green-700 hover:text-green-800 hover:bg-green-50 rounded-lg py-2 transition-colors"
+                      className="w-full flex items-center justify-center gap-1.5 text-sm font-medium text-green-700 hover:text-green-800 hover:bg-green-50 rounded-lg py-2.5 transition-colors"
                     >
-                      {expandida ? (<><ChevronUp className="w-4 h-4" aria-hidden="true" />Ver menos</>) : (<><ChevronDown className="w-4 h-4" aria-hidden="true" />Ver detalhes da unidade</>)}
+                      {expandida ? (<><ChevronUp className="w-4 h-4" />Ver menos</>) : (<><ChevronDown className="w-4 h-4" />Ver detalhes da unidade</>)}
                     </button>
                   </div>
                 </div>
