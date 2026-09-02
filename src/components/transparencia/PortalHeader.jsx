@@ -4,7 +4,7 @@ import { Search, Menu, X, ExternalLink, Facebook, Instagram, Youtube, MapPin, Ph
 import Breadcrumb from "./Breadcrumb";
 
 const NAV_ITEMS = [
-  { label: "Início", to: "/" },
+  { label: "Início", tab: "dashboard" },
   { label: "Unidades de Saúde", tab: "unidades" },
   { label: "Funcionários", tab: "funcionarios" },
   { label: "Escalas", tab: "escalas" },

@@ -6,6 +6,7 @@ import PortalHeader from "../components/transparencia/PortalHeader";
 import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
+import DashboardTransparencia from "../components/transparencia/DashboardTransparencia";
 import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
 import FuncionariosPublicos from "../components/transparencia/FuncionariosPublicos";
 import FrotaPublica from "../components/transparencia/FrotaPublica";
@@ -13,6 +14,7 @@ import EscalasPublicas from "../components/transparencia/EscalasPublicas";
 import MedicamentosPublicos from "../components/transparencia/MedicamentosPublicos";
 
 const TAB_LABELS = {
+  dashboard: "Início",
   unidades: "Unidades de Saúde",
   funcionarios: "Funcionários",
   frota: "Frota",
@@ -22,7 +24,7 @@ const TAB_LABELS = {
 
 export default function Transparencia() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get("tab") || "unidades";
+  const initialTab = searchParams.get("tab") || "dashboard";
   const [activeTab, setActiveTab] = useState(initialTab);
   const [modalPesquisaAberto, setModalPesquisaAberto] = useState(false);
 
@@ -62,13 +64,15 @@ export default function Transparencia() {
 
   const handleNavigate = (tab) => {
     setActiveTab(tab);
-    setSearchParams(tab !== "unidades" ? { tab } : {}, { replace: true });
+    setSearchParams(tab !== "dashboard" ? { tab } : {}, { replace: true });
   };
 
-  const breadcrumb = [
-    { label: "Início", href: "/" },
-    { label: TAB_LABELS[activeTab] || "Transparência" },
-  ];
+  const breadcrumb = activeTab === "dashboard"
+    ? [{ label: "Início" }]
+    : [
+        { label: "Início", href: "/" },
+        { label: TAB_LABELS[activeTab] || "Transparência" },
+      ];
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
@@ -82,6 +86,7 @@ export default function Transparencia() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-8">
+        {activeTab === "dashboard" && <DashboardTransparencia config={config} onNavigate={handleNavigate} />}
         {activeTab === "unidades" && <UnidadesPublicas />}
         {activeTab === "funcionarios" && <FuncionariosPublicos />}
         {activeTab === "frota" && <FrotaPublica />}
