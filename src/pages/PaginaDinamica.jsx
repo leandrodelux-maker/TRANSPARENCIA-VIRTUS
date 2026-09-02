@@ -1,7 +1,7 @@
 import React from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
-import TopNavbar from "../components/transparencia/TopNavbar";
+import PortalHeader from "../components/transparencia/PortalHeader";
 import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
 import { AlertCircle } from "lucide-react";
@@ -26,88 +26,79 @@ export default function PaginaDinamica() {
     titulo_principal: "Portal de Transparência",
     subtitulo: "Secretaria de Saúde de Moiporá - GO",
     cor_fundo_topo: "#16a34a",
-    cor_texto_topo: "#ffffff",
+    cor_fundo_navbar: "#16a34a",
+    cor_tema_principal: "#16a34a",
+    logo_url: "",
   };
 
   const pagina = paginas[0];
 
-  if (!slug) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <Acessibilidade />
-        <TopNavbar config={config} />
-        <div className="container mx-auto px-4 py-20 text-center">
+  const breadcrumb = [
+    { label: "Início", href: "/" },
+    { label: pagina?.titulo || "Página" },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <Acessibilidade />
+      <PortalHeader config={config} breadcrumb={breadcrumb} />
+
+      {!slug && (
+        <div className="flex-1 max-w-3xl mx-auto px-4 py-20 text-center">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold mb-2">Página não especificada</h1>
           <p className="text-gray-600">Nenhum slug foi fornecido na URL</p>
         </div>
-        <Footer config={config} />
-      </div>
-    );
-  }
+      )}
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <Acessibilidade />
-        <TopNavbar config={config} />
-        <div className="container mx-auto px-4 py-20 text-center">
-          <p className="text-gray-600">Carregando...</p>
+      {slug && isLoading && (
+        <div className="flex-1 max-w-3xl mx-auto px-4 py-20 text-center">
+          <div className="w-8 h-8 border-4 border-gray-200 border-t-green-600 rounded-full animate-spin mx-auto"></div>
+          <p className="text-gray-500 mt-4">Carregando...</p>
         </div>
-        <Footer config={config} />
-      </div>
-    );
-  }
+      )}
 
-  if (!pagina) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <Acessibilidade />
-        <TopNavbar config={config} />
-        <div className="container mx-auto px-4 py-20 text-center">
+      {slug && !isLoading && !pagina && (
+        <div className="flex-1 max-w-3xl mx-auto px-4 py-20 text-center">
           <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h1 className="text-2xl font-bold mb-2">Página não encontrada</h1>
           <p className="text-gray-600">A página que você procura não existe ou não está publicada</p>
         </div>
-        <Footer config={config} />
-      </div>
-    );
-  }
+      )}
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <Acessibilidade />
-      <TopNavbar config={config} />
-
-      <div className="bg-gradient-to-r from-green-700 to-green-600 text-white py-12">
-        <div className="container mx-auto px-4">
-          <h1 className="text-4xl font-bold mb-2">{pagina.titulo}</h1>
-          {pagina.meta_descricao && (
-            <p className="text-green-100">{pagina.meta_descricao}</p>
-          )}
-        </div>
-      </div>
-
-      <div className="container mx-auto px-4 py-12">
-        <div className="max-w-4xl mx-auto bg-white rounded-lg shadow-md p-8">
-          {pagina.imagem_destaque_url && (
-            <img
-              src={pagina.imagem_destaque_url}
-              alt={pagina.titulo}
-              className="w-full h-64 object-cover rounded-lg mb-8"
-            />
-          )}
-
-          <div
-            className="ql-editor prose prose-lg max-w-none"
-            dangerouslySetInnerHTML={{ __html: pagina.conteudo }}
-          />
-
-          <div className="mt-8 pt-6 border-t text-sm text-gray-500">
-            Última atualização: {new Date(pagina.updated_date).toLocaleDateString("pt-BR")}
+      {slug && !isLoading && pagina && (
+        <>
+          <div className="bg-gradient-to-r from-green-700 to-teal-600 text-white">
+            <div className="max-w-5xl mx-auto px-4 py-10">
+              <h1 className="text-2xl md:text-3xl font-bold mb-2">{pagina.titulo}</h1>
+              {pagina.meta_descricao && (
+                <p className="opacity-90">{pagina.meta_descricao}</p>
+              )}
+            </div>
           </div>
-        </div>
-      </div>
+
+          <div className="flex-1 max-w-5xl w-full mx-auto px-4 py-10">
+            <div className="max-w-4xl mx-auto bg-white rounded-2xl border border-gray-100 shadow-sm p-6 md:p-10">
+              {pagina.imagem_destaque_url && (
+                <img
+                  src={pagina.imagem_destaque_url}
+                  alt={pagina.titulo}
+                  className="w-full h-56 md:h-64 object-cover rounded-xl mb-8"
+                />
+              )}
+
+              <div
+                className="ql-editor prose prose-lg max-w-none"
+                dangerouslySetInnerHTML={{ __html: pagina.conteudo }}
+              />
+
+              <div className="mt-8 pt-6 border-t border-gray-100 text-sm text-gray-500">
+                Última atualização: {new Date(pagina.updated_date).toLocaleDateString("pt-BR")}
+              </div>
+            </div>
+          </div>
+        </>
+      )}
 
       <Footer config={config} />
     </div>

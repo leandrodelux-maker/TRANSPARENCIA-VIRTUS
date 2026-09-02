@@ -9,11 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCircle, CheckCircle2, Clock, Shield, Home, ExternalLink } from "lucide-react";
+import { Phone, Mail, MapPin, Send, FileText, MessageSquare, ThumbsUp, AlertCircle, CheckCircle2, Clock, Shield } from "lucide-react";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
-import TopNavbar from "../components/transparencia/TopNavbar";
+import PortalHeader from "../components/transparencia/PortalHeader";
 import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
 
@@ -37,15 +35,10 @@ export default function Ouvidoria() {
     cor_texto_topo: "#ffffff",
     cor_fundo_navbar: "#16a34a",
     cor_texto_navbar: "#ffffff",
-    cor_botoes_header: "#ffffff",
-    cor_texto_botoes_header: "#16a34a",
+    cor_tema_principal: "#16a34a",
     logo_url: "",
     logo_largura: 120,
     logo_altura: 120,
-    botao1_nome: "Portal da Transparência",
-    botao1_url: "",
-    botao2_nome: "Site Oficial do Município",
-    botao2_url: ""
   };
 
   const [formData, setFormData] = useState({
@@ -150,6 +143,13 @@ export default function Ouvidoria() {
     denuncia: <FileText className="w-5 h-5" />
   };
 
+  const tipoLabels = {
+    reclamacao: "Reclamação",
+    sugestao: "Sugestão",
+    elogio: "Elogio",
+    denuncia: "Denúncia"
+  };
+
   const statusLabels = {
     pendente: "Pendente",
     em_analise: "Em Análise",
@@ -164,99 +164,29 @@ export default function Ouvidoria() {
     arquivada: "bg-gray-100 text-gray-800"
   };
 
+  const breadcrumb = [
+    { label: "Início", href: "/" },
+    { label: "Ouvidoria" },
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-blue-50">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
       <Acessibilidade />
-      <TopNavbar config={config} />
-      
-      {/* Header igual ao da página de Transparência */}
-      <div
-        className="text-white py-8 shadow-lg"
-        style={{
-          backgroundColor: config.cor_fundo_topo,
-          color: config.cor_texto_topo
-        }}>
-        <div className="container mx-auto px-6">
-          <div className="flex items-start justify-between gap-6">
-            {/* Logo e Textos */}
-            <div className="flex items-center gap-6">
-              {config.logo_url &&
-                <img
-                  src={config.logo_url}
-                  alt="Logo"
-                  style={{
-                    width: `${config.logo_largura}px`,
-                    height: `${config.logo_altura}px`,
-                    objectFit: "contain"
-                  }}
-                  className="flex-shrink-0" />
-              }
-              <div className="flex-1">
-                <h1 className="text-4xl font-bold mb-2">Ouvidoria</h1>
-                <p className="text-lg opacity-90">
-                  {config.subtitulo}
-                </p>
-                <p className="text-sm mt-2 opacity-80">
-                  Registre sua manifestação e acompanhe o atendimento
-                </p>
-              </div>
-            </div>
+      <PortalHeader config={config} breadcrumb={breadcrumb} />
 
-            {/* Botão Voltar e Botões Externos */}
-            <div className="flex flex-col gap-3 flex-shrink-0">
-              {/* Botão Voltar para Home */}
-              <Link to={createPageUrl("Transparencia")}>
-                <Button
-                  variant="outline"
-                  className="w-full hover:opacity-90"
-                  style={{
-                    backgroundColor: config.cor_botoes_header || "#ffffff",
-                    color: config.cor_texto_botoes_header || "#16a34a",
-                    borderColor: config.cor_botoes_header || "#ffffff"
-                  }}>
-                  <Home className="w-4 h-4 mr-2" />
-                  Voltar para a Página Inicial
-                </Button>
-              </Link>
-
-              {/* Botões Externos */}
-              <div className="flex gap-3">
-                {config.botao1_url &&
-                  <Button
-                    className="hover:opacity-90"
-                    style={{
-                      backgroundColor: config.cor_botoes_header || "#ffffff",
-                      color: config.cor_texto_botoes_header || "#16a34a",
-                      borderColor: config.cor_botoes_header || "#ffffff"
-                    }}
-                    onClick={() => window.open(config.botao1_url, "_blank")}>
-                    {config.botao1_nome}
-                    <ExternalLink className="w-4 h-4 ml-2" />
-                  </Button>
-                }
-                {config.botao2_url &&
-                  <Button
-                    className="hover:opacity-90"
-                    style={{
-                      backgroundColor: config.cor_botoes_header || "#ffffff",
-                      color: config.cor_texto_botoes_header || "#16a34a",
-                      borderColor: config.cor_botoes_header || "#ffffff"
-                    }}
-                    onClick={() => window.open(config.botao2_url, "_blank")}>
-                    {config.botao2_nome}
-                    <ExternalLink className="w-4 h-4 ml-2" />
-                  </Button>
-                }
-              </div>
-            </div>
-          </div>
+      {/* Page hero */}
+      <div className="bg-gradient-to-r from-green-700 to-teal-600 text-white">
+        <div className="max-w-7xl mx-auto px-4 py-10">
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">Ouvidoria</h1>
+          <p className="opacity-90 max-w-2xl">
+            Registre sua manifestação e acompanhe o atendimento. Sua voz ajuda a melhorar a saúde pública de Moiporá.
+          </p>
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-4 py-8">
-
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          <Card className="lg:col-span-2">
+      <div className="flex-1 max-w-6xl w-full mx-auto px-4 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="lg:col-span-2 border-gray-100 shadow-sm">
             <CardContent className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="grid w-full grid-cols-2 mb-6">
@@ -298,25 +228,17 @@ export default function Ouvidoria() {
                       </div>
 
                       <div className="flex gap-3 justify-center pt-4">
-                        <Button 
-                          onClick={() => setShowSuccess(false)}
-                          className="bg-green-700 hover:bg-green-800"
-                        >
+                        <Button onClick={() => setShowSuccess(false)} className="bg-green-700 hover:bg-green-800">
                           <Send className="w-4 h-4 mr-2" />
                           Enviar nova mensagem
                         </Button>
-                        <Button 
-                          variant="outline"
-                          onClick={() => setActiveTab("consultar")}
-                        >
+                        <Button variant="outline" onClick={() => setActiveTab("consultar")}>
                           Voltar à página inicial
                         </Button>
                       </div>
                     </div>
                   ) : (
                   <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="text-sm font-semibold mb-3">Registrar Nova Manifestação</div>
-
                     <div>
                       <Label>Tipo de Manifestação</Label>
                       <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })}>
@@ -335,7 +257,7 @@ export default function Ouvidoria() {
                     <div>
                       <Label>Assunto</Label>
                       <Input
-                        placeholder="Resumo o assunto em poucas palavras"
+                        placeholder="Resuma o assunto em poucas palavras"
                         value={formData.assunto}
                         onChange={(e) => setFormData({ ...formData, assunto: e.target.value })}
                         required
@@ -373,7 +295,7 @@ export default function Ouvidoria() {
                           />
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                           <div>
                             <Label>E-mail</Label>
                             <Input
@@ -425,14 +347,13 @@ export default function Ouvidoria() {
                 </TabsContent>
 
                 <TabsContent value="consultar" className="space-y-4">
-                  <div className="text-sm font-semibold mb-3">Consultar Protocolo</div>
-                  <div className="flex gap-2">
+                  <div className="flex flex-col sm:flex-row gap-2">
                     <Input
                       placeholder="Digite o número do protocolo"
                       value={protocolo}
                       onChange={(e) => setProtocolo(e.target.value.toUpperCase())}
                     />
-                    <Button onClick={() => consultarProtocoloMutation.mutate(protocolo)}>
+                    <Button onClick={() => consultarProtocoloMutation.mutate(protocolo)} className="flex-shrink-0">
                       Buscar
                     </Button>
                   </div>
@@ -440,7 +361,7 @@ export default function Ouvidoria() {
                   {manifestacao && (
                     <Card className="border-green-200">
                       <CardHeader>
-                        <div className="flex items-center justify-between">
+                        <div className="flex items-center justify-between flex-wrap gap-2">
                           <CardTitle className="text-lg">Protocolo: {manifestacao.protocolo}</CardTitle>
                           <span className={`px-3 py-1 rounded-full text-xs font-semibold ${statusColors[manifestacao.status]}`}>
                             {statusLabels[manifestacao.status]}
@@ -450,9 +371,9 @@ export default function Ouvidoria() {
                       <CardContent className="space-y-3">
                         <div>
                           <div className="text-sm font-semibold text-gray-500">Tipo</div>
-                          <div className="flex items-center gap-2 capitalize">
+                          <div className="flex items-center gap-2">
                             {tipoIcons[manifestacao.tipo]}
-                            {manifestacao.tipo}
+                            {tipoLabels[manifestacao.tipo] || manifestacao.tipo}
                           </div>
                         </div>
                         <div>
@@ -487,7 +408,7 @@ export default function Ouvidoria() {
           </Card>
 
           <div className="space-y-4">
-            <Card>
+            <Card className="border-gray-100 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
                   <Phone className="w-5 h-5 text-green-600" />
@@ -542,7 +463,7 @@ export default function Ouvidoria() {
               </Card>
             )}
 
-            <Card className="bg-gradient-to-br from-teal-600 to-blue-600 text-white border-0">
+            <Card className="bg-gradient-to-br from-teal-600 to-green-600 text-white border-0 shadow-md">
               <CardHeader>
                 <CardTitle className="text-sm flex items-center gap-2">
                   <Shield className="w-5 h-5" />

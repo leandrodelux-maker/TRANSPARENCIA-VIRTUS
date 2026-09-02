@@ -2,9 +2,9 @@ import React, { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { MapPin, Phone, Clock, Stethoscope, Heart, Building2 } from "lucide-react";
+import { MapPin, Phone, Clock, Stethoscope, Building2, Heart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionHeader, EmptyState, FilterChip } from "./portal-ui";
 
 export default function UnidadesPublicas() {
   const [tipoFiltro, setTipoFiltro] = useState("todos");
@@ -38,166 +38,124 @@ export default function UnidadesPublicas() {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="bg-white rounded-2xl overflow-hidden shadow-md">
-            <Skeleton className="h-48 w-full" />
-            <div className="p-6 space-y-3">
-              <Skeleton className="h-6 w-3/4" />
-              <Skeleton className="h-4 w-full" />
-              <Skeleton className="h-4 w-2/3" />
+      <div>
+        <SectionHeader icon={Building2} title="Unidades de Saúde" subtitle="Carregando unidades..." />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm">
+              <Skeleton className="h-44 w-full" />
+              <div className="p-5 space-y-3">
+                <Skeleton className="h-5 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-2/3" />
+              </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     );
   }
 
   return (
     <div>
-      {/* Header Premium */}
-      <div className="mb-10">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg">
-            <Building2 className="w-7 h-7 text-white" />
-          </div>
-          <div>
-            <h2 className="text-3xl font-bold bg-gradient-to-r from-emerald-700 to-teal-600 bg-clip-text text-transparent">
-              Unidades de Saúde
-            </h2>
-            <p className="text-gray-500 text-sm mt-1">
-              {unidadesFiltradas.length} unidades dedicadas ao seu bem-estar
-            </p>
-          </div>
-        </div>
-      </div>
+      <SectionHeader
+        icon={Building2}
+        title="Unidades de Saúde"
+        subtitle={`${unidadesFiltradas.length} unidade${unidadesFiltradas.length !== 1 ? "s" : ""} disponíve${unidadesFiltradas.length !== 1 ? "is" : "l"} para atendimento`}
+      />
 
-      {/* Filtros Premium */}
-      <div className="flex flex-wrap gap-3 mb-8">
-        <Button
-          variant={tipoFiltro === "todos" ? "default" : "outline"}
-          onClick={() => setTipoFiltro("todos")}
-          className={tipoFiltro === "todos" 
-            ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-md" 
-            : "border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50"
-          }
-        >
+      {/* Filtros */}
+      <div className="flex flex-wrap gap-2 mb-6">
+        <FilterChip active={tipoFiltro === "todos"} onClick={() => setTipoFiltro("todos")}>
           Todas ({unidades.length})
-        </Button>
+        </FilterChip>
         {tiposDisponiveis.map(tipo => (
-          <Button
-            key={tipo}
-            variant={tipoFiltro === tipo ? "default" : "outline"}
-            onClick={() => setTipoFiltro(tipo)}
-            className={tipoFiltro === tipo 
-              ? "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 shadow-md" 
-              : "border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50"
-            }
-          >
+          <FilterChip key={tipo} active={tipoFiltro === tipo} onClick={() => setTipoFiltro(tipo)}>
             {tipo} ({unidades.filter(u => u.tipo === tipo).length})
-          </Button>
+          </FilterChip>
         ))}
       </div>
 
-      {/* Cards Premium */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-        {unidadesFiltradas.map((unidade) => (
-          <div 
-            key={unidade.id} 
-            className="group bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1"
-          >
-            {/* Imagem com Overlay */}
-            <div className="relative h-48 overflow-hidden">
-              <img 
-                src={getImagemUnidade(unidade.tipo)}
-                alt={unidade.nome}
-                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent" />
-              <Badge 
-                className="absolute top-4 right-4 bg-white/95 text-emerald-700 border-0 shadow-lg backdrop-blur-sm"
-              >
-                {unidade.tipo}
-              </Badge>
-              <div className="absolute bottom-4 left-4 right-4">
-                <h3 className="text-xl font-bold text-white drop-shadow-lg">
-                  {unidade.nome}
-                </h3>
-              </div>
-            </div>
-
-            {/* Conteúdo */}
-            <div className="p-6 space-y-4">
-              <div className="flex items-start gap-3 text-sm">
-                <div className="mt-0.5 p-2 bg-emerald-50 rounded-lg">
-                  <MapPin className="w-4 h-4 text-emerald-600" />
-                </div>
-                <div className="flex-1">
-                  <p className="text-gray-700 font-medium">{unidade.endereco}</p>
-                  {unidade.bairro && (
-                    <p className="text-gray-500 text-xs mt-0.5">{unidade.bairro}</p>
-                  )}
+      {/* Cards */}
+      {unidadesFiltradas.length === 0 ? (
+        <EmptyState icon={Heart} title="Nenhuma unidade encontrada" subtitle="Tente outra categoria de unidade" />
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {unidadesFiltradas.map((unidade) => (
+            <div
+              key={unidade.id}
+              className="group bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-lg transition-all duration-300"
+            >
+              <div className="relative h-44 overflow-hidden">
+                <img
+                  src={getImagemUnidade(unidade.tipo)}
+                  alt={unidade.nome}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                <Badge className="absolute top-3 right-3 bg-white/95 text-green-700 border-0 shadow-sm backdrop-blur-sm">
+                  {unidade.tipo}
+                </Badge>
+                <div className="absolute bottom-3 left-3 right-3">
+                  <h3 className="text-lg font-bold text-white drop-shadow-lg line-clamp-2">
+                    {unidade.nome}
+                  </h3>
                 </div>
               </div>
 
-              {unidade.telefone && (
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="p-2 bg-blue-50 rounded-lg">
-                    <Phone className="w-4 h-4 text-blue-600" />
+              <div className="p-5 space-y-3">
+                <div className="flex items-start gap-3 text-sm">
+                  <div className="mt-0.5 p-2 bg-green-50 rounded-lg flex-shrink-0">
+                    <MapPin className="w-4 h-4 text-green-600" />
                   </div>
-                  <span className="text-gray-700 font-medium">{unidade.telefone}</span>
+                  <div className="min-w-0">
+                    <p className="text-gray-700 font-medium">{unidade.endereco}</p>
+                    {unidade.bairro && <p className="text-gray-500 text-xs mt-0.5">{unidade.bairro}</p>}
+                  </div>
                 </div>
-              )}
 
-              {unidade.horario_funcionamento && (
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="p-2 bg-amber-50 rounded-lg">
-                    <Clock className="w-4 h-4 text-amber-600" />
+                {unidade.telefone && (
+                  <div className="flex items-center gap-3 text-sm">
+                    <div className="p-2 bg-blue-50 rounded-lg flex-shrink-0">
+                      <Phone className="w-4 h-4 text-blue-600" />
+                    </div>
+                    <span className="text-gray-700 font-medium">{unidade.telefone}</span>
                   </div>
-                  <span className="text-gray-700">{unidade.horario_funcionamento}</span>
-                </div>
-              )}
+                )}
 
-              {unidade.servicos_prestados?.length > 0 && (
-                <div className="pt-4 border-t border-gray-100">
-                  <div className="flex items-start gap-3">
-                    <div className="mt-1 p-2 bg-purple-50 rounded-lg">
-                      <Stethoscope className="w-4 h-4 text-purple-600" />
+                {unidade.horario_funcionamento && (
+                  <div className="flex items-center gap-3 text-sm">
+                    <div className="p-2 bg-amber-50 rounded-lg flex-shrink-0">
+                      <Clock className="w-4 h-4 text-amber-600" />
                     </div>
-                    <div className="flex-1 flex flex-wrap gap-2">
-                      {unidade.servicos_prestados.slice(0, 4).map((servico, idx) => (
-                        <Badge 
-                          key={idx} 
-                          variant="outline" 
-                          className="text-xs border-emerald-200 text-emerald-700 bg-emerald-50/50"
-                        >
-                          {servico}
-                        </Badge>
-                      ))}
-                      {unidade.servicos_prestados.length > 4 && (
-                        <Badge 
-                          variant="outline" 
-                          className="text-xs border-gray-200 text-gray-600"
-                        >
-                          +{unidade.servicos_prestados.length - 4}
-                        </Badge>
-                      )}
+                    <span className="text-gray-700">{unidade.horario_funcionamento}</span>
+                  </div>
+                )}
+
+                {unidade.servicos_prestados?.length > 0 && (
+                  <div className="pt-3 border-t border-gray-100">
+                    <div className="flex items-start gap-3">
+                      <div className="mt-1 p-2 bg-purple-50 rounded-lg flex-shrink-0">
+                        <Stethoscope className="w-4 h-4 text-purple-600" />
+                      </div>
+                      <div className="flex-1 flex flex-wrap gap-1.5">
+                        {unidade.servicos_prestados.slice(0, 4).map((servico, idx) => (
+                          <Badge key={idx} variant="outline" className="text-xs border-green-200 text-green-700 bg-green-50/50">
+                            {servico}
+                          </Badge>
+                        ))}
+                        {unidade.servicos_prestados.length > 4 && (
+                          <Badge variant="outline" className="text-xs border-gray-200 text-gray-500">
+                            +{unidade.servicos_prestados.length - 4}
+                          </Badge>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                )}
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Mensagem quando não há unidades */}
-      {unidadesFiltradas.length === 0 && (
-        <div className="text-center py-16">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-gray-100 rounded-full mb-4">
-            <Heart className="w-8 h-8 text-gray-400" />
-          </div>
-          <p className="text-gray-500 text-lg">Nenhuma unidade encontrada nesta categoria</p>
+          ))}
         </div>
       )}
     </div>
