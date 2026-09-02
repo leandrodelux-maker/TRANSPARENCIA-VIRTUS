@@ -8,7 +8,7 @@ import { Calendar, Clock, Users, Building2, Sun, CalendarDays, CalendarRange, Ma
 import { Skeleton } from "@/components/ui/skeleton";
 import { format, addDays, startOfWeek, endOfWeek, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
-import { SectionHeader, EmptyState, FilterChip } from "./portal-ui";
+import { SectionHeader, EmptyState, FilterChip, ErrorState, FilterFeedback } from "./portal-ui";
 
 const turnoLabels = {
   manha: "Manhã",
@@ -52,15 +52,26 @@ export default function EscalasPublicas() {
   const [filtroCategoria, setFiltroCategoria] = useState("todas");
   const [filtroProfissional, setFiltroProfissional] = useState("todos");
 
-  const { data: escalasSaude = [], isLoading: loadingSaude } = useQuery({
+  const { data: escalasSaude = [], isLoading: loadingSaude, isError: errorSaude, refetch: refetchSaude } = useQuery({
     queryKey: ["escalas-saude"],
     queryFn: () => base44.entities.EscalaSaude.list("-data", 500),
   });
 
-  const { data: escalasMotorista = [], isLoading: loadingMotorista } = useQuery({
+  const { data: escalasMotorista = [], isLoading: loadingMotorista, isError: errorMotorista } = useQuery({
     queryKey: ["escalas-motorista"],
     queryFn: () => base44.entities.EscalaMotoristaGuarda.list("-data", 500),
   });
+
+  const limparFiltros = () => {
+    setPeriodo("hoje");
+    setDataFiltro(hojeStr());
+    setFiltroUnidade("todas");
+    setFiltroCategoria("todas");
+    setFiltroProfissional("todos");
+  };
+
+  const temFiltros = periodo !== "hoje" || filtroUnidade !== "todas" || filtroCategoria !== "todas" || filtroProfissional !== "todos";
+  const filtrosAtivos = (filtroUnidade !== "todas" ? 1 : 0) + (filtroCategoria !== "todas" ? 1 : 0) + (filtroProfissional !== "todos" ? 1 : 0) + (periodo !== "hoje" ? 1 : 0);
 
   const { data: funcionarios = [] } = useQuery({
     queryKey: ["funcionarios"],
@@ -167,14 +178,39 @@ export default function EscalasPublicas() {
   };
 
   const isLoading = loadingSaude || loadingMotorista;
+  const isError = errorSaude || errorMotorista;
 
   if (isLoading) {
     return (
       <div>
         <SectionHeader icon={Calendar} title="Escalas dos Profissionais" subtitle="Carregando..." />
-        <Skeleton className="h-48 w-full mb-4 rounded-2xl" />
-        <Skeleton className="h-12 w-full mb-4 rounded-xl" />
-        <Skeleton className="h-96 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full mb-4 rounded-3xl" />
+        <Skeleton className="h-10 w-full mb-4 rounded-xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          {[1, 2, 3].map(i => <Skeleton key={i} className="h-11 rounded-xl" />)}
+        </div>
+        {[1, 2, 3].map(i => (
+          <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-4">
+            <Skeleton className="h-12 w-full" />
+            {[1, 2, 3].map(j => (
+              <div key={j} className="flex items-center gap-4 px-5 py-3 border-b border-gray-50">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-5 w-20 rounded-full" />
+                <Skeleton className="h-4 w-24" />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div>
+        <SectionHeader icon={Calendar} title="Escalas dos Profissionais" subtitle="Consulta de escalas de atendimento" />
+        <ErrorState onRetry={refetchSaude} />
       </div>
     );
   }
@@ -198,19 +234,19 @@ export default function EscalasPublicas() {
 
           {/* Indicadores de plantão */}
           {(plantaoAtual || proximoPlantao) && (
-            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-3 mb-4">
+            <div className="flex flex-wrap gap-3 mb-4">
               {plantaoAtual && (
                 <div className="flex items-center gap-2 px-3 py-2 bg-green-600 text-white rounded-xl text-sm font-medium">
-                  <Zap className="w-4 h-4 flex-shrink-0" />
-                  <span className="min-w-0">Em plantão agora: <span className="font-bold">{plantaoAtual.funcionario_nome}</span></span>
-                  <span className="opacity-80 flex-shrink-0">· {plantaoAtual.hora_entrada}–{plantaoAtual.hora_saida}</span>
+                  <Zap className="w-4 h-4" />
+                  Em plantão agora: <span className="font-bold">{plantaoAtual.funcionario_nome}</span>
+                  <span className="opacity-80">· {plantaoAtual.hora_entrada}–{plantaoAtual.hora_saida}</span>
                 </div>
               )}
               {proximoPlantao && !plantaoAtual && (
                 <div className="flex items-center gap-2 px-3 py-2 bg-white text-green-700 border border-green-200 rounded-xl text-sm font-medium">
-                  <Clock className="w-4 h-4 flex-shrink-0" />
-                  <span className="min-w-0">Próximo plantão: <span className="font-bold">{proximoPlantao.funcionario_nome}</span></span>
-                  <span className="text-gray-500 flex-shrink-0">· {proximoPlantao.hora_entrada}–{proximoPlantao.hora_saida}</span>
+                  <Clock className="w-4 h-4" />
+                  Próximo plantão: <span className="font-bold">{proximoPlantao.funcionario_nome}</span>
+                  <span className="text-gray-500">· {proximoPlantao.hora_entrada}–{proximoPlantao.hora_saida}</span>
                 </div>
               )}
             </div>
@@ -228,9 +264,9 @@ export default function EscalasPublicas() {
             ).sort((a, b) => a[1].unidade_nome.localeCompare(b[1].unidade_nome)).map(([key, grupo]) => (
               <div key={key} className="bg-white rounded-2xl border border-green-100 shadow-sm overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-2.5 bg-green-50/50 border-b border-green-100">
-                  <Building2 className="w-4 h-4 text-green-600 flex-shrink-0" />
-                  <h3 className="font-semibold text-sm text-gray-800 truncate">{grupo.unidade_nome}</h3>
-                  <span className="text-xs text-gray-400 ml-auto flex-shrink-0">{grupo.escalas.length} profissional(is)</span>
+                  <Building2 className="w-4 h-4 text-green-600" />
+                  <h3 className="font-semibold text-sm text-gray-800">{grupo.unidade_nome}</h3>
+                  <span className="text-xs text-gray-400 ml-auto">{grupo.escalas.length} profissional(is)</span>
                 </div>
                 {/* Desktop table */}
                 <div className="hidden sm:block overflow-x-auto">
@@ -307,12 +343,12 @@ export default function EscalasPublicas() {
           <CalendarRange className="w-3.5 h-3.5 inline mr-1" />Esta semana
         </FilterChip>
         <FilterChip active={periodo === "todos"} onClick={() => setAtalho("todos")}>Todas</FilterChip>
-        <div className="flex items-center gap-2 ml-1 w-full sm:w-auto">
+        <div className="flex items-center gap-2 ml-1">
           <input
             type="date"
             value={dataFiltro}
             onChange={(e) => { setDataFiltro(e.target.value); setPeriodo("data"); }}
-            className="h-10 sm:h-9 px-3 rounded-lg border border-gray-200 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500/30 w-full sm:w-auto"
+            className="h-9 px-3 rounded-lg border border-gray-200 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-green-500/30"
           />
         </div>
       </div>
@@ -350,26 +386,30 @@ export default function EscalasPublicas() {
         </Select>
       </div>
 
-      {/* Contador */}
-      <p className="text-sm text-gray-600 mb-4">
-        <span className="font-semibold text-gray-900">{escalasFiltradas.length}</span> escala(s) encontrada(s)
-      </p>
+      {/* Contador + feedback */}
+      <div className="flex flex-wrap items-center gap-3 mb-4">
+        <p className="text-sm text-gray-600">
+          <span className="font-semibold text-gray-900">{escalasFiltradas.length}</span> escala(s) encontrada(s)
+        </p>
+        {temFiltros && <FilterFeedback count={filtrosAtivos} onClear={limparFiltros} />}
+      </div>
 
       {/* Resultados agrupados por unidade */}
       {escalasFiltradas.length === 0 ? (
         <EmptyState
           icon={Calendar}
           title="Nenhuma escala encontrada"
-          subtitle="Tente outro período, unidade ou filtro"
+          subtitle={temFiltros ? "Ajuste o período, unidade ou filtros para ver mais resultados" : "Não há escalas cadastradas"}
+          onClear={temFiltros ? limparFiltros : undefined}
         />
       ) : (
         <div className="space-y-6">
           {escalasPorUnidade.map(([unidadeId, grupo]) => (
             <div key={unidadeId} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
               <div className="flex items-center gap-2 px-4 py-3 bg-gray-50 border-b border-gray-100">
-                <MapPin className="w-4 h-4 text-green-600 flex-shrink-0" />
-                <h3 className="font-bold text-sm text-gray-800 truncate">{grupo.unidade_nome}</h3>
-                <span className="text-xs text-gray-400 ml-auto flex-shrink-0">{grupo.escalas.length} escala(s)</span>
+                <MapPin className="w-4 h-4 text-green-600" />
+                <h3 className="font-bold text-sm text-gray-800">{grupo.unidade_nome}</h3>
+                <span className="text-xs text-gray-400 ml-auto">{grupo.escalas.length} escala(s)</span>
               </div>
 
               {/* Desktop: tabela */}

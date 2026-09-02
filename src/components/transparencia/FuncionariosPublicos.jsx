@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Users, Search, Briefcase, Building2, CheckCircle2, Circle, ChevronLeft, ChevronRight, UserCheck, Layers } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SectionHeader, EmptyState, StatCard } from "./portal-ui";
+import { SectionHeader, EmptyState, StatCard, ErrorState, FilterFeedback, SearchFeedback } from "./portal-ui";
 
 const setorLabels = {
   enfermagem: "Enfermagem",
@@ -44,7 +44,7 @@ export default function FuncionariosPublicos() {
   const [ordenacao, setOrdenacao] = useState("az");
   const [pagina, setPagina] = useState(0);
 
-  const { data: funcionarios = [], isLoading } = useQuery({
+  const { data: funcionarios = [], isLoading, isError, refetch } = useQuery({
     queryKey: ["funcionarios"],
     queryFn: () => base44.entities.Funcionario.list(),
   });
@@ -126,15 +126,56 @@ export default function FuncionariosPublicos() {
 
   const temFiltros = termoBusca || filtroUnidade !== "todas" || filtroSetor !== "todos" || filtroSituacao !== "todas" || filtroVinculo !== "todos";
 
+  const limparFiltros = () => {
+    setTermoBusca("");
+    setFiltroUnidade("todas");
+    setFiltroSetor("todos");
+    setFiltroSituacao("todas");
+    setFiltroVinculo("todos");
+    resetPagina();
+  };
+
+  const filtrosAtivos = (filtroUnidade !== "todas" ? 1 : 0) + (filtroSetor !== "todos" ? 1 : 0) + (filtroSituacao !== "todas" ? 1 : 0) + (filtroVinculo !== "todos" ? 1 : 0) + (termoBusca.trim() ? 1 : 0);
+
   if (isLoading) {
     return (
       <div>
         <SectionHeader icon={Users} title="Funcionários da Saúde" subtitle="Carregando..." />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4">
+              <Skeleton className="w-11 h-11 rounded-xl flex-shrink-0" />
+              <div className="space-y-2 flex-1">
+                <Skeleton className="h-3 w-20" />
+                <Skeleton className="h-6 w-14" />
+              </div>
+            </div>
+          ))}
         </div>
         <Skeleton className="h-12 w-full mb-4 rounded-xl" />
-        <Skeleton className="h-96 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+          {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-11 rounded-xl" />)}
+        </div>
+        <div className="hidden md:block bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+          {[1, 2, 3, 4, 5, 6, 7, 8].map(i => (
+            <div key={i} className="flex items-center gap-4 px-5 py-3.5 border-b border-gray-50">
+              <Skeleton className="h-4 w-40" />
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-5 w-20 rounded-full" />
+              <Skeleton className="h-5 w-16 rounded-full ml-auto" />
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div>
+        <SectionHeader icon={Users} title="Funcionários da Saúde" subtitle="Consulta de profissionais" />
+        <ErrorState onRetry={refetch} />
       </div>
     );
   }
@@ -163,6 +204,7 @@ export default function FuncionariosPublicos() {
           value={termoBusca}
           onChange={(e) => { setTermoBusca(e.target.value); resetPagina(); }}
           className="pl-11 h-12 text-base rounded-xl"
+          aria-label="Buscar profissional por nome, cargo ou unidade"
         />
       </div>
 
@@ -208,6 +250,14 @@ export default function FuncionariosPublicos() {
         </Select>
       </div>
 
+      {/* Feedback de filtros ativos */}
+      {temFiltros && (
+        <div className="flex flex-wrap items-center gap-2 mb-4">
+          <SearchFeedback term={termoBusca} onClear={() => { setTermoBusca(""); resetPagina(); }} />
+          <FilterFeedback count={filtrosAtivos} onClear={limparFiltros} />
+        </div>
+      )}
+
       {/* Contador + ordenação */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <p className="text-sm text-gray-600">
@@ -231,7 +281,8 @@ export default function FuncionariosPublicos() {
         <EmptyState
           icon={Users}
           title="Nenhum profissional encontrado"
-          subtitle={temFiltros ? "Tente ajustar a busca ou os filtros" : "Não há profissionais cadastrados"}
+          subtitle={temFiltros ? "Ajuste a busca ou os filtros para ver mais resultados" : "Não há profissionais cadastrados"}
+          onClear={temFiltros ? limparFiltros : undefined}
         />
       ) : (
         <>
@@ -332,19 +383,21 @@ export default function FuncionariosPublicos() {
               <button
                 onClick={() => setPagina(p => Math.max(0, p - 1))}
                 disabled={pagina === 0}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                aria-label="Página anterior"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronLeft className="w-5 h-5" />
+                <ChevronLeft className="w-4 h-4" aria-hidden="true" />
               </button>
-              <span className="text-sm text-gray-600 px-2">
+              <span className="text-sm text-gray-600 px-2" aria-current="page">
                 Página <span className="font-semibold text-gray-900">{pagina + 1}</span> de <span className="font-semibold text-gray-900">{totalPaginas}</span>
               </span>
               <button
                 onClick={() => setPagina(p => Math.min(totalPaginas - 1, p + 1))}
                 disabled={pagina >= totalPaginas - 1}
-                className="inline-flex items-center justify-center w-11 h-11 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                aria-label="Próxima página"
+                className="inline-flex items-center justify-center w-10 h-10 rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
-                <ChevronRight className="w-5 h-5" />
+                <ChevronRight className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
           )}
