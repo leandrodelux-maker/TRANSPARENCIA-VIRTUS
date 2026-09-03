@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { SectionHeader, EmptyState, FilterChip, TableCard } from "./portal-ui";
+import ExportarMedicamentosPDF from "./ExportarMedicamentosPDF";
 
 const tipoLabels = {
   entrada: "Entrada",
@@ -206,16 +207,19 @@ export default function MedicamentosPublicos() {
 
       {/* Filtros */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
-        <FilterChip active={filtroEstoque === "todos"} onClick={() => { setFiltroEstoque("todos"); resetPagina(); }}>Todos ({estatisticas.total})</FilterChip>
+        <div className="flex flex-wrap items-center gap-2 flex-1">
+          <FilterChip active={filtroEstoque === "todos"} onClick={() => { setFiltroEstoque("todos"); resetPagina(); }}>Todos ({estatisticas.total})</FilterChip>
         <FilterChip active={filtroEstoque === "disponivel"} onClick={() => { setFiltroEstoque("disponivel"); resetPagina(); }}>
           <CheckCircle2 className="w-3.5 h-3.5 inline mr-1 text-green-600" />Disponível ({estatisticas.disponiveis})
         </FilterChip>
         <FilterChip active={filtroEstoque === "baixo"} onClick={() => { setFiltroEstoque("baixo"); resetPagina(); }}>
           <AlertTriangle className="w-3.5 h-3.5 inline mr-1 text-orange-600" />Estoque baixo ({estatisticas.baixo})
         </FilterChip>
-        <FilterChip active={filtroEstoque === "zerado"} onClick={() => { setFiltroEstoque("zerado"); resetPagina(); }}>
-          <XCircle className="w-3.5 h-3.5 inline mr-1 text-red-600" />Zerado ({estatisticas.zerado})
-        </FilterChip>
+          <FilterChip active={filtroEstoque === "zerado"} onClick={() => { setFiltroEstoque("zerado"); resetPagina(); }}>
+            <XCircle className="w-3.5 h-3.5 inline mr-1 text-red-600" />Zerado ({estatisticas.zerado})
+          </FilterChip>
+        </div>
+        <ExportarMedicamentosPDF medicamentos={medicamentosOrdenados} />
       </div>
 
       {/* Legenda */}

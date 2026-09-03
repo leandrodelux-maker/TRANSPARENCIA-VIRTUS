@@ -9,6 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { format, addDays, startOfWeek, endOfWeek, isSameDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { SectionHeader, EmptyState, FilterChip } from "./portal-ui";
+import ExportarEscalasPDF from "./ExportarEscalasPDF";
 
 const turnoLabels = {
   manha: "Manhã",
@@ -362,10 +363,13 @@ export default function EscalasPublicas() {
         </Select>
       </div>
 
-      {/* Contador */}
-      <p className="text-sm text-gray-600 mb-4">
-        <span className="font-semibold text-gray-900">{escalasFiltradas.length}</span> escala(s) encontrada(s)
-      </p>
+      {/* Contador e exportação */}
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <p className="text-sm text-gray-600">
+          <span className="font-semibold text-gray-900">{escalasFiltradas.length}</span> escala(s) encontrada(s)
+        </p>
+        <ExportarEscalasPDF escalas={escalasFiltradas} />
+      </div>
 
       {/* Resultados agrupados por unidade */}
       {escalasFiltradas.length === 0 ? (
