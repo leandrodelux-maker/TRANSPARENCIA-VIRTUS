@@ -4,10 +4,28 @@ import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building2, Users, Car, Calendar, Pill, AlertTriangle, TrendingUp, MapPin, Wrench, FileText } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, AlertTriangle, TrendingUp, MapPin, Wrench, FileText, PackageCheck, PackageX } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { startOfMonth, endOfMonth, startOfYear, endOfYear, isWithinInterval, differenceInDays } from "date-fns";
+import StatCard from "./ui/StatCard";
+
+const CHART_COLORS = ["#16a34a", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#14b8a6", "#6366f1", "#94a3b8"];
+
+function ChartTooltip({ active, payload, label }) {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div className="bg-white border border-gray-200 rounded-lg shadow-lg px-3 py-2 text-sm">
+      {label && <p className="font-medium text-gray-900 mb-1">{label}</p>}
+      {payload.map((entry, idx) => (
+        <p key={idx} className="text-gray-600">
+          <span className="inline-block w-2 h-2 rounded-full mr-2" style={{ backgroundColor: entry.color || entry.payload?.cor }} />
+          {entry.name}: <span className="font-semibold text-gray-900">{entry.value}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
 
 export default function Dashboard() {
   const [periodo, setPeriodo] = useState("mes");
@@ -62,10 +80,8 @@ export default function Dashboard() {
   }, [periodo]);
 
   const estatisticas = useMemo(() => {
-    // Unidades
     const unidadesAtivas = unidades.filter(u => u.ativa).length;
 
-    // Funcionários por setor
     const funcionariosPorSetor = funcionarios.reduce((acc, f) => {
       acc[f.setor] = (acc[f.setor] || 0) + 1;
       return acc;
@@ -73,12 +89,10 @@ export default function Dashboard() {
 
     const funcionariosAtivos = funcionarios.filter(f => f.ativo).length;
 
-    // Frota
     const veiculosAtivos = veiculos.filter(v => v.status === "ativo").length;
     const veiculosManutencao = veiculos.filter(v => v.status === "manutencao").length;
     const veiculosInativos = veiculos.filter(v => v.status === "inativo").length;
 
-    // Viagens no período
     const viagensPeriodo = viagens.filter(v => {
       const dataViagem = new Date(v.data);
       return isWithinInterval(dataViagem, periodoRange);
@@ -87,7 +101,6 @@ export default function Dashboard() {
     const totalKmPeriodo = viagensPeriodo.reduce((sum, v) => sum + (v.km_rodados || 0), 0);
     const totalCombustivelPeriodo = viagensPeriodo.reduce((sum, v) => sum + (v.valor_abastecimento || 0), 0);
 
-    // Escalas no período
     const escalasSaudePeriodo = escalasSaude.filter(e => {
       const dataEscala = new Date(e.data);
       return isWithinInterval(dataEscala, periodoRange);
@@ -100,7 +113,6 @@ export default function Dashboard() {
 
     const totalEscalasPeriodo = escalasSaudePeriodo.length + escalasMotoristaPeriodo.length;
 
-    // Medicamentos
     const medicamentosAtivos = medicamentos.filter(m => m.ativo).length;
     const medicamentosEstoqueZerado = medicamentos.filter(m => m.ativo && m.estoque_atual === 0).length;
     const medicamentosEstoqueBaixo = medicamentos.filter(
@@ -151,23 +163,36 @@ export default function Dashboard() {
   }, [estatisticas.funcionariosPorSetor]);
 
   const dadosFrota = useMemo(() => [
-    { nome: "Ativos", valor: estatisticas.veiculosAtivos, cor: "#22c55e" },
+    { nome: "Ativos", valor: estatisticas.veiculosAtivos, cor: "#16a34a" },
     { nome: "Manutenção", valor: estatisticas.veiculosManutencao, cor: "#f59e0b" },
-    { nome: "Inativos", valor: estatisticas.veiculosInativos, cor: "#6b7280" },
+    { nome: "Inativos", valor: estatisticas.veiculosInativos, cor: "#94a3b8" },
   ], [estatisticas]);
 
   if (loadingUnidades || loadingFuncionarios || loadingVeiculos || loadingViagens || loadingEscalasSaude || loadingEscalasMotorista || loadingMedicamentos || loadingManutencoes) {
-    return <Skeleton className="h-screen w-full" />;
+    return (
+      <div className="space-y-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-28 rounded-xl" />
+          ))}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Skeleton className="h-80 rounded-xl lg:col-span-2" />
+          <Skeleton className="h-80 rounded-xl" />
+        </div>
+      </div>
+    );
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-3xl font-bold text-gray-800">Dashboard Geral</h2>
-          <p className="text-gray-600">Visão consolidada de todos os módulos</p>
+          <h2 className="text-xl font-bold text-gray-900">Dashboard Geral</h2>
+          <p className="text-sm text-gray-500 mt-1">Visão consolidada de todos os módulos</p>
         </div>
-        <div className="w-48">
+        <div className="w-44">
           <Select value={periodo} onValueChange={setPeriodo}>
             <SelectTrigger>
               <SelectValue />
@@ -180,78 +205,36 @@ export default function Dashboard() {
         </div>
       </div>
 
+      {/* Stat Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="bg-gradient-to-br from-green-500 to-green-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-green-100 text-sm">Unidades Ativas</p>
-                <p className="text-3xl font-bold mt-2">{estatisticas.unidadesAtivas}</p>
-              </div>
-              <Building2 className="w-12 h-12 opacity-80" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-blue-100 text-sm">Funcionários Ativos</p>
-                <p className="text-3xl font-bold mt-2">{estatisticas.funcionariosAtivos}</p>
-              </div>
-              <Users className="w-12 h-12 opacity-80" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-purple-500 to-purple-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-purple-100 text-sm">Veículos Ativos</p>
-                <p className="text-3xl font-bold mt-2">{estatisticas.veiculosAtivos}</p>
-                <p className="text-xs text-purple-200 mt-1">{estatisticas.veiculosManutencao} em manutenção</p>
-              </div>
-              <Car className="w-12 h-12 opacity-80" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-gradient-to-br from-orange-500 to-orange-600 text-white">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-orange-100 text-sm">Escalas ({periodo === "mes" ? "Mês" : "Ano"})</p>
-                <p className="text-3xl font-bold mt-2">{estatisticas.totalEscalasPeriodo}</p>
-              </div>
-              <Calendar className="w-12 h-12 opacity-80" />
-            </div>
-          </CardContent>
-        </Card>
+        <StatCard icon={Building2} title="Unidades Ativas" value={estatisticas.unidadesAtivas} subtitle="Unidades de saúde cadastradas" color="green" />
+        <StatCard icon={Users} title="Funcionários Ativos" value={estatisticas.funcionariosAtivos} subtitle="Servidores no ativo" color="blue" />
+        <StatCard icon={Car} title="Veículos Ativos" value={estatisticas.veiculosAtivos} subtitle={`${estatisticas.veiculosManutencao} em manutenção`} color="purple" />
+        <StatCard icon={Calendar} title={`Escalas (${periodo === "mes" ? "Mês" : "Ano"})`} value={estatisticas.totalEscalasPeriodo} subtitle="Plantões e escalas" color="orange" />
       </div>
 
+      {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle>Funcionários por Setor</CardTitle>
+        <Card className="lg:col-span-2 border-gray-200 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-gray-700">Funcionários por Setor</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={dadosSetores}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="setor" angle={-45} textAnchor="end" height={80} />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="quantidade" fill="#3b82f6" />
+              <BarChart data={dadosSetores} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" vertical={false} />
+                <XAxis dataKey="setor" angle={-35} textAnchor="end" height={80} tick={{ fontSize: 11, fill: "#64748b" }} />
+                <YAxis tick={{ fontSize: 11, fill: "#64748b" }} />
+                <Tooltip content={<ChartTooltip />} cursor={{ fill: "#f8fafc" }} />
+                <Bar dataKey="quantidade" name="Funcionários" fill="#16a34a" radius={[6, 6, 0, 0]} maxBarSize={48} />
               </BarChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Status da Frota</CardTitle>
+        <Card className="border-gray-200 shadow-sm">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-semibold text-gray-700">Status da Frota</CardTitle>
           </CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
@@ -262,65 +245,63 @@ export default function Dashboard() {
                   cy="50%"
                   labelLine={false}
                   label={({ nome, valor }) => `${nome}: ${valor}`}
-                  outerRadius={80}
+                  outerRadius={90}
+                  innerRadius={45}
                   fill="#8884d8"
                   dataKey="valor"
+                  tick={{ fontSize: 11 }}
                 >
                   {dadosFrota.map((entry, index) => (
                     <Cell key={`cell-${index}`} fill={entry.cor} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip content={<ChartTooltip />} />
               </PieChart>
             </ResponsiveContainer>
           </CardContent>
         </Card>
       </div>
 
+      {/* Status Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Car className="w-5 h-5" />
+        <Card className="border-gray-200 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <Car className="w-4 h-4 text-gray-500" />
               Status da Frota
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {veiculos.map((veiculo) => {
                 const hoje = new Date();
-                const alertaLicenciamento = veiculo.data_vencimento_licenciamento && 
+                const alertaLicenciamento = veiculo.data_vencimento_licenciamento &&
                   differenceInDays(new Date(veiculo.data_vencimento_licenciamento), hoje) <= 30;
-                const alertaSeguro = veiculo.data_vencimento_seguro && 
+                const alertaSeguro = veiculo.data_vencimento_seguro &&
                   differenceInDays(new Date(veiculo.data_vencimento_seguro), hoje) <= 30;
                 const temAlerta = alertaLicenciamento || alertaSeguro;
 
                 return (
-                  <div key={veiculo.id} className={`p-3 rounded-lg border ${
-                    temAlerta ? 'bg-red-50 border-red-200' : 
-                    veiculo.status === 'ativo' ? 'bg-green-50 border-green-200' : 
-                    veiculo.status === 'manutencao' ? 'bg-yellow-50 border-yellow-200' : 
+                  <div key={veiculo.id} className={`flex items-center justify-between p-3 rounded-lg border ${
+                    temAlerta ? 'bg-red-50 border-red-200' :
+                    veiculo.status === 'ativo' ? 'bg-green-50 border-green-100' :
+                    veiculo.status === 'manutencao' ? 'bg-orange-50 border-orange-100' :
                     'bg-gray-50 border-gray-200'
                   }`}>
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-medium text-sm">{veiculo.placa}</p>
-                        <p className="text-xs text-gray-600">{veiculo.modelo}</p>
-                      </div>
-                      <div className="text-right">
-                        <Badge variant={
-                          veiculo.status === 'ativo' ? 'success' :
-                          veiculo.status === 'manutencao' ? 'default' : 'secondary'
-                        } className="text-xs">
-                          {veiculo.status}
-                        </Badge>
-                        {temAlerta && (
-                          <div className="flex items-center gap-1 mt-1 text-red-600">
-                            <AlertTriangle className="w-3 h-3" />
-                            <span className="text-xs">Doc. vencendo</span>
-                          </div>
-                        )}
-                      </div>
+                    <div className="min-w-0">
+                      <p className="font-medium text-sm text-gray-900">{veiculo.placa}</p>
+                      <p className="text-xs text-gray-500 truncate">{veiculo.modelo}</p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <Badge variant={
+                        veiculo.status === 'ativo' ? 'default' :
+                        veiculo.status === 'manutencao' ? 'secondary' : 'outline'
+                      } className="text-xs">
+                        {veiculo.status}
+                      </Badge>
+                      {temAlerta && (
+                        <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
+                      )}
                     </div>
                   </div>
                 );
@@ -329,136 +310,157 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Wrench className="w-5 h-5" />
+        <Card className="border-gray-200 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <Wrench className="w-4 h-4 text-gray-500" />
               Manutenções ({periodo === "mes" ? "Mês" : "Ano"})
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-yellow-50 rounded-lg">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-orange-50 border border-orange-100">
                 <div>
-                  <p className="text-sm text-gray-600">Agendadas</p>
-                  <p className="text-2xl font-bold text-yellow-700">
+                  <p className="text-xs text-gray-500">Agendadas</p>
+                  <p className="text-xl font-bold text-orange-700">
                     {manutencoes.filter(m => m.status === "agendada").length}
                   </p>
                 </div>
-                <Calendar className="w-8 h-8 text-yellow-600" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100">
+                  <Calendar className="w-4 h-4 text-orange-600" />
+                </div>
               </div>
-              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-100">
                 <div>
-                  <p className="text-sm text-gray-600">Em Andamento</p>
-                  <p className="text-2xl font-bold text-blue-700">
+                  <p className="text-xs text-gray-500">Em Andamento</p>
+                  <p className="text-xl font-bold text-blue-700">
                     {manutencoes.filter(m => m.status === "em_andamento").length}
                   </p>
                 </div>
-                <Wrench className="w-8 h-8 text-blue-600" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100">
+                  <Wrench className="w-4 h-4 text-blue-600" />
+                </div>
               </div>
-              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-100">
                 <div>
-                  <p className="text-sm text-gray-600">Concluídas</p>
-                  <p className="text-2xl font-bold text-green-700">
+                  <p className="text-xs text-gray-500">Concluídas</p>
+                  <p className="text-xl font-bold text-green-700">
                     {manutencoes.filter(m => m.status === "concluida" && isWithinInterval(new Date(m.data_conclusao || m.data_agendada), periodoRange)).length}
                   </p>
                 </div>
-                <TrendingUp className="w-8 h-8 text-green-600" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-100">
+                  <TrendingUp className="w-4 h-4 text-green-600" />
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <MapPin className="w-5 h-5" />
+        <Card className="border-gray-200 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-gray-500" />
               Viagens ({periodo === "mes" ? "Mês" : "Ano"})
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-blue-50 border border-blue-100">
                 <div>
-                  <p className="text-sm text-gray-600">Total de Viagens</p>
-                  <p className="text-2xl font-bold text-blue-700">{estatisticas.viagensPeriodo}</p>
+                  <p className="text-xs text-gray-500">Total de Viagens</p>
+                  <p className="text-xl font-bold text-blue-700">{estatisticas.viagensPeriodo}</p>
                 </div>
-                <Car className="w-8 h-8 text-blue-600" />
-              </div>
-              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
-                <div>
-                  <p className="text-sm text-gray-600">KM Rodados</p>
-                  <p className="text-2xl font-bold text-green-700">{estatisticas.totalKmPeriodo.toLocaleString()}</p>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-100">
+                  <MapPin className="w-4 h-4 text-blue-600" />
                 </div>
-                <TrendingUp className="w-8 h-8 text-green-600" />
               </div>
-              <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-100">
                 <div>
-                  <p className="text-sm text-gray-600">Gasto com Combustível</p>
-                  <p className="text-2xl font-bold text-orange-700">
+                  <p className="text-xs text-gray-500">KM Rodados</p>
+                  <p className="text-xl font-bold text-green-700">{estatisticas.totalKmPeriodo.toLocaleString()}</p>
+                </div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-100">
+                  <TrendingUp className="w-4 h-4 text-green-600" />
+                </div>
+              </div>
+              <div className="flex items-center justify-between p-3 rounded-lg bg-orange-50 border border-orange-100">
+                <div>
+                  <p className="text-xs text-gray-500">Gasto com Combustível</p>
+                  <p className="text-xl font-bold text-orange-700">
                     R$ {estatisticas.totalCombustivelPeriodo.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}
                   </p>
                 </div>
-                <Pill className="w-8 h-8 text-orange-600" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100">
+                  <Pill className="w-4 h-4 text-orange-600" />
+                </div>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
+      {/* Bottom Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Pill className="w-5 h-5" />
+        <Card className="border-gray-200 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <Pill className="w-4 h-4 text-gray-500" />
               Estoque de Medicamentos
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-green-50 border border-green-100">
                 <div>
-                  <p className="text-sm text-gray-600">Total de Medicamentos</p>
-                  <p className="text-2xl font-bold text-green-700">{estatisticas.medicamentosAtivos}</p>
+                  <p className="text-xs text-gray-500">Total de Medicamentos</p>
+                  <p className="text-xl font-bold text-green-700">{estatisticas.medicamentosAtivos}</p>
                 </div>
-                <Badge className="bg-green-600 text-white">Ativo</Badge>
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-green-100">
+                  <PackageCheck className="w-4 h-4 text-green-600" />
+                </div>
               </div>
               {estatisticas.medicamentosEstoqueZerado > 0 && (
-                <div className="flex items-center justify-between p-4 bg-red-50 rounded-lg border border-red-200">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-red-50 border border-red-200">
                   <div>
-                    <p className="text-sm text-gray-600">Estoque Zerado</p>
-                    <p className="text-2xl font-bold text-red-700">{estatisticas.medicamentosEstoqueZerado}</p>
+                    <p className="text-xs text-gray-500">Estoque Zerado</p>
+                    <p className="text-xl font-bold text-red-700">{estatisticas.medicamentosEstoqueZerado}</p>
                   </div>
-                  <AlertTriangle className="w-8 h-8 text-red-600" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-red-100">
+                    <PackageX className="w-4 h-4 text-red-600" />
+                  </div>
                 </div>
               )}
               {estatisticas.medicamentosEstoqueBaixo > 0 && (
-                <div className="flex items-center justify-between p-4 bg-orange-50 rounded-lg border border-orange-200">
+                <div className="flex items-center justify-between p-3 rounded-lg bg-orange-50 border border-orange-200">
                   <div>
-                    <p className="text-sm text-gray-600">Estoque Baixo</p>
-                    <p className="text-2xl font-bold text-orange-700">{estatisticas.medicamentosEstoqueBaixo}</p>
+                    <p className="text-xs text-gray-500">Estoque Baixo</p>
+                    <p className="text-xl font-bold text-orange-700">{estatisticas.medicamentosEstoqueBaixo}</p>
                   </div>
-                  <AlertTriangle className="w-8 h-8 text-orange-600" />
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-100">
+                    <AlertTriangle className="w-4 h-4 text-orange-600" />
+                  </div>
                 </div>
               )}
               {estatisticas.medicamentosEstoqueZerado === 0 && estatisticas.medicamentosEstoqueBaixo === 0 && (
-                <div className="p-4 bg-green-50 rounded-lg text-center">
-                  <p className="text-green-700 font-medium">✓ Todos os estoques normalizados</p>
+                <div className="p-3 rounded-lg bg-green-50 border border-green-100 text-center">
+                  <p className="text-sm text-green-700 font-medium flex items-center justify-center gap-2">
+                    <PackageCheck className="w-4 h-4" /> Todos os estoques normalizados
+                  </p>
                 </div>
               )}
             </div>
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="w-5 h-5" />
+        <Card className="border-gray-200 shadow-sm">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+              <FileText className="w-4 h-4 text-gray-500" />
               Alertas de Documentos
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="space-y-3">
+            <div className="space-y-2">
               {veiculos
                 .filter(v => {
                   const hoje = new Date();
@@ -474,16 +476,16 @@ export default function Dashboard() {
                   return (
                     <div key={veiculo.id} className="p-3 bg-red-50 border border-red-200 rounded-lg">
                       <div className="flex items-start gap-2">
-                        <AlertTriangle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-                        <div>
-                          <p className="font-medium text-sm">{veiculo.placa} - {veiculo.modelo}</p>
+                        <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <p className="font-medium text-sm text-gray-900">{veiculo.placa} - {veiculo.modelo}</p>
                           {diasLic !== null && diasLic <= 30 && (
-                            <p className="text-xs text-red-700">
+                            <p className="text-xs text-red-600">
                               Licenciamento {diasLic <= 0 ? 'vencido' : `vence em ${diasLic} dias`}
                             </p>
                           )}
                           {diasSeg !== null && diasSeg <= 30 && (
-                            <p className="text-xs text-red-700">
+                            <p className="text-xs text-red-600">
                               Seguro {diasSeg <= 0 ? 'vencido' : `vence em ${diasSeg} dias`}
                             </p>
                           )}
@@ -498,8 +500,10 @@ export default function Dashboard() {
                 const alertaSeg = v.data_vencimento_seguro && differenceInDays(new Date(v.data_vencimento_seguro), hoje) <= 30;
                 return alertaLic || alertaSeg;
               }).length === 0 && (
-                <div className="p-4 bg-green-50 rounded-lg text-center">
-                  <p className="text-green-700 font-medium">✓ Todos os documentos em dia</p>
+                <div className="p-3 rounded-lg bg-green-50 border border-green-100 text-center">
+                  <p className="text-sm text-green-700 font-medium flex items-center justify-center gap-2">
+                    <PackageCheck className="w-4 h-4" /> Todos os documentos em dia
+                  </p>
                 </div>
               )}
             </div>
