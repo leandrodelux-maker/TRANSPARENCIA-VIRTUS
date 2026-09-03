@@ -117,47 +117,54 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="bg-green-800 text-white py-6 shadow-lg">
+      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h1 className="text-3xl font-bold">Painel Administrativo</h1>
-              <p className="text-green-200 mt-1">
-                Secretaria de Saúde de Moiporá
-              </p>
-            </div>
+          <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-3">
-              <div className="text-right">
-                <p className="text-sm text-green-200">Bem-vindo(a),</p>
-                <p className="font-semibold">{user.full_name}</p>
-                <p className="text-xs text-green-300">
-                  {user.role === "admin" ? "Administrador" : "Usuário"}
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-700 shrink-0">
+                <Shield className="h-5 w-5 text-white" />
+              </div>
+              <div className="min-w-0">
+                <h1 className="text-base font-bold text-gray-900 leading-tight truncate">
+                  Painel Administrativo
+                </h1>
+                <p className="text-xs text-gray-500 leading-tight truncate">
+                  Secretaria de Saúde de Moiporá
                 </p>
               </div>
-              <div className="flex flex-col gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-                  onClick={() => setPerfilOpen(true)}
-                >
+            </div>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-green-800 font-semibold text-sm shrink-0">
+                    {user.full_name?.charAt(0)?.toUpperCase() || "U"}
+                  </div>
+                  <div className="text-right hidden sm:block">
+                    <p className="text-sm font-medium text-gray-900 leading-tight">
+                      {user.full_name}
+                    </p>
+                    <p className="text-xs text-gray-500 leading-tight">
+                      {user.role === "admin" ? "Administrador" : "Usuário"}
+                    </p>
+                  </div>
+                  <ChevronDown className="w-4 h-4 text-gray-400 shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem onClick={() => setPerfilOpen(true)}>
                   <User className="w-4 h-4 mr-2" />
                   Meu Perfil
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="bg-white/10 border-white/20 text-white hover:bg-white/20"
-                  onClick={() => base44.auth.logout()}
-                >
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => base44.auth.logout()}>
                   <LogOut className="w-4 h-4 mr-2" />
                   Sair
-                </Button>
-              </div>
-            </div>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </div>
-      </div>
+      </header>
 
       <div className="max-w-7xl mx-auto px-6 py-8">
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
