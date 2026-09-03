@@ -51,7 +51,7 @@ export default function Admin() {
       try {
         const isAuthenticated = await base44.auth.isAuthenticated();
         if (!isAuthenticated) {
-          window.location.href = "/";
+          window.location.href = "/login";
           return;
         }
 
@@ -71,7 +71,7 @@ export default function Admin() {
 
         setUser(currentUser);
       } catch (error) {
-        window.location.href = "/";
+        window.location.href = "/login";
       }
     }
     loadUser();
