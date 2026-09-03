@@ -46,7 +46,7 @@ const amanhaStr = () => format(addDays(new Date(), 1), "yyyy-MM-dd");
 const horaAtual = () => format(new Date(), "HH:mm");
 
 export default function EscalasPublicas() {
-  const [periodo, setPeriodo] = useState("hoje"); // hoje | amanha | semana | data | todos
+  const [periodo, setPeriodo] = useState("todas"); // hoje | amanha | semana | data | todos
   const [dataFiltro, setDataFiltro] = useState(hojeStr());
   const [filtroUnidade, setFiltroUnidade] = useState("todas");
   const [filtroCategoria, setFiltroCategoria] = useState("todas");

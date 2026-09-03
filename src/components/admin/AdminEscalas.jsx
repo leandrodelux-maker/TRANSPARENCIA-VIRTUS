@@ -53,12 +53,12 @@ export default function AdminEscalas({ canEdit }) {
 
   const { data: escalasSaude = [] } = useQuery({
     queryKey: ["escalas-saude"],
-    queryFn: () => base44.entities.EscalaSaude.list("-data", 100),
+    queryFn: () => base44.entities.EscalaSaude.list("-data", 500),
   });
 
   const { data: escalasMotorista = [] } = useQuery({
     queryKey: ["escalas-motorista"],
-    queryFn: () => base44.entities.EscalaMotoristaGuarda.list("-data", 100),
+    queryFn: () => base44.entities.EscalaMotoristaGuarda.list("-data", 500),
   });
 
   const { data: funcionarios = [] } = useQuery({
@@ -177,6 +177,38 @@ export default function AdminEscalas({ canEdit }) {
         registro_id: id,
         registro_descricao: escalaExcluida ? `${func?.nome_completo || 'Profissional'} - ${escalaExcluida.data}` : "Escala",
         dados_anteriores: escalaExcluida
+      });
+    },
+  });
+
+  const deleteManySaudeMutation = useMutation({
+    mutationFn: (funcionarioId) => base44.entities.EscalaSaude.deleteMany({ funcionario_id: funcionarioId }),
+    onSuccess: async (_, funcionarioId) => {
+      const func = funcionarios.find(f => f.id === funcionarioId);
+      queryClient.invalidateQueries({ queryKey: ["escalas-saude"] });
+      toast.success("Todas as escalas deste profissional foram excluídas!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "escalas",
+        entidade: "EscalaSaude",
+        registro_descricao: `${func?.nome_completo || 'Profissional'} - Exclusão em massa`,
+        detalhes: `Excluídas todas as escalas de ${func?.nome_completo || 'profissional'}`
+      });
+    },
+  });
+
+  const deleteManyMotoristaMutation = useMutation({
+    mutationFn: (funcionarioId) => base44.entities.EscalaMotoristaGuarda.deleteMany({ funcionario_id: funcionarioId }),
+    onSuccess: async (_, funcionarioId) => {
+      const func = funcionarios.find(f => f.id === funcionarioId);
+      queryClient.invalidateQueries({ queryKey: ["escalas-motorista"] });
+      toast.success("Todas as escalas deste profissional foram excluídas!");
+      await registrarAuditoria({
+        acao: "excluir",
+        modulo: "escalas",
+        entidade: "EscalaMotoristaGuarda",
+        registro_descricao: `${func?.nome_completo || 'Profissional'} - Exclusão em massa`,
+        detalhes: `Excluídas todas as escalas de ${func?.nome_completo || 'profissional'}`
       });
     },
   });
@@ -452,8 +484,21 @@ export default function AdminEscalas({ canEdit }) {
           <div className="space-y-4">
             {escalasSaudePaginadas.map(([nomeFuncionario, escalas]) => (
               <Card key={nomeFuncionario}>
-                <CardHeader>
+                <CardHeader className="flex-row items-center justify-between">
                   <CardTitle className="text-lg">{nomeFuncionario}</CardTitle>
+                  {canEdit && escalas.length > 0 && (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm(`Deseja excluir TODAS as ${escalas.length} escalas de ${nomeFuncionario}?`)) {
+                          deleteManySaudeMutation.mutate(escalas[0].funcionario_id);
+                        }
+                      }}
+                    >
+                      <Trash2 className="w-4 h-4 mr-1" /> Excluir Todas
+                    </Button>
+                  )}
                 </CardHeader>
                 <CardContent>
                   <Table>
@@ -540,8 +585,21 @@ export default function AdminEscalas({ canEdit }) {
           <div className="space-y-4">
             {escalasMotoristaPaginadas.map(([nomeFuncionario, escalas]) => (
               <Card key={nomeFuncionario}>
-                <CardHeader>
+                <CardHeader className="flex-row items-center justify-between">
                   <CardTitle className="text-lg">{nomeFuncionario}</CardTitle>
+                  {canEdit && escalas.length > 0 && (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm(`Deseja excluir TODAS as ${escalas.length} escalas de ${nomeFuncionario}?`)) {
+                          deleteManyMotoristaMutation.mutate(escalas[0].funcionario_id);
+                        }
+                      }}
+                    >
+                      <Trash2 className="w-4 h-4 mr-1" /> Excluir Todas
+                    </Button>
+                  )}
                 </CardHeader>
                 <CardContent>
                   <Table>
