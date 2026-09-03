@@ -8,6 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Search, Package, TrendingUp, TrendingDown, RefreshCw, AlertTriangle, Calendar, User } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import PageHeader from "./ui/PageHeader";
 
 export default function ConsultaMedicamentos() {
   const [termoPesquisa, setTermoPesquisa] = useState("");
@@ -89,10 +90,7 @@ export default function ConsultaMedicamentos() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold mb-2">Consulta de Medicamentos</h2>
-        <p className="text-gray-600">Pesquise medicamentos e visualize estoque e histórico de movimentações</p>
-      </div>
+      <PageHeader title="Consulta de Medicamentos" description="Pesquise medicamentos e visualize estoque e histórico de movimentações." />
 
       {/* Pesquisa */}
       <Card>

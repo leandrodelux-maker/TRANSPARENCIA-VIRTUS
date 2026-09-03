@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Plus, Edit, Trash2, Shield } from "lucide-react";
 import { toast } from "sonner";
+import PageHeader from "./ui/PageHeader";
 
 const MODULOS_SISTEMA = [
   { id: "dashboard", nome: "Dashboard" },
@@ -131,11 +132,7 @@ export default function AdminPerfis() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-2xl font-bold">Perfis de Usuário</h2>
-          <p className="text-sm text-gray-600">Crie e gerencie perfis customizados com permissões específicas</p>
-        </div>
+      <PageHeader title="Perfis de Usuário" description="Crie e gerencie perfis customizados com permissões específicas.">
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogTrigger asChild>
             <Button className="bg-green-600 hover:bg-green-700" onClick={() => setEditingPerfil(null)}>
@@ -243,10 +240,10 @@ export default function AdminPerfis() {
             </form>
           </DialogContent>
         </Dialog>
-      </div>
+      </PageHeader>
 
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>

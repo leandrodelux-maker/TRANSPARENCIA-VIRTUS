@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Save, Upload, Eye, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminConfiguracaoTransparencia() {
   const queryClient = useQueryClient();
@@ -134,12 +135,7 @@ export default function AdminConfiguracaoTransparencia() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-800">Configuração do Portal da Transparência</h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Personalize textos, cores, logo, botões, navbar e footer do portal público
-        </p>
-      </div>
+      <PageHeader title="Configuração do Portal" description="Personalize textos, cores, logo, botões, navbar e footer do portal público." />
 
       <Tabs defaultValue="cabecalho" className="w-full">
         <TabsList className="grid w-full grid-cols-4">

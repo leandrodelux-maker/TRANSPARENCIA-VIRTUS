@@ -4,6 +4,7 @@ import { Building2, Car, Pill } from "lucide-react";
 import RelatoriosUnidades from "../relatorios/RelatoriosUnidades";
 import RelatoriosFrotas from "../relatorios/RelatoriosFrotas";
 import RelatoriosFarmacia from "../relatorios/RelatoriosFarmacia";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminRelatorios({ user, hasAccess }) {
   const [moduloAtivo, setModuloAtivo] = useState("unidades");
@@ -21,12 +22,7 @@ export default function AdminRelatorios({ user, hasAccess }) {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold text-gray-800">Relatórios e Dashboards</h2>
-        <p className="text-sm text-gray-600 mt-1">
-          Análises detalhadas e personalizáveis por módulo
-        </p>
-      </div>
+      <PageHeader title="Relatórios e Dashboards" description="Análises detalhadas e personalizáveis por módulo." />
 
       <Tabs value={moduloAtivo} onValueChange={setModuloAtivo}>
         <TabsList className="grid w-full grid-cols-3">

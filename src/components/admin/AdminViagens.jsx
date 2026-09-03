@@ -12,6 +12,7 @@ import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { registrarAuditoria } from "../utils/auditoria";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminViagens({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -145,8 +146,7 @@ export default function AdminViagens({ canEdit }) {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">Registro de Viagens</h2>
+      <PageHeader title="Registro de Viagens" description="Controle de viagens e abastecimentos da frota municipal.">
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -226,10 +226,10 @@ export default function AdminViagens({ canEdit }) {
             </DialogContent>
           </Dialog>
         )}
-      </div>
+      </PageHeader>
 
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
               <TableRow>

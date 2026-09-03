@@ -12,6 +12,7 @@ import { Switch } from "@/components/ui/switch";
 import { Plus, Pencil, Trash2, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 import { registrarAuditoria } from "../utils/auditoria";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminFinalidades({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -153,11 +154,7 @@ export default function AdminFinalidades({ canEdit }) {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-2xl font-bold">Finalidades de Viagem</h2>
-          <p className="text-sm text-gray-600">Gerencie as finalidades disponíveis para registro de viagens</p>
-        </div>
+      <PageHeader title="Finalidades de Viagem" description="Gerencie as finalidades disponíveis para registro de viagens.">
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -200,10 +197,10 @@ export default function AdminFinalidades({ canEdit }) {
             </DialogContent>
           </Dialog>
         )}
-      </div>
+      </PageHeader>
 
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           {items.length === 0 ? (
             <div className="text-center py-12 text-gray-500">
               <p className="text-lg mb-2">Nenhuma finalidade cadastrada</p>

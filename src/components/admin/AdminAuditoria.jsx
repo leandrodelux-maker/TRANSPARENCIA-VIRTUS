@@ -9,9 +9,11 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Shield, Search, Calendar, User, FileText, Eye, Filter, Download, Clock } from "lucide-react";
+import { Shield, Search, Calendar, User, FileText, Eye, Filter, Download, Clock, Edit, AlertCircle } from "lucide-react";
 import { format, startOfDay, endOfDay, subDays, subWeeks, subMonths, startOfWeek, startOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import PageHeader from "./ui/PageHeader";
+import StatCard from "./ui/StatCard";
 
 const MODULOS = [
   { value: "todos", label: "Todos os Módulos" },
@@ -274,60 +276,24 @@ export default function AdminAuditoria() {
 
   return (
     <div>
-      <div className="mb-6">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold flex items-center gap-2">
-              <Shield className="w-6 h-6 text-red-600" />
-              Log de Auditoria
-            </h2>
-            <p className="text-sm text-gray-600">
-              Rastreamento completo de todas as ações realizadas no sistema
-            </p>
-          </div>
-          <Button onClick={exportarCSV} variant="outline" className="gap-2">
-            <Download className="w-4 h-4" />
-            Exportar CSV
-          </Button>
-        </div>
-      </div>
+      <PageHeader title="Log de Auditoria" description="Rastreamento completo de todas as ações realizadas no sistema.">
+        <Button onClick={exportarCSV} variant="outline" className="gap-2">
+          <Download className="w-4 h-4" />
+          Exportar CSV
+        </Button>
+      </PageHeader>
 
       {/* Estatísticas */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Total de Logs</p>
-            <p className="text-2xl font-bold">{estatisticas.total}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Criações</p>
-            <p className="text-2xl font-bold text-green-600">{estatisticas.criacao}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Edições</p>
-            <p className="text-2xl font-bold text-blue-600">{estatisticas.edicao}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Exclusões</p>
-            <p className="text-2xl font-bold text-red-600">{estatisticas.exclusao}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Usuários Ativos</p>
-            <p className="text-2xl font-bold text-purple-600">{estatisticas.usuarios_ativos}</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+        <StatCard icon={Shield} title="Total de Logs" value={estatisticas.total} color="purple" />
+        <StatCard icon={FileText} title="Criações" value={estatisticas.criacao} color="green" />
+        <StatCard icon={Edit} title="Edições" value={estatisticas.edicao} color="blue" />
+        <StatCard icon={AlertCircle} title="Exclusões" value={estatisticas.exclusao} color="red" />
+        <StatCard icon={User} title="Usuários Ativos" value={estatisticas.usuarios_ativos} color="teal" />
       </div>
 
       {/* Filtros */}
-      <Card className="mb-6">
+      <Card className="mb-6 border-gray-200 shadow-sm">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <Filter className="w-4 h-4" />
@@ -435,8 +401,8 @@ export default function AdminAuditoria() {
       </Card>
 
       {/* Tabela de Logs */}
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           {isLoading ? (
             <p className="text-center text-gray-500 py-8">Carregando logs...</p>
           ) : logs.length === 0 ? (

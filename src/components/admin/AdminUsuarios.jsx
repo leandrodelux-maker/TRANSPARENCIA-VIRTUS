@@ -16,6 +16,8 @@ import { Check, X, Edit, Clock, AlertCircle, Mail, Phone, Calendar, Shield } fro
 import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import PageHeader from "./ui/PageHeader";
+import StatCard from "./ui/StatCard";
 
 const MODULOS_SISTEMA = [
   { id: "dashboard", nome: "Dashboard" },
@@ -345,12 +347,7 @@ export default function AdminUsuarios({ currentUser }) {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-2xl font-bold">Gerenciamento de Usuários</h2>
-          <p className="text-sm text-gray-600">Aprove solicitações e gerencie permissões</p>
-        </div>
-      </div>
+      <PageHeader title="Gerenciamento de Usuários" description="Aprove solicitações e gerencie permissões de acesso." />
 
       {usuariosPendentes.length > 0 && (
         <Card className="mb-6 border-yellow-300 bg-yellow-50">
@@ -377,8 +374,8 @@ export default function AdminUsuarios({ currentUser }) {
         </TabsList>
 
         <TabsContent value="pendentes">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -453,8 +450,8 @@ export default function AdminUsuarios({ currentUser }) {
         </TabsContent>
 
         <TabsContent value="ativos">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -483,8 +480,8 @@ export default function AdminUsuarios({ currentUser }) {
         </TabsContent>
 
         <TabsContent value="inativos">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -697,33 +694,11 @@ export default function AdminUsuarios({ currentUser }) {
       </Dialog>
 
       {/* Estatísticas */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Pendentes</p>
-            <p className="text-2xl font-bold text-yellow-600">{usuariosPendentes.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Ativos</p>
-            <p className="text-2xl font-bold text-green-600">{usuariosAtivos.length}</p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Administradores</p>
-            <p className="text-2xl font-bold text-red-600">
-              {usuarios.filter(u => u.role === "admin").length}
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardContent className="p-4">
-            <p className="text-sm text-gray-600">Total</p>
-            <p className="text-2xl font-bold">{usuarios.length}</p>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+        <StatCard icon={Clock} title="Pendentes" value={usuariosPendentes.length} color="orange" />
+        <StatCard icon={Check} title="Ativos" value={usuariosAtivos.length} color="green" />
+        <StatCard icon={Shield} title="Administradores" value={usuarios.filter(u => u.role === "admin").length} color="red" />
+        <StatCard icon={Mail} title="Total" value={usuarios.length} color="purple" />
       </div>
     </div>
   );

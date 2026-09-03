@@ -16,6 +16,8 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { registrarAuditoria } from "../utils/auditoria";
+import PageHeader from "./ui/PageHeader";
+import StatCard from "./ui/StatCard";
 
 export default function AdminManutencoes({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -165,28 +167,9 @@ export default function AdminManutencoes({ canEdit }) {
           </DialogHeader>
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-4">
-              <Card className="bg-blue-50 border-blue-200">
-                <CardContent className="p-4">
-                  <p className="text-sm text-blue-600">Total de Manutenções</p>
-                  <p className="text-2xl font-bold text-blue-700">{historico.length}</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-green-50 border-green-200">
-                <CardContent className="p-4">
-                  <p className="text-sm text-green-600">Preventivas</p>
-                  <p className="text-2xl font-bold text-green-700">
-                    {historico.filter(h => h.tipo === "preventiva").length}
-                  </p>
-                </CardContent>
-              </Card>
-              <Card className="bg-red-50 border-red-200">
-                <CardContent className="p-4">
-                  <p className="text-sm text-red-600">Corretivas</p>
-                  <p className="text-2xl font-bold text-red-700">
-                    {historico.filter(h => h.tipo === "corretiva").length}
-                  </p>
-                </CardContent>
-              </Card>
+              <StatCard icon={Wrench} title="Total" value={historico.length} color="blue" />
+              <StatCard icon={Wrench} title="Preventivas" value={historico.filter(h => h.tipo === "preventiva").length} color="green" />
+              <StatCard icon={AlertCircle} title="Corretivas" value={historico.filter(h => h.tipo === "corretiva").length} color="red" />
             </div>
 
             <Table>
@@ -231,11 +214,7 @@ export default function AdminManutencoes({ canEdit }) {
     <div>
       <HistoricoVeiculoDialog />
 
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-2xl font-bold">Manutenções de Veículos</h2>
-          <p className="text-sm text-gray-600">Gerencie manutenções preventivas e corretivas</p>
-        </div>
+      <PageHeader title="Manutenções de Veículos" description="Gerencie manutenções preventivas e corretivas.">
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -336,7 +315,7 @@ export default function AdminManutencoes({ canEdit }) {
             </DialogContent>
           </Dialog>
         )}
-      </div>
+      </PageHeader>
 
       <Tabs defaultValue="todas">
         <TabsList>
@@ -347,8 +326,8 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsList>
 
         <TabsContent value="todas">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -421,8 +400,8 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsContent>
 
         <TabsContent value="agendadas">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -454,8 +433,8 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsContent>
 
         <TabsContent value="andamento">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -485,8 +464,8 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsContent>
 
         <TabsContent value="concluidas">
-          <Card>
-            <CardContent className="p-6">
+          <Card className="border-gray-200 shadow-sm">
+            <CardContent className="p-0">
               <Table>
                 <TableHeader>
                   <TableRow>

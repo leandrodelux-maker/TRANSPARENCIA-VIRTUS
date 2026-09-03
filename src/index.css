@@ -91,6 +91,15 @@
     @apply outline-2 outline-offset-2 outline-green-700;
   }
 
+  /* Design System - Table headers */
+  table thead tr {
+    background-color: rgb(249 250 251);
+  }
+  table thead th {
+    font-weight: 600;
+    color: rgb(75 85 99);
+  }
+
   /* Link de pular para conteúdo */
   .skip-link {
     position: absolute;

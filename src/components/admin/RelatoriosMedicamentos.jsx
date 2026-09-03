@@ -12,6 +12,7 @@ import { FileText, Download, Filter, Calendar, TrendingUp, TrendingDown, Package
 import { format, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import GraficosConsumoMedicamentos from "./GraficosConsumoMedicamentos";
+import PageHeader from "./ui/PageHeader";
 
 export default function RelatoriosMedicamentos() {
   const [configuracao, setConfiguracao] = useState({
@@ -191,21 +192,12 @@ export default function RelatoriosMedicamentos() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-2xl font-bold flex items-center gap-2">
-            <FileText className="w-6 h-6 text-indigo-600" />
-            Relatórios de Medicamentos
-          </h2>
-          <p className="text-sm text-gray-600">
-            Configure e gere relatórios personalizados sobre medicamentos
-          </p>
-        </div>
+      <PageHeader title="Relatórios de Medicamentos" description="Configure e gere relatórios personalizados sobre medicamentos.">
         <Button onClick={exportarCSV} className="gap-2">
           <Download className="w-4 h-4" />
           Exportar CSV
         </Button>
-      </div>
+      </PageHeader>
 
       {/* Configurações do Relatório */}
       <Card>

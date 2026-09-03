@@ -14,6 +14,7 @@ import { Plus, Edit, Trash2, Eye, FileText, Upload } from "lucide-react";
 import ReactQuill from "react-quill";
 import "react-quill/dist/quill.snow.css";
 import { toast } from "react-hot-toast";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminPaginas({ canEdit = false }) {
   const [dialogAberto, setDialogAberto] = useState(false);
@@ -149,20 +150,16 @@ export default function AdminPaginas({ canEdit = false }) {
 
   return (
     <div className="p-6 space-y-6">
-      <div className="flex justify-between items-center">
-        <div>
-          <h2 className="text-2xl font-bold">Gerenciamento de Páginas</h2>
-          <p className="text-gray-600">Crie e edite páginas de conteúdo do portal</p>
-        </div>
+      <PageHeader title="Gerenciamento de Páginas" description="Crie e edite páginas de conteúdo do portal.">
         {canEdit && (
           <Button onClick={() => abrirDialog()} className="bg-green-700 hover:bg-green-800">
             <Plus className="w-4 h-4 mr-2" />
             Nova Página
           </Button>
         )}
-      </div>
+      </PageHeader>
 
-      <Card>
+      <Card className="border-gray-200 shadow-sm">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
