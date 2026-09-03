@@ -1,5 +1,5 @@
 import React from "react";
-import { Facebook, Instagram, Youtube, MapPin, Phone, Mail } from "lucide-react";
+import { Facebook, Instagram, Youtube, MapPin, Phone, Mail, Lock } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function Footer({ config = {} }) {
@@ -98,6 +98,9 @@ export default function Footer({ config = {} }) {
               {config.footer_desenvolvedor_nome && config.footer_desenvolvedor_url && (
                 <a href={config.footer_desenvolvedor_url} target="_blank" rel="noopener noreferrer" className="hover:underline">{config.footer_desenvolvedor_nome}</a>
               )}
+              <Link to="/login" className="hover:underline inline-flex items-center gap-1 opacity-70 hover:opacity-100 transition-opacity">
+                <Lock className="w-3 h-3" /> Acesso Restrito
+              </Link>
             </div>
           </div>
         </div>

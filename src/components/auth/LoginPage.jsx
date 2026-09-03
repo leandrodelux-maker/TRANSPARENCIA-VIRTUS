@@ -21,7 +21,7 @@ export default function LoginPage({ onSuccess }) {
     setError("");
     try {
       await base44.auth.loginViaEmailPassword(email, password);
-      if (onSuccess) onSuccess();
+      window.location.href = "/Admin";
     } catch (err) {
       setError("E-mail ou senha inválidos. Verifique seus dados e tente novamente.");
     } finally {
