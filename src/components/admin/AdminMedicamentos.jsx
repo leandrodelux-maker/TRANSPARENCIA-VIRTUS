@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import AlertasMedicamentos from "./AlertasMedicamentos";
+import PainelResumoMedicamentos from "./PainelResumoMedicamentos";
 import ExportarMedicamentosPDFPremium from "./ExportarMedicamentosPDFPremium";
 import { registrarAuditoria } from "../utils/auditoria";
 
@@ -124,7 +124,7 @@ export default function AdminMedicamentos({ canEdit }) {
 
   return (
     <div>
-      <AlertasMedicamentos />
+      <PainelResumoMedicamentos onRepor={canEdit ? handleEdit : undefined} />
       
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-2xl font-bold">Medicamentos</h2>
