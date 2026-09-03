@@ -4,19 +4,53 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Search } from "lucide-react";
 import { toast } from "sonner";
 import { registrarAuditoria } from "../utils/auditoria";
 import ExportarFuncionariosPDFPremium from "./ExportarFuncionariosPDFPremium";
+import FormSection from "./ui/FormSection";
+import FormField from "./ui/FormField";
+import StatusBadge from "./ui/StatusBadge";
+import PageHeader from "./ui/PageHeader";
+
+const setorLabels = {
+  enfermagem: "Enfermagem",
+  medico: "Médico",
+  tecnico_enfermagem: "Téc. Enfermagem",
+  farmacia: "Farmácia",
+  laboratorio: "Laboratório",
+  acs: "ACS",
+  ace: "ACE",
+  administrativo: "Administrativo",
+  saude_bucal: "Saúde Bucal",
+  motorista: "Motorista",
+  guarda: "Guarda",
+  limpeza: "Limpeza",
+  manutencao: "Manutenção",
+  outras_areas: "Outras Áreas",
+};
+
+const contratoLabels = {
+  efetivo: "Efetivo",
+  contrato: "Contrato",
+  terceirizado: "Terceirizado",
+  estagiario: "Estagiário",
+};
+
+const contratoCores = {
+  efetivo: "success",
+  contrato: "info",
+  terceirizado: "warning",
+  estagiario: "purple",
+};
 
 export default function AdminFuncionarios({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
+  const [search, setSearch] = useState("");
   const [formData, setFormData] = useState({
     nome_completo: "",
     setor: "administrativo",
@@ -38,6 +72,12 @@ export default function AdminFuncionarios({ canEdit }) {
     queryKey: ["unidades"],
     queryFn: () => base44.entities.UnidadeSaude.list(),
   });
+
+  const unidadesMap = React.useMemo(() => {
+    const map = {};
+    unidades.forEach(u => { map[u.id] = u; });
+    return map;
+  }, [unidades]);
 
   const createMutation = useMutation({
     mutationFn: (data) => base44.entities.Funcionario.create(data),
@@ -121,14 +161,28 @@ export default function AdminFuncionarios({ canEdit }) {
     setDialogOpen(true);
   };
 
+  const filteredItems = items.filter(item =>
+    !search ||
+    item.nome_completo?.toLowerCase().includes(search.toLowerCase()) ||
+    item.cargo?.toLowerCase().includes(search.toLowerCase()) ||
+    (setorLabels[item.setor] || "").toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">Funcionários</h2>
+    <div className="space-y-6">
+      <PageHeader title="Funcionários" description="Gerencie servidores, vínculos, lotações e informações funcionais.">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Buscar servidor..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 w-56"
+          />
+        </div>
+        <ExportarFuncionariosPDFPremium />
         {canEdit && (
-          <div className="flex gap-2">
-            <ExportarFuncionariosPDFPremium />
-            <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
               <Button className="bg-green-600 hover:bg-green-700">
                 <Plus className="w-4 h-4 mr-2" /> Novo Funcionário
@@ -138,14 +192,21 @@ export default function AdminFuncionarios({ canEdit }) {
               <DialogHeader>
                 <DialogTitle>{editingItem ? "Editar" : "Novo"} Funcionário</DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2">
-                    <Label>Nome Completo *</Label>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <FormSection title="Dados do Servidor" description="Identificação e cargo">
+                  <FormField label="Nome Completo" required className="sm:col-span-2">
                     <Input value={formData.nome_completo} onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })} required />
-                  </div>
-                  <div>
-                    <Label>Setor *</Label>
+                  </FormField>
+                  <FormField label="Cargo" required>
+                    <Input value={formData.cargo} onChange={(e) => setFormData({ ...formData, cargo: e.target.value })} required />
+                  </FormField>
+                  <FormField label="Registro Profissional" hint="CRM, COREN, CRO, etc">
+                    <Input value={formData.registro_profissional} onChange={(e) => setFormData({ ...formData, registro_profissional: e.target.value })} placeholder="CRM, COREN, etc" />
+                  </FormField>
+                </FormSection>
+
+                <FormSection title="Lotação e Vínculo" description="Setor, unidade e tipo de contrato">
+                  <FormField label="Setor" required>
                     <Select value={formData.setor} onValueChange={(value) => setFormData({ ...formData, setor: value })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -164,26 +225,19 @@ export default function AdminFuncionarios({ canEdit }) {
                         <SelectItem value="manutencao">Manutenção</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
-                  <div>
-                    <Label>Cargo *</Label>
-                    <Input value={formData.cargo} onChange={(e) => setFormData({ ...formData, cargo: e.target.value })} required />
-                  </div>
-                  <div>
-                    <Label>Unidade</Label>
+                  </FormField>
+                  <FormField label="Unidade">
                     <Select value={formData.unidade_id} onValueChange={(value) => setFormData({ ...formData, unidade_id: value })}>
                       <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                       <SelectContent>
                         {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
                       </SelectContent>
                     </Select>
-                  </div>
-                  <div>
-                    <Label>Carga Horária Semanal *</Label>
+                  </FormField>
+                  <FormField label="Carga Horária Semanal" required hint="Horas por semana">
                     <Input type="number" value={formData.carga_horaria_semanal} onChange={(e) => setFormData({ ...formData, carga_horaria_semanal: Number(e.target.value) })} required />
-                  </div>
-                  <div>
-                    <Label>Tipo de Contrato *</Label>
+                  </FormField>
+                  <FormField label="Tipo de Contrato" required>
                     <Select value={formData.tipo_contrato} onValueChange={(value) => setFormData({ ...formData, tipo_contrato: value })}>
                       <SelectTrigger><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -193,47 +247,58 @@ export default function AdminFuncionarios({ canEdit }) {
                         <SelectItem value="estagiario">Estagiário</SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
-                  <div>
-                    <Label>Registro Profissional</Label>
-                    <Input value={formData.registro_profissional} onChange={(e) => setFormData({ ...formData, registro_profissional: e.target.value })} placeholder="CRM, COREN, etc" />
-                  </div>
-                </div>
-                <div className="flex justify-end gap-3">
+                  </FormField>
+                </FormSection>
+
+                <div className="flex justify-end gap-3 pt-4 border-t">
                   <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
                   <Button type="submit" className="bg-green-600 hover:bg-green-700">{editingItem ? "Atualizar" : "Criar"}</Button>
                 </div>
               </form>
             </DialogContent>
           </Dialog>
-          </div>
         )}
-      </div>
+      </PageHeader>
 
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Setor</TableHead>
-                <TableHead>Cargo</TableHead>
-                <TableHead>Carga Horária</TableHead>
-                <TableHead>Status</TableHead>
-                {canEdit && <TableHead>Ações</TableHead>}
+              <TableRow className="bg-gray-50 border-b">
+                <TableHead className="font-semibold text-gray-600">Servidor</TableHead>
+                <TableHead className="font-semibold text-gray-600">Setor</TableHead>
+                <TableHead className="font-semibold text-gray-600">Cargo</TableHead>
+                <TableHead className="font-semibold text-gray-600">Unidade</TableHead>
+                <TableHead className="font-semibold text-gray-600">Vínculo</TableHead>
+                <TableHead className="font-semibold text-gray-600">Situação</TableHead>
+                {canEdit && <TableHead className="font-semibold text-gray-600 text-right">Ações</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.nome_completo}</TableCell>
-                  <TableCell><Badge variant="secondary">{item.setor}</Badge></TableCell>
-                  <TableCell>{item.cargo}</TableCell>
-                  <TableCell>{item.carga_horaria_semanal}h/sem</TableCell>
-                  <TableCell><Badge variant={item.ativo ? "success" : "secondary"}>{item.ativo ? "Ativo" : "Inativo"}</Badge></TableCell>
+              {filteredItems.map((item) => (
+                <TableRow key={item.id} className="hover:bg-gray-50">
+                  <TableCell className="font-medium text-gray-900">
+                    <div>
+                      {item.nome_completo}
+                      <span className="text-xs text-gray-400 block">{item.carga_horaria_semanal}h/sem</span>
+                    </div>
+                  </TableCell>
+                  <TableCell><StatusBadge status="info">{setorLabels[item.setor] || item.setor}</StatusBadge></TableCell>
+                  <TableCell className="text-gray-600">{item.cargo}</TableCell>
+                  <TableCell className="text-gray-600 text-sm">{unidadesMap[item.unidade_id]?.nome || "-"}</TableCell>
+                  <TableCell>
+                    <StatusBadge status={contratoCores[item.tipo_contrato] || "neutral"}>
+                      {contratoLabels[item.tipo_contrato] || item.tipo_contrato}
+                    </StatusBadge>
+                  </TableCell>
+                  <TableCell>
+                    <StatusBadge status={item.ativo ? "success" : "neutral"}>
+                      {item.ativo ? "Ativo" : "Inativo"}
+                    </StatusBadge>
+                  </TableCell>
                   {canEdit && (
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex gap-1 justify-end">
                         <Button size="icon" variant="ghost" onClick={() => handleEdit(item)}><Pencil className="w-4 h-4" /></Button>
                         <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
                       </div>

@@ -2,20 +2,23 @@ import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2 } from "lucide-react";
+import { Plus, Pencil, Trash2, Search, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import { registrarAuditoria } from "../utils/auditoria";
+import FormSection from "./ui/FormSection";
+import FormField from "./ui/FormField";
+import StatusBadge from "./ui/StatusBadge";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminUnidades({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingUnidade, setEditingUnidade] = useState(null);
+  const [search, setSearch] = useState("");
   const [formData, setFormData] = useState({
     nome: "",
     tipo: "UBS",
@@ -126,10 +129,25 @@ export default function AdminUnidades({ canEdit }) {
     setDialogOpen(true);
   };
 
+  const filteredUnidades = unidades.filter(u =>
+    !search ||
+    u.nome?.toLowerCase().includes(search.toLowerCase()) ||
+    u.tipo?.toLowerCase().includes(search.toLowerCase()) ||
+    u.bairro?.toLowerCase().includes(search.toLowerCase())
+  );
+
   return (
-    <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">Unidades de Saúde</h2>
+    <div className="space-y-6">
+      <PageHeader title="Unidades de Saúde" description="Cadastre e gerencie as unidades de saúde do município.">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Buscar unidade..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 w-56"
+          />
+        </div>
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -143,19 +161,16 @@ export default function AdminUnidades({ canEdit }) {
                   {editingUnidade ? "Editar Unidade" : "Nova Unidade"}
                 </DialogTitle>
               </DialogHeader>
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="col-span-2">
-                    <Label>Nome da Unidade *</Label>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                <FormSection title="Identificação" description="Nome e tipo da unidade">
+                  <FormField label="Nome da Unidade" required className="sm:col-span-2">
                     <Input
                       value={formData.nome}
                       onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                       required
                     />
-                  </div>
-
-                  <div>
-                    <Label>Tipo *</Label>
+                  </FormField>
+                  <FormField label="Tipo" required>
                     <Select
                       value={formData.tipo}
                       onValueChange={(value) => setFormData({ ...formData, tipo: value })}
@@ -174,20 +189,19 @@ export default function AdminUnidades({ canEdit }) {
                         </SelectItem>
                       </SelectContent>
                     </Select>
-                  </div>
-
-                  <div>
-                    <Label>Telefone</Label>
+                  </FormField>
+                  <FormField label="Telefone">
                     <Input
                       value={formData.telefone}
                       onChange={(e) =>
                         setFormData({ ...formData, telefone: e.target.value })
                       }
                     />
-                  </div>
+                  </FormField>
+                </FormSection>
 
-                  <div className="col-span-2">
-                    <Label>Endereço *</Label>
+                <FormSection title="Localização e Funcionamento" description="Endereço e horários">
+                  <FormField label="Endereço" required className="sm:col-span-2">
                     <Input
                       value={formData.endereco}
                       onChange={(e) =>
@@ -195,20 +209,16 @@ export default function AdminUnidades({ canEdit }) {
                       }
                       required
                     />
-                  </div>
-
-                  <div>
-                    <Label>Bairro</Label>
+                  </FormField>
+                  <FormField label="Bairro">
                     <Input
                       value={formData.bairro}
                       onChange={(e) =>
                         setFormData({ ...formData, bairro: e.target.value })
                       }
                     />
-                  </div>
-
-                  <div>
-                    <Label>Horário de Funcionamento</Label>
+                  </FormField>
+                  <FormField label="Horário de Funcionamento" hint="Ex: Segunda a Sexta, 7h às 17h">
                     <Input
                       value={formData.horario_funcionamento}
                       onChange={(e) =>
@@ -219,10 +229,8 @@ export default function AdminUnidades({ canEdit }) {
                       }
                       placeholder="Ex: Segunda a Sexta, 7h às 17h"
                     />
-                  </div>
-
-                  <div className="col-span-2">
-                    <Label>Serviços Prestados (separados por vírgula)</Label>
+                  </FormField>
+                  <FormField label="Serviços Prestados" hint="Separados por vírgula" className="sm:col-span-2">
                     <Input
                       value={formData.servicos_prestados}
                       onChange={(e) =>
@@ -233,10 +241,10 @@ export default function AdminUnidades({ canEdit }) {
                       }
                       placeholder="Ex: Consulta Médica, Vacinação, Curativos"
                     />
-                  </div>
-                </div>
+                  </FormField>
+                </FormSection>
 
-                <div className="flex justify-end gap-3">
+                <div className="flex justify-end gap-3 pt-4 border-t">
                   <Button type="button" variant="outline" onClick={resetForm}>
                     Cancelar
                   </Button>
@@ -248,38 +256,41 @@ export default function AdminUnidades({ canEdit }) {
             </DialogContent>
           </Dialog>
         )}
-      </div>
+      </PageHeader>
 
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Nome</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Endereço</TableHead>
-                <TableHead>Telefone</TableHead>
-                <TableHead>Status</TableHead>
-                {canEdit && <TableHead>Ações</TableHead>}
+              <TableRow className="bg-gray-50 border-b">
+                <TableHead className="font-semibold text-gray-600">Nome</TableHead>
+                <TableHead className="font-semibold text-gray-600">Tipo</TableHead>
+                <TableHead className="font-semibold text-gray-600">Endereço</TableHead>
+                <TableHead className="font-semibold text-gray-600">Telefone</TableHead>
+                <TableHead className="font-semibold text-gray-600">Situação</TableHead>
+                {canEdit && <TableHead className="font-semibold text-gray-600 text-right">Ações</TableHead>}
               </TableRow>
             </TableHeader>
             <TableBody>
-              {unidades.map((unidade) => (
-                <TableRow key={unidade.id}>
-                  <TableCell className="font-medium">{unidade.nome}</TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">{unidade.tipo}</Badge>
+              {filteredUnidades.map((unidade) => (
+                <TableRow key={unidade.id} className="hover:bg-gray-50">
+                  <TableCell className="font-medium text-gray-900">
+                    <div className="flex items-center gap-2">
+                      <Building2 className="w-4 h-4 text-gray-400 shrink-0" />
+                      {unidade.nome}
+                    </div>
                   </TableCell>
-                  <TableCell className="text-sm">{unidade.endereco}</TableCell>
-                  <TableCell>{unidade.telefone}</TableCell>
+                  <TableCell><StatusBadge status="info">{unidade.tipo}</StatusBadge></TableCell>
+                  <TableCell className="text-sm text-gray-600">{unidade.endereco}</TableCell>
+                  <TableCell className="text-gray-600">{unidade.telefone || "-"}</TableCell>
                   <TableCell>
-                    <Badge variant={unidade.ativa ? "success" : "secondary"}>
+                    <StatusBadge status={unidade.ativa ? "success" : "neutral"}>
                       {unidade.ativa ? "Ativa" : "Inativa"}
-                    </Badge>
+                    </StatusBadge>
                   </TableCell>
                   {canEdit && (
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex gap-1 justify-end">
                         <Button
                           size="icon"
                           variant="ghost"

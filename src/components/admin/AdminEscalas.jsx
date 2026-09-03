@@ -4,14 +4,24 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Badge } from "@/components/ui/badge";
-import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, Search, Calendar, Clock, MapPin } from "lucide-react";
 import { toast } from "sonner";
+import FormSection from "./ui/FormSection";
+import FormField from "./ui/FormField";
+import StatusBadge from "./ui/StatusBadge";
+import PageHeader from "./ui/PageHeader";
+
+const turnoConfig = {
+  manha: { label: "Manhã", status: "info" },
+  tarde: { label: "Tarde", status: "warning" },
+  noite: { label: "Noite", status: "purple" },
+  plantao_12h: { label: "Plantão 12h", status: "success" },
+  plantao_24h: { label: "Plantão 24h", status: "danger" },
+};
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
 import ExportarEscalasPDF from "./ExportarEscalasPDF";
@@ -22,6 +32,7 @@ import { registrarAuditoria } from "../utils/auditoria";
 export default function AdminEscalas({ canEdit }) {
   const [tipoEscala, setTipoEscala] = useState("saude");
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [search, setSearch] = useState("");
   const [editingItem, setEditingItem] = useState(null);
   const [paginaAtualSaude, setPaginaAtualSaude] = useState(1);
   const [paginaAtualMotorista, setPaginaAtualMotorista] = useState(1);
@@ -70,6 +81,12 @@ export default function AdminEscalas({ canEdit }) {
     queryKey: ["unidades"],
     queryFn: () => base44.entities.UnidadeSaude.list(),
   });
+
+  const unidadesMap = useMemo(() => {
+    const map = {};
+    unidades.forEach(u => { map[u.id] = u; });
+    return map;
+  }, [unidades]);
 
   const createSaudeMutation = useMutation({
     mutationFn: (data) => base44.entities.EscalaSaude.create(data),
@@ -240,8 +257,10 @@ export default function AdminEscalas({ canEdit }) {
       }
       agrupadas[nomeFunc].push(escala);
     });
-    return Object.entries(agrupadas).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [escalasSaude, funcionarios]);
+    return Object.entries(agrupadas)
+      .filter(([nome]) => !search || nome.toLowerCase().includes(search.toLowerCase()))
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }, [escalasSaude, funcionarios, search]);
 
   const escalasPorFuncionarioMotorista = useMemo(() => {
     const agrupadas = {};
@@ -253,8 +272,10 @@ export default function AdminEscalas({ canEdit }) {
       }
       agrupadas[nomeFunc].push(escala);
     });
-    return Object.entries(agrupadas).sort((a, b) => a[0].localeCompare(b[0]));
-  }, [escalasMotorista, funcionarios]);
+    return Object.entries(agrupadas)
+      .filter(([nome]) => !search || nome.toLowerCase().includes(search.toLowerCase()))
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }, [escalasMotorista, funcionarios, search]);
 
   const escalasSaudePaginadas = useMemo(() => {
     const inicio = (paginaAtualSaude - 1) * itensPorPagina;
@@ -299,8 +320,16 @@ export default function AdminEscalas({ canEdit }) {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">Escalas de Trabalho</h2>
+      <PageHeader title="Escalas de Trabalho" description="Plantões e escalas de profissionais de saúde e motoristas.">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Buscar profissional..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 w-56"
+          />
+        </div>
         {canEdit && (
           <div className="flex gap-2">
             <ExportarEscalasPDFPremium
@@ -333,10 +362,9 @@ export default function AdminEscalas({ canEdit }) {
                 </TabsList>
 
                 <TabsContent value="saude">
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Profissional *</Label>
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <FormSection title="Profissional e Data">
+                      <FormField label="Profissional" required>
                         <Select value={formDataSaude.funcionario_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, funcionario_id: value })}>
                           <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                           <SelectContent>
@@ -345,13 +373,13 @@ export default function AdminEscalas({ canEdit }) {
                             ))}
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div>
-                        <Label>Data *</Label>
+                      </FormField>
+                      <FormField label="Data" required>
                         <Input type="date" value={formDataSaude.data} onChange={(e) => setFormDataSaude({ ...formDataSaude, data: e.target.value })} required />
-                      </div>
-                      <div>
-                        <Label>Categoria *</Label>
+                      </FormField>
+                    </FormSection>
+                    <FormSection title="Horário e Turno">
+                      <FormField label="Categoria" required>
                         <Select value={formDataSaude.categoria} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, categoria: value })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -360,9 +388,8 @@ export default function AdminEscalas({ canEdit }) {
                             <SelectItem value="tecnico_enfermagem">Técnico de Enfermagem</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div>
-                        <Label>Turno *</Label>
+                      </FormField>
+                      <FormField label="Turno" required>
                         <Select value={formDataSaude.turno} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, turno: value })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -373,26 +400,25 @@ export default function AdminEscalas({ canEdit }) {
                             <SelectItem value="plantao_24h">Plantão 24h</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div>
-                        <Label>Hora Entrada *</Label>
+                      </FormField>
+                      <FormField label="Hora Entrada" required>
                         <Input type="time" value={formDataSaude.hora_entrada} onChange={(e) => setFormDataSaude({ ...formDataSaude, hora_entrada: e.target.value })} required />
-                      </div>
-                      <div>
-                        <Label>Hora Saída *</Label>
+                      </FormField>
+                      <FormField label="Hora Saída" required>
                         <Input type="time" value={formDataSaude.hora_saida} onChange={(e) => setFormDataSaude({ ...formDataSaude, hora_saida: e.target.value })} required />
-                      </div>
-                      <div>
-                        <Label>Unidade *</Label>
+                      </FormField>
+                    </FormSection>
+                    <FormSection title="Local de Atendimento">
+                      <FormField label="Unidade" required className="sm:col-span-2">
                         <Select value={formDataSaude.unidade_id} onValueChange={(value) => setFormDataSaude({ ...formDataSaude, unidade_id: value })}>
                           <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                           <SelectContent>
                             {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
                           </SelectContent>
                         </Select>
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-3">
+                      </FormField>
+                    </FormSection>
+                    <div className="flex justify-end gap-3 pt-4 border-t">
                       <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
                       <Button type="submit" className="bg-green-600 hover:bg-green-700">
                         {editingItem ? "Atualizar" : "Criar"}
@@ -402,10 +428,9 @@ export default function AdminEscalas({ canEdit }) {
                 </TabsContent>
 
                 <TabsContent value="motorista">
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <Label>Profissional *</Label>
+                  <form onSubmit={handleSubmit} className="space-y-6">
+                    <FormSection title="Profissional e Data">
+                      <FormField label="Profissional" required>
                         <Select value={formDataMotorista.funcionario_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, funcionario_id: value })}>
                           <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                           <SelectContent>
@@ -414,13 +439,13 @@ export default function AdminEscalas({ canEdit }) {
                             ))}
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div>
-                        <Label>Data *</Label>
+                      </FormField>
+                      <FormField label="Data" required>
                         <Input type="date" value={formDataMotorista.data} onChange={(e) => setFormDataMotorista({ ...formDataMotorista, data: e.target.value })} required />
-                      </div>
-                      <div>
-                        <Label>Tipo *</Label>
+                      </FormField>
+                    </FormSection>
+                    <FormSection title="Horário e Turno">
+                      <FormField label="Tipo" required>
                         <Select value={formDataMotorista.tipo} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, tipo: value })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -428,9 +453,8 @@ export default function AdminEscalas({ canEdit }) {
                             <SelectItem value="guarda">Guarda</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div>
-                        <Label>Turno *</Label>
+                      </FormField>
+                      <FormField label="Turno" required>
                         <Select value={formDataMotorista.turno} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, turno: value })}>
                           <SelectTrigger><SelectValue /></SelectTrigger>
                           <SelectContent>
@@ -440,26 +464,25 @@ export default function AdminEscalas({ canEdit }) {
                             <SelectItem value="plantao_24h">Plantão 24h</SelectItem>
                           </SelectContent>
                         </Select>
-                      </div>
-                      <div>
-                        <Label>Hora Entrada *</Label>
+                      </FormField>
+                      <FormField label="Hora Entrada" required>
                         <Input type="time" value={formDataMotorista.hora_entrada} onChange={(e) => setFormDataMotorista({ ...formDataMotorista, hora_entrada: e.target.value })} required />
-                      </div>
-                      <div>
-                        <Label>Hora Saída *</Label>
+                      </FormField>
+                      <FormField label="Hora Saída" required>
                         <Input type="time" value={formDataMotorista.hora_saida} onChange={(e) => setFormDataMotorista({ ...formDataMotorista, hora_saida: e.target.value })} required />
-                      </div>
-                      <div>
-                        <Label>Local *</Label>
+                      </FormField>
+                    </FormSection>
+                    <FormSection title="Local de Trabalho">
+                      <FormField label="Local" required className="sm:col-span-2">
                         <Select value={formDataMotorista.unidade_id} onValueChange={(value) => setFormDataMotorista({ ...formDataMotorista, unidade_id: value })}>
                           <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
                           <SelectContent>
                             {unidades.map(u => <SelectItem key={u.id} value={u.id}>{u.nome}</SelectItem>)}
                           </SelectContent>
                         </Select>
-                      </div>
-                    </div>
-                    <div className="flex justify-end gap-3">
+                      </FormField>
+                    </FormSection>
+                    <div className="flex justify-end gap-3 pt-4 border-t">
                       <Button type="button" variant="outline" onClick={resetForm}>Cancelar</Button>
                       <Button type="submit" className="bg-green-600 hover:bg-green-700">
                         {editingItem ? "Atualizar" : "Criar"}
@@ -472,7 +495,7 @@ export default function AdminEscalas({ canEdit }) {
             </Dialog>
           </div>
         )}
-      </div>
+      </PageHeader>
 
       <Tabs defaultValue="saude">
         <TabsList>
@@ -483,9 +506,13 @@ export default function AdminEscalas({ canEdit }) {
         <TabsContent value="saude">
           <div className="space-y-4">
             {escalasSaudePaginadas.map(([nomeFuncionario, escalas]) => (
-              <Card key={nomeFuncionario}>
-                <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle className="text-lg">{nomeFuncionario}</CardTitle>
+              <Card key={nomeFuncionario} className="border-gray-200 shadow-sm">
+                <CardHeader className="flex-row items-center justify-between pb-3">
+                  <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-green-600" />
+                    {nomeFuncionario}
+                    <span className="text-xs font-normal text-gray-400 ml-1">{escalas.length} escala(s)</span>
+                  </CardTitle>
                   {canEdit && escalas.length > 0 && (
                     <Button
                       size="sm"
@@ -508,16 +535,18 @@ export default function AdminEscalas({ canEdit }) {
                         <TableHead>Categoria</TableHead>
                         <TableHead>Turno</TableHead>
                         <TableHead>Horário</TableHead>
-                        {canEdit && <TableHead>Ações</TableHead>}
+                        <TableHead>Unidade</TableHead>
+                        {canEdit && <TableHead className="text-right">Ações</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {escalas.map((item) => (
                         <TableRow key={item.id}>
-                          <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
-                          <TableCell><Badge variant="secondary">{item.categoria}</Badge></TableCell>
-                          <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
-                          <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
+                          <TableCell className="font-medium text-gray-900">{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
+                          <TableCell><StatusBadge status="neutral">{item.categoria}</StatusBadge></TableCell>
+                          <TableCell><StatusBadge status={(turnoConfig[item.turno] || {}).status || "neutral"}>{(turnoConfig[item.turno] || {}).label || item.turno}</StatusBadge></TableCell>
+                          <TableCell className="text-gray-600">{item.hora_entrada} - {item.hora_saida}</TableCell>
+                          <TableCell className="text-gray-600 text-sm">{unidadesMap[item.unidade_id]?.nome || "-"}</TableCell>
                           {canEdit && (
                             <TableCell>
                               <div className="flex gap-2">
@@ -584,9 +613,13 @@ export default function AdminEscalas({ canEdit }) {
         <TabsContent value="motorista">
           <div className="space-y-4">
             {escalasMotoristaPaginadas.map(([nomeFuncionario, escalas]) => (
-              <Card key={nomeFuncionario}>
-                <CardHeader className="flex-row items-center justify-between">
-                  <CardTitle className="text-lg">{nomeFuncionario}</CardTitle>
+              <Card key={nomeFuncionario} className="border-gray-200 shadow-sm">
+                <CardHeader className="flex-row items-center justify-between pb-3">
+                  <CardTitle className="text-base font-semibold text-gray-900 flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-green-600" />
+                    {nomeFuncionario}
+                    <span className="text-xs font-normal text-gray-400 ml-1">{escalas.length} escala(s)</span>
+                  </CardTitle>
                   {canEdit && escalas.length > 0 && (
                     <Button
                       size="sm"
@@ -609,16 +642,18 @@ export default function AdminEscalas({ canEdit }) {
                         <TableHead>Tipo</TableHead>
                         <TableHead>Turno</TableHead>
                         <TableHead>Horário</TableHead>
-                        {canEdit && <TableHead>Ações</TableHead>}
+                        <TableHead>Unidade</TableHead>
+                        {canEdit && <TableHead className="text-right">Ações</TableHead>}
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {escalas.map((item) => (
                         <TableRow key={item.id}>
-                          <TableCell>{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
-                          <TableCell><Badge variant="secondary">{item.tipo}</Badge></TableCell>
-                          <TableCell><Badge variant="outline">{item.turno}</Badge></TableCell>
-                          <TableCell>{item.hora_entrada} - {item.hora_saida}</TableCell>
+                          <TableCell className="font-medium text-gray-900">{format(new Date(item.data), "dd/MM/yyyy")}</TableCell>
+                          <TableCell><StatusBadge status="neutral">{item.tipo}</StatusBadge></TableCell>
+                          <TableCell><StatusBadge status={(turnoConfig[item.turno] || {}).status || "neutral"}>{(turnoConfig[item.turno] || {}).label || item.turno}</StatusBadge></TableCell>
+                          <TableCell className="text-gray-600">{item.hora_entrada} - {item.hora_saida}</TableCell>
+                          <TableCell className="text-gray-600 text-sm">{unidadesMap[item.unidade_id]?.nome || "-"}</TableCell>
                           {canEdit && (
                             <TableCell>
                               <div className="flex gap-2">

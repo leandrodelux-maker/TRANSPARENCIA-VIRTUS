@@ -9,16 +9,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Trash2, History, TrendingDown, TrendingUp, Settings } from "lucide-react";
+import { Plus, Trash2, History, TrendingDown, TrendingUp, Settings, Search } from "lucide-react";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import HistoricoMedicamento from "./HistoricoMedicamento";
+import StatusBadge from "./ui/StatusBadge";
+import PageHeader from "./ui/PageHeader";
 
 export default function AdminMovimentacoes({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [tipoMovimentacao, setTipoMovimentacao] = useState("entrada");
+  const [search, setSearch] = useState("");
   const [medicamentoHistorico, setMedicamentoHistorico] = useState(null);
   const [formData, setFormData] = useState({
     medicamento_id: "",
@@ -138,8 +140,16 @@ export default function AdminMovimentacoes({ canEdit }) {
         onClose={() => setMedicamentoHistorico(null)}
       />
 
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold">Movimentações de Medicamentos</h2>
+      <PageHeader title="Movimentações de Medicamentos" description="Entradas, saídas, dispensações e ajustes de estoque.">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Buscar movimentação..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 w-56"
+          />
+        </div>
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>
@@ -290,36 +300,44 @@ export default function AdminMovimentacoes({ canEdit }) {
             </DialogContent>
           </Dialog>
         )}
-      </div>
+      </PageHeader>
 
-      <Card>
-        <CardContent className="p-6">
+      <Card className="border-gray-200 shadow-sm">
+        <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow>
-                <TableHead>Data</TableHead>
-                <TableHead>Medicamento</TableHead>
-                <TableHead>Tipo</TableHead>
-                <TableHead>Quantidade</TableHead>
-                <TableHead>Responsável</TableHead>
-                <TableHead>Detalhes</TableHead>
-                <TableHead>Ações</TableHead>
+              <TableRow className="bg-gray-50 border-b">
+                <TableHead className="font-semibold text-gray-600">Data</TableHead>
+                <TableHead className="font-semibold text-gray-600">Medicamento</TableHead>
+                <TableHead className="font-semibold text-gray-600">Tipo</TableHead>
+                <TableHead className="font-semibold text-gray-600">Quantidade</TableHead>
+                <TableHead className="font-semibold text-gray-600">Responsável</TableHead>
+                <TableHead className="font-semibold text-gray-600">Detalhes</TableHead>
+                <TableHead className="font-semibold text-gray-600 text-right">Ações</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {items.map((item) => {
+              {items
+                .filter(item => {
+                  if (!search) return true;
+                  const med = medicamentos.find(m => m.id === item.medicamento_id);
+                  return med?.nome?.toLowerCase().includes(search.toLowerCase()) ||
+                    item.tipo_movimentacao?.toLowerCase().includes(search.toLowerCase());
+                })
+                .map((item) => {
                 const med = medicamentos.find(m => m.id === item.medicamento_id);
                 return (
-                  <TableRow key={item.id}>
-                    <TableCell className="text-sm">{format(new Date(item.data_movimentacao), "dd/MM/yyyy")}</TableCell>
-                    <TableCell className="font-medium">{med?.nome || "N/A"}</TableCell>
+                  <TableRow key={item.id} className="hover:bg-gray-50">
+                    <TableCell className="text-sm text-gray-600">{format(new Date(item.data_movimentacao), "dd/MM/yyyy")}</TableCell>
+                    <TableCell className="font-medium text-gray-900">{med?.nome || "N/A"}</TableCell>
                     <TableCell>
-                      <Badge variant={
+                      <StatusBadge status={
                         item.tipo_movimentacao === "entrada" ? "success" :
-                        item.tipo_movimentacao === "ajuste" ? "default" : "destructive"
+                        item.tipo_movimentacao === "dispensacao" ? "info" :
+                        item.tipo_movimentacao === "saida" ? "danger" : "warning"
                       }>
                         {item.tipo_movimentacao}
-                      </Badge>
+                      </StatusBadge>
                     </TableCell>
                     <TableCell className="font-medium">
                       {item.tipo_movimentacao === "entrada" ? "+" : "-"}{item.quantidade}
@@ -334,7 +352,7 @@ export default function AdminMovimentacoes({ canEdit }) {
                       {item.numero_atendimentos > 0 && <div>{item.numero_atendimentos} atendimentos</div>}
                     </TableCell>
                     <TableCell>
-                      <div className="flex gap-2">
+                      <div className="flex gap-1 justify-end">
                         <Button 
                           size="icon" 
                           variant="ghost"
