@@ -1,8 +1,10 @@
 import React, { useState } from "react";
-import { Link } from "react-router-dom";
+import PortalHeader from "@/components/transparencia/PortalHeader";
+import Footer from "@/components/transparencia/Footer";
+import Acessibilidade from "@/components/transparencia/Acessibilidade";
 import { useQuery } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
-import { ArrowLeft, Loader2, Search } from "lucide-react";
+import { Loader2, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import IndicadoresPonto from "@/components/ponto/IndicadoresPonto";
@@ -23,18 +25,28 @@ export default function PontoEletronico() {
     refetchInterval: 60000,
   });
 
+  const { data: configuracoes = [] } = useQuery({
+    queryKey: ["configuracao-transparencia"],
+    queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
+  });
+  const config = configuracoes[0] || { titulo_principal: "Portal de Transparência", subtitulo: "Secretaria de Saúde de Moiporá - GO" };
+
   const servidores = (data?.servers || []).filter(s =>
     (unidade === TODOS || s.unit_id === unidade) && (cargo === TODOS || s.position === cargo) &&
     s.name?.toLowerCase().includes(busca.toLowerCase()));
   const compAtual = competencia || data?.targetCompetencia;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <Link to="/" className="inline-flex items-center gap-1 text-sm text-institucional hover:underline"><ArrowLeft className="w-4 h-4" />Voltar</Link>
-        <h1 className="text-2xl font-bold text-gray-900 mt-1">Painel de Transparência — Ponto Eletrônico</h1>
-        <p className="text-sm text-gray-500">Jornada de trabalho em tempo real{data?.lastUpdate && ` · Última atualização: ${new Date(data.lastUpdate + "Z").toLocaleString("pt-BR")}`}</p>
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <Acessibilidade />
+      <PortalHeader config={config} breadcrumb={[{ label: "Início", href: "/" }, { label: "Ponto Eletrônico" }]} />
+      <div className="bg-portal-hero text-white border-b-4 border-amber-400">
+        <div className="max-w-7xl mx-auto px-4 py-10">
+          <h1 className="text-2xl md:text-3xl font-bold mb-2">Painel de Transparência — Ponto Eletrônico</h1>
+          <p className="text-white/80">Jornada de trabalho em tempo real{data?.lastUpdate && ` · Última atualização: ${new Date(data.lastUpdate + "Z").toLocaleString("pt-BR")}`}</p>
+        </div>
       </div>
+      <main id="conteudo" className="flex-1 w-full max-w-7xl mx-auto px-4 py-8 space-y-5">
       {isLoading ? <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-institucional" /></div> : <>
         <IndicadoresPonto ind={data?.indicators} />
         <div className="flex flex-wrap gap-3">
@@ -62,7 +74,9 @@ export default function PontoEletronico() {
           </table>
         </div>
       </>}
+      </main>
       <DetalheServidor servidor={selecionado} competencia={compAtual} onClose={() => setSelecionado(null)} />
+      <Footer config={config} />
     </div>
   );
 }
