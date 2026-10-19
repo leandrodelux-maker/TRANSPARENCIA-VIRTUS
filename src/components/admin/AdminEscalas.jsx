@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, Search, Calendar, Clock, MapPin } from "lucide-react";
+import { Plus, Pencil, Trash2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Search, Calendar, Clock, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import FormSection from "./ui/FormSection";
 import FormField from "./ui/FormField";
@@ -33,6 +33,7 @@ export default function AdminEscalas({ canEdit }) {
   const [tipoEscala, setTipoEscala] = useState("saude");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [expandidos, setExpandidos] = useState({});
   const [editingItem, setEditingItem] = useState(null);
   const [paginaAtualSaude, setPaginaAtualSaude] = useState(1);
   const [paginaAtualMotorista, setPaginaAtualMotorista] = useState(1);
@@ -513,6 +514,11 @@ export default function AdminEscalas({ canEdit }) {
                     {nomeFuncionario}
                     <span className="text-xs font-normal text-gray-400 ml-1">{escalas.length} escala(s)</span>
                   </CardTitle>
+                  <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setExpandidos(prev => ({ ...prev, [nomeFuncionario]: !prev[nomeFuncionario] }))}>
+                    {expandidos[nomeFuncionario] ? <ChevronUp className="w-4 h-4 mr-1" /> : <ChevronDown className="w-4 h-4 mr-1" />}
+                    {expandidos[nomeFuncionario] ? "Ocultar" : "Detalhes"}
+                  </Button>
                   {canEdit && escalas.length > 0 && (
                     <Button
                       size="sm"
@@ -526,7 +532,9 @@ export default function AdminEscalas({ canEdit }) {
                       <Trash2 className="w-4 h-4 mr-1" /> Excluir Todas
                     </Button>
                   )}
+                  </div>
                 </CardHeader>
+                {expandidos[nomeFuncionario] && (
                 <CardContent>
                   <Table>
                     <TableHeader>
@@ -581,6 +589,7 @@ export default function AdminEscalas({ canEdit }) {
                     </TableBody>
                   </Table>
                 </CardContent>
+                )}
               </Card>
             ))}
             
@@ -620,6 +629,11 @@ export default function AdminEscalas({ canEdit }) {
                     {nomeFuncionario}
                     <span className="text-xs font-normal text-gray-400 ml-1">{escalas.length} escala(s)</span>
                   </CardTitle>
+                  <div className="flex items-center gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setExpandidos(prev => ({ ...prev, [nomeFuncionario]: !prev[nomeFuncionario] }))}>
+                    {expandidos[nomeFuncionario] ? <ChevronUp className="w-4 h-4 mr-1" /> : <ChevronDown className="w-4 h-4 mr-1" />}
+                    {expandidos[nomeFuncionario] ? "Ocultar" : "Detalhes"}
+                  </Button>
                   {canEdit && escalas.length > 0 && (
                     <Button
                       size="sm"
@@ -633,7 +647,9 @@ export default function AdminEscalas({ canEdit }) {
                       <Trash2 className="w-4 h-4 mr-1" /> Excluir Todas
                     </Button>
                   )}
+                  </div>
                 </CardHeader>
+                {expandidos[nomeFuncionario] && (
                 <CardContent>
                   <Table>
                     <TableHeader>
@@ -687,6 +703,7 @@ export default function AdminEscalas({ canEdit }) {
                     </TableBody>
                   </Table>
                 </CardContent>
+                )}
               </Card>
             ))}
             
