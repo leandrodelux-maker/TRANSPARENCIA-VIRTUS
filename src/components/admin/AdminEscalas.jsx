@@ -18,12 +18,14 @@ import PageHeader from "./ui/PageHeader";
 const turnoConfig = {
   manha: { label: "Manhã", status: "info" },
   tarde: { label: "Tarde", status: "warning" },
-  noite: { label: "Noite", status: "purple" },
+  manha_tarde: { label: "Manhã e Tarde", status: "info" },
+  noite: { label: "Plantão Noturno", status: "purple" },
   plantao_12h: { label: "Plantão 12h", status: "success" },
   plantao_24h: { label: "Plantão 24h", status: "danger" },
 };
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
+import GradeEscalaMensal from "./grade/GradeEscalaMensal";
 import ExportarEscalasPDF from "./ExportarEscalasPDF";
 import ExportarEscalasPDFPremium from "./ExportarEscalasPDFPremium";
 import ExportarEscalasPortal from "./ExportarEscalasPortal";
@@ -498,11 +500,16 @@ export default function AdminEscalas({ canEdit }) {
         )}
       </PageHeader>
 
-      <Tabs defaultValue="saude">
+      <Tabs defaultValue="grade">
         <TabsList>
+          <TabsTrigger value="grade">Grade Mensal</TabsTrigger>
           <TabsTrigger value="saude">Profissionais de Saúde</TabsTrigger>
           <TabsTrigger value="motorista">Motoristas/Guardas</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="grade">
+          <GradeEscalaMensal escalas={escalasSaude} funcionarios={funcionarios} unidades={unidades} canEdit={canEdit} />
+        </TabsContent>
 
         <TabsContent value="saude">
           <div className="space-y-4">
