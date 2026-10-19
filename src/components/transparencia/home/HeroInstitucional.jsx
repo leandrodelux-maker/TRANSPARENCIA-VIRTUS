@@ -1,13 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { CalendarClock, Building2, Pill, Users, FileText, MessageSquare, ArrowRight, ShieldCheck } from "lucide-react";
+import { CalendarClock, Building2, Pill, Users, Clock, MessageSquare, ArrowRight, ShieldCheck } from "lucide-react";
 
 const ACESSOS = [
   { tab: "escalas", icon: CalendarClock, label: "Escalas e plantões", desc: "Quem está atendendo hoje", cor: "bg-sky-100 text-sky-700" },
   { tab: "unidades", icon: Building2, label: "Unidades de saúde", desc: "Endereços e horários", cor: "bg-emerald-100 text-emerald-700" },
   { tab: "medicamentos", icon: Pill, label: "Medicamentos", desc: "Disponibilidade na farmácia", cor: "bg-rose-100 text-rose-700" },
   { tab: "funcionarios", icon: Users, label: "Profissionais", desc: "Equipe da rede municipal", cor: "bg-violet-100 text-violet-700" },
-  { anchor: "transparencia", icon: FileText, label: "Documentos e relatórios", desc: "Informações públicas", cor: "bg-amber-100 text-amber-700" },
+  { to: "/PontoEletronico", icon: Clock, label: "Ponto Eletrônico", desc: "Jornada de trabalho em tempo real", cor: "bg-amber-100 text-amber-700" },
   { to: "/Ouvidoria", icon: MessageSquare, label: "Ouvidoria", desc: "Registre sua manifestação", cor: "bg-teal-100 text-teal-700" },
 ];
 

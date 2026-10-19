@@ -11,6 +11,7 @@ import LoginPage from '@/components/auth/LoginPage';
 import ForgotPasswordPage from '@/components/auth/ForgotPasswordPage';
 import ResetPasswordPage from '@/components/auth/ResetPasswordPage';
 import ExportarDados from '@/pages/ExportarDados';
+import PontoEletronico from '@/pages/PontoEletronico';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -48,6 +49,7 @@ const AuthenticatedApp = () => {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/ExportarDados" element={<ExportarDados />} />
+      <Route path="/PontoEletronico" element={<LayoutWrapper currentPageName="PontoEletronico"><PontoEletronico /></LayoutWrapper>} />
       <Route path="/" element={
         <LayoutWrapper currentPageName={mainPageKey}>
           <MainPage />
