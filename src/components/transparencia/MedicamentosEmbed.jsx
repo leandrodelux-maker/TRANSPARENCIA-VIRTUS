@@ -17,15 +17,16 @@ export default function MedicamentosEmbed() {
     queryKey: ["farmacia-resumo"],
     queryFn: () => buscarMedicamentosFarmacia({ porPagina: 1 }).then((r) => r.resumo),
   });
-  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage, refetch, dataUpdatedAt, isFetching } = useInfiniteQuery({
-    queryKey: ["farmacia-api", busca, status],
-    queryFn: ({ pageParam }) => buscarMedicamentosFarmacia({ pagina: pageParam, porPagina: 50, busca, status }),
-    initialPageParam: 1,
-    getNextPageParam: (u) => (u.paginacao.pagina < u.paginacao.total_paginas ? u.paginacao.pagina + 1 : undefined),
+  const [pagina, setPagina] = useState(1);
+  const { data, isLoading, refetch, dataUpdatedAt, isFetching } = useQuery({
+    queryKey: ["farmacia-api", busca, status, pagina],
+    queryFn: () => buscarMedicamentosFarmacia({ pagina, porPagina: 20, busca, status }),
+    placeholderData: (prev) => prev,
   });
 
-  const itens = data?.pages.flatMap((p) => p.dados) || [];
-  const total = data?.pages[0]?.paginacao.total ?? 0;
+  const itens = data?.dados || [];
+  const total = data?.paginacao.total ?? 0;
+  const totalPaginas = data?.paginacao.total_paginas ?? 1;
   const resumo = resumoQ.data;
 
   return (
@@ -49,11 +50,11 @@ export default function MedicamentosEmbed() {
 
       <div className="relative">
         <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
-        <input aria-label="Buscar medicamento" placeholder="Digite o nome do medicamento ou princípio ativo..." value={busca} onChange={(e) => setBusca(e.target.value)}
+        <input aria-label="Buscar medicamento" placeholder="Digite o nome do medicamento ou princípio ativo..." value={busca} onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
           className="w-full h-14 pl-12 pr-4 rounded-2xl border border-gray-200 bg-white shadow-sm text-base focus:outline-none focus:ring-2 focus:ring-emerald-500" />
       </div>
 
-      <FiltrosStatus status={status} setStatus={setStatus} resumo={resumo} />
+      <FiltrosStatus status={status} setStatus={(s) => { setStatus(s); setPagina(1); }} resumo={resumo} />
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-gray-500 bg-white border border-gray-100 rounded-xl px-4 py-2.5">
         <strong className="text-gray-700">Legenda:</strong>
@@ -78,12 +79,12 @@ export default function MedicamentosEmbed() {
       </div>
 
       <div className="flex items-center justify-between text-sm text-gray-500">
-        <span>{itens.length} de {total} medicamentos</span>
-        {hasNextPage && (
-          <Button variant="outline" onClick={() => fetchNextPage()} disabled={isFetchingNextPage}>
-            {isFetchingNextPage ? "Carregando..." : "Carregar mais"}
-          </Button>
-        )}
+        <span>Exibindo {total ? (pagina - 1) * 20 + 1 : 0}–{(pagina - 1) * 20 + itens.length} de {total} medicamentos</span>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" className="h-11" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>Anterior</Button>
+          <span className="px-2">Página {pagina} de {totalPaginas}</span>
+          <Button variant="outline" className="h-11" disabled={pagina >= totalPaginas} onClick={() => setPagina(pagina + 1)}>Próxima</Button>
+        </div>
       </div>
     </section>
   );
