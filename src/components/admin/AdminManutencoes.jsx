@@ -326,7 +326,7 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsList>
 
         <TabsContent value="todas">
-          <Card className="border-gray-200 shadow-sm">
+          <Card className="admin-card">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
@@ -400,7 +400,7 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsContent>
 
         <TabsContent value="agendadas">
-          <Card className="border-gray-200 shadow-sm">
+          <Card className="admin-card">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
@@ -433,7 +433,7 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsContent>
 
         <TabsContent value="andamento">
-          <Card className="border-gray-200 shadow-sm">
+          <Card className="admin-card">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
@@ -464,7 +464,7 @@ export default function AdminManutencoes({ canEdit }) {
         </TabsContent>
 
         <TabsContent value="concluidas">
-          <Card className="border-gray-200 shadow-sm">
+          <Card className="admin-card">
             <CardContent className="p-0">
               <Table>
                 <TableHeader>

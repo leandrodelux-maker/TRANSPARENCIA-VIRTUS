@@ -124,6 +124,20 @@
       linear-gradient(135deg, #073b47 0%, #0b4f5f 55%, #0e6b74 100%);
   }
 
+  /* Cards administrativos padronizados */
+  .admin-card {
+    @apply bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6;
+  }
+  .admin-card table thead th {
+    @apply px-5 py-3.5 text-xs uppercase tracking-wide text-gray-500;
+  }
+  .admin-card table tbody td {
+    @apply px-5 py-4 text-sm text-gray-700;
+  }
+  .admin-card table tbody tr {
+    @apply border-gray-100 transition-colors hover:bg-gray-50/70;
+  }
+
   /* Link de pular para conteúdo */
   .skip-link {
     position: absolute;

@@ -199,7 +199,7 @@ export default function AdminFinalidades({ canEdit }) {
         )}
       </PageHeader>
 
-      <Card className="border-gray-200 shadow-sm">
+      <Card className="admin-card">
         <CardContent className="p-0">
           {items.length === 0 ? (
             <div className="text-center py-12 text-gray-500">

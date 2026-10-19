@@ -241,7 +241,7 @@ export default function AdminVeiculos({ canEdit }) {
         )}
       </PageHeader>
 
-      <Card className="border-gray-200 shadow-sm">
+      <Card className="admin-card">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
