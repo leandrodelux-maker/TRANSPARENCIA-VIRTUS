@@ -303,11 +303,18 @@ export default function CriarEscalasMensais() {
 
   const funcionariosFiltrados = useMemo(() => {
     if (tipoEscala === "saude") {
-      return funcionarios.filter(f => ["enfermagem", "medico", "tecnico_enfermagem"].includes(f.setor));
+      const cat = formDataSaude.categoria;
+      return funcionarios.filter(f => {
+        const cargo = (f.cargo || "").toUpperCase();
+        const tecnico = f.setor === "tecnico_enfermagem" || cargo.includes("TEC");
+        if (cat === "medico") return f.setor === "medico" || cargo.includes("MEDIC") || cargo.includes("MÉDIC");
+        if (cat === "tecnico_enfermagem") return tecnico;
+        return f.setor === "enfermagem" && !tecnico;
+      });
     } else {
       return funcionarios.filter(f => ["motorista", "guarda"].includes(f.setor));
     }
-  }, [funcionarios, tipoEscala]);
+  }, [funcionarios, tipoEscala, formDataSaude.categoria]);
 
   const toggleFuncionario = (funcId) => {
     if (funcionariosSelecionados.includes(funcId)) {
