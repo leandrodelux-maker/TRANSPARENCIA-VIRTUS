@@ -9,6 +9,7 @@ import { ptBR } from "date-fns/locale";
 import HeroInstitucional from "./home/HeroInstitucional";
 import EscalasHojeResumo from "./home/EscalasHojeResumo";
 import TransparenciaDestaque from "./home/TransparenciaDestaque";
+import { buscarMedicamentosFarmacia } from "@/lib/farmaciaApi";
 
 const CORES_GRAFICO = ["#16a34a", "#f59e0b", "#ef4444"];
 
@@ -88,13 +89,17 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
     unidadesTotal: unidades.length,
   }), [funcionarios, veiculos, escalasSaude, escalasMotorista, unidades]);
 
-  const farmacia = useMemo(() => {
-    const total = medicamentos.length;
-    const disponiveis = medicamentos.filter(m => m.estoque_atual > (m.estoque_minimo || 0)).length;
-    const baixo = medicamentos.filter(m => m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0)).length;
-    const zerado = medicamentos.filter(m => m.estoque_atual === 0).length;
-    return { total, disponiveis, baixo, zerado };
-  }, [medicamentos]);
+  const { data: resumoApi, isLoading: loadingResumo } = useQuery({
+    queryKey: ["farmacia-resumo"],
+    queryFn: () => buscarMedicamentosFarmacia({ porPagina: 1 }).then(r => r.resumo),
+  });
+
+  const farmacia = {
+    total: resumoApi?.total ?? 0,
+    disponiveis: resumoApi?.disponivel ?? 0,
+    baixo: resumoApi?.baixo ?? 0,
+    zerado: resumoApi?.indisponivel ?? 0,
+  };
 
   const dadosGrafico = useMemo(() => ([
     { name: "Disponíveis", value: farmacia.disponiveis },
@@ -172,7 +177,7 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
           </div>
         </div>
 
-        {loadingMeds ? (
+        {loadingResumo ? (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
           </div>
