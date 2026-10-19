@@ -14,6 +14,7 @@ const fmt = (d) => format(d, "yyyy-MM-dd");
 export default function CalendarioIntegrado() {
   const [mes, setMes] = useState(new Date());
   const [diaSel, setDiaSel] = useState(null);
+  const [filtro, setFiltro] = useState("todos");
   const inicio = startOfWeek(startOfMonth(mes));
   const fim = endOfWeek(endOfMonth(mes));
   const range = { data: { $gte: fmt(inicio), $lte: fmt(fim) } };
@@ -42,11 +43,11 @@ export default function CalendarioIntegrado() {
   const porDia = useMemo(() => {
     const r = {};
     const add = (k, tipo, item) => ((r[item.data] ||= { saude: [], apoio: [], viagens: [] })[k].push({ tipo, ...item }));
-    data?.saude.forEach((i) => add("saude", "saude", i));
-    data?.apoio.forEach((i) => add("apoio", "apoio", i));
-    data?.viagens.forEach((i) => add("viagens", "viagem", i));
+    data?.saude.forEach((i) => filtro !== "motoristas" && (filtro === "todos" || ["enfermeiro", "tecnico_enfermagem"].includes(i.categoria)) && add("saude", "saude", i));
+    data?.apoio.forEach((i) => filtro !== "enfermeiros" && (filtro === "todos" || i.tipo === "motorista") && add("apoio", "apoio", i));
+    if (filtro === "todos") data?.viagens.forEach((i) => add("viagens", "viagem", i));
     return r;
-  }, [data]);
+  }, [data, filtro]);
 
   const dias = eachDayOfInterval({ start: inicio, end: fim });
 
@@ -59,6 +60,11 @@ export default function CalendarioIntegrado() {
         <Button variant="outline" onClick={() => setMes(new Date())}>Hoje</Button>
       </PageHeader>
 
+      <div className="flex flex-wrap gap-2 mb-4">
+        {[["todos", "Todos"], ["enfermeiros", "Enfermeiros"], ["motoristas", "Motoristas"]].map(([v, l]) => (
+          <Button key={v} size="sm" variant={filtro === v ? "default" : "outline"} className={filtro === v ? "bg-institucional hover:opacity-90" : ""} onClick={() => setFiltro(v)}>{l}</Button>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-4 mb-4 text-sm text-gray-600">
         <span className="flex items-center gap-1.5"><Stethoscope className="w-4 h-4 text-teal-600" /> Escala de saúde</span>
         <span className="flex items-center gap-1.5"><ShieldCheck className="w-4 h-4 text-violet-600" /> Motoristas e guardas</span>
@@ -74,7 +80,7 @@ export default function CalendarioIntegrado() {
         ) : (
           <div className="grid grid-cols-7">
             {dias.map((d) => (
-              <CalendarioDia key={fmt(d)} dia={d} eventos={porDia[fmt(d)]} foraDoMes={!isSameMonth(d, mes)} hoje={isToday(d)} onClick={() => setDiaSel(d)} />
+              <CalendarioDia key={fmt(d)} dia={d} eventos={porDia[fmt(d)]} nomes={data} foraDoMes={!isSameMonth(d, mes)} hoje={isToday(d)} onClick={() => setDiaSel(d)} />
             ))}
           </div>
         )}
