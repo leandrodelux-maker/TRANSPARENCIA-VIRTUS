@@ -10,7 +10,7 @@ import DashboardTransparencia from "../components/transparencia/DashboardTranspa
 import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
 import FuncionariosPublicos from "../components/transparencia/FuncionariosPublicos";
 import FrotaPublica from "../components/transparencia/FrotaPublica";
-import EscalasPublicas from "../components/transparencia/EscalasPublicas";
+import EscalasDinamicas from "@/components/transparencia/escalas/EscalasDinamicas";
 import MedicamentosPublicos from "../components/transparencia/MedicamentosPublicos";
 
 const TAB_LABELS = {
@@ -18,7 +18,7 @@ const TAB_LABELS = {
   unidades: "Unidades de Saúde",
   funcionarios: "Funcionários",
   frota: "Frota",
-  escalas: "Escalas",
+  escalas: "Escalas e Plantões",
   medicamentos: "Medicamentos",
 };
 
@@ -62,9 +62,10 @@ export default function Transparencia() {
     botao2_url: ""
   };
 
-  const handleNavigate = (tab) => {
+  const handleNavigate = (tab, extra = {}) => {
     setActiveTab(tab);
-    setSearchParams(tab !== "dashboard" ? { tab } : {}, { replace: true });
+    setSearchParams(tab !== "dashboard" ? { tab, ...extra } : {}, { replace: true });
+    window.scrollTo({ top: 0 });
   };
 
   const breadcrumb = activeTab === "dashboard"
@@ -91,11 +92,11 @@ export default function Transparencia() {
         {activeTab === "unidades" && <UnidadesPublicas />}
         {activeTab === "funcionarios" && <FuncionariosPublicos />}
         {activeTab === "frota" && <FrotaPublica />}
-        {activeTab === "escalas" && <EscalasPublicas />}
+        {activeTab === "escalas" && <EscalasDinamicas />}
         {activeTab === "medicamentos" && <MedicamentosPublicos />}
       </main>
 
-      <Footer config={config} />
+      <div className="print:hidden"><Footer config={config} /></div>
       <PesquisaGlobal
         isOpen={modalPesquisaAberto}
         onClose={() => setModalPesquisaAberto(false)}

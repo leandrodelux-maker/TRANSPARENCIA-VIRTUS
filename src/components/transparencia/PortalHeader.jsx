@@ -1,200 +1,96 @@
 import React, { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
-import { Search, Menu, X, ExternalLink, Facebook, Instagram, Youtube, MapPin, Phone, MessageSquare, Eye } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Search, Menu, X, ExternalLink, Facebook, Instagram, Youtube, Info, MessageSquare, Eye, Landmark } from "lucide-react";
 import Breadcrumb from "./Breadcrumb";
+import PortalNav from "./PortalNav";
 
-const NAV_ITEMS = [
-  { label: "Início", tab: "dashboard" },
-  { label: "Unidades de Saúde", tab: "unidades" },
-  { label: "Funcionários", tab: "funcionarios" },
-  { label: "Escalas", tab: "escalas" },
-  { label: "Frota", tab: "frota" },
-  { label: "Medicamentos", tab: "medicamentos" },
-  { label: "Ouvidoria", to: "/Ouvidoria" },
-];
-
-const getIconForLink = (linkName) => {
-  if (!linkName) return null;
-  const name = linkName.toLowerCase();
-  if (name.includes("mapa")) return <MapPin className="w-3.5 h-3.5" />;
-  if (name.includes("telefone")) return <Phone className="w-3.5 h-3.5" />;
-  if (name.includes("ouvidoria")) return <MessageSquare className="w-3.5 h-3.5" />;
-  if (name.includes("acessibilidade")) return <Eye className="w-3.5 h-3.5" />;
-  return null;
-};
+const topLink = "inline-flex items-center gap-1.5 opacity-90 hover:opacity-100 hover:underline";
 
 export default function PortalHeader({ config = {}, activeTab, onNavigate, onSearch, breadcrumb }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const location = useLocation();
-  const tema = config.cor_tema_principal || "#16a34a";
-  const corNavbar = config.cor_fundo_navbar || config.cor_fundo_topo || "#16a34a";
-  const corTextoNavbar = config.cor_texto_navbar || config.cor_texto_topo || "#ffffff";
-
-  const isItemActive = (item) => {
-    if (item.tab) return item.tab === activeTab;
-    if (item.to === "/Ouvidoria") return location.pathname === "/Ouvidoria";
-    if (item.to === "/") return location.pathname === "/" && !activeTab;
-    return false;
-  };
-
-  const handleNavClick = (item) => {
-    if (item.tab && onNavigate) {
-      onNavigate(item.tab);
-    }
-    setMobileOpen(false);
-  };
-
-  const renderNavItem = (item) => {
-    const active = isItemActive(item);
-    const cls = `px-3 py-2.5 lg:py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap inline-flex items-center ${
-      active ? "text-white" : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-    }`;
-    const style = active ? { backgroundColor: tema } : undefined;
-    const content = (
-      <span className="flex items-center gap-1.5">
-        {item.label}
-        {item.to && item.to !== "/" && <ExternalLink className="w-3 h-3 opacity-60" />}
-      </span>
-    );
-
-    if (item.tab && onNavigate) {
-      return (
-        <button key={item.label} className={cls} style={style} onClick={() => handleNavClick(item)}>
-          {content}
-        </button>
-      );
-    }
-    const to = item.to || `/?tab=${item.tab}`;
-    return (
-      <Link key={item.label} to={to} className={cls} style={style} onClick={() => handleNavClick(item)}>
-        {content}
-      </Link>
-    );
-  };
 
   return (
-    <header className="sticky top-0 z-40">
-      {/* Top strip */}
-      <div className="text-sm border-b border-white/10" style={{ backgroundColor: corNavbar, color: corTextoNavbar }}>
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="hidden md:flex items-center justify-between py-1.5">
-            <div className="flex items-center gap-5">
-              {config.topnav_link1_nome && (
-                <a href={config.topnav_link1_url} className="hover:underline flex items-center gap-1.5 opacity-90 hover:opacity-100">
-                  {getIconForLink(config.topnav_link1_nome)}
-                  {config.topnav_link1_nome}
-                </a>
-              )}
-              {config.topnav_link2_nome && (
-                <a href={config.topnav_link2_url} className="hover:underline flex items-center gap-1.5 opacity-90 hover:opacity-100">
-                  {getIconForLink(config.topnav_link2_nome)}
-                  {config.topnav_link2_nome}
-                </a>
-              )}
-              {config.topnav_link3_nome && (
-                <Link to={config.topnav_link3_url || "/Ouvidoria"} className="hover:underline flex items-center gap-1.5 opacity-90 hover:opacity-100">
-                  {getIconForLink(config.topnav_link3_nome)}
-                  {config.topnav_link3_nome}
-                </Link>
-              )}
-              {config.topnav_link4_nome && (
-                <Link to={config.topnav_link4_url || "/Acessibilidade"} className="hover:underline flex items-center gap-1.5 opacity-90 hover:opacity-100">
-                  {getIconForLink(config.topnav_link4_nome)}
-                  {config.topnav_link4_nome}
-                </Link>
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              {(config.botao1_url || config.botao2_url) && (
-                <div className="flex items-center gap-3 pr-3 mr-1 border-r border-white/20">
-                  {config.botao1_url && (
-                    <a href={config.botao1_url} target="_blank" rel="noopener noreferrer" className="text-xs opacity-90 hover:opacity-100 flex items-center gap-1">
-                      {config.botao1_nome} <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                  {config.botao2_url && (
-                    <a href={config.botao2_url} target="_blank" rel="noopener noreferrer" className="text-xs opacity-90 hover:opacity-100 flex items-center gap-1">
-                      {config.botao2_nome} <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
-                </div>
-              )}
-              <span className="text-xs opacity-80">SIGA EM:</span>
-              {config.redes_facebook && <a href={config.redes_facebook} target="_blank" rel="noopener noreferrer" className="hover:opacity-80"><Facebook className="w-4 h-4" /></a>}
-              {config.redes_instagram && <a href={config.redes_instagram} target="_blank" rel="noopener noreferrer" className="hover:opacity-80"><Instagram className="w-4 h-4" /></a>}
-              {config.redes_youtube && <a href={config.redes_youtube} target="_blank" rel="noopener noreferrer" className="hover:opacity-80"><Youtube className="w-4 h-4" /></a>}
-            </div>
-          </div>
+    <header className="sticky top-0 z-40 print:static">
+      {/* Barra institucional */}
+      <div className="bg-institucional text-institucional-foreground text-xs print:hidden">
+        <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 py-1.5">
+          <span className="font-medium">Prefeitura Municipal de Moiporá <span className="opacity-70 font-normal">· Goiás</span></span>
+          <nav aria-label="Links institucionais" className="hidden md:flex items-center gap-5">
+            <Link to="/Ouvidoria" className={topLink}><Info className="w-3.5 h-3.5" aria-hidden="true" />Acesso à Informação</Link>
+            <Link to={config.topnav_link3_url || "/Ouvidoria"} className={topLink}><MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />Ouvidoria</Link>
+            <Link to={config.topnav_link4_url || "/Acessibilidade"} className={topLink}><Eye className="w-3.5 h-3.5" aria-hidden="true" />Acessibilidade</Link>
+            {config.botao1_url && <a href={config.botao1_url} target="_blank" rel="noopener noreferrer" className={topLink}>{config.botao1_nome}<ExternalLink className="w-3 h-3" aria-hidden="true" /></a>}
+            {config.botao2_url && <a href={config.botao2_url} target="_blank" rel="noopener noreferrer" className={topLink}><Landmark className="w-3.5 h-3.5" aria-hidden="true" />{config.botao2_nome}</a>}
+            {config.redes_facebook && <a href={config.redes_facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="opacity-90 hover:opacity-100"><Facebook className="w-3.5 h-3.5" /></a>}
+            {config.redes_instagram && <a href={config.redes_instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="opacity-90 hover:opacity-100"><Instagram className="w-3.5 h-3.5" /></a>}
+            {config.redes_youtube && <a href={config.redes_youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="opacity-90 hover:opacity-100"><Youtube className="w-3.5 h-3.5" /></a>}
+          </nav>
         </div>
       </div>
 
-      {/* Main bar */}
-      <div className="bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="flex items-center justify-between gap-4 py-3.5">
-            <Link to="/" className="flex items-center gap-3 min-w-0">
-              {config.logo_url ? (
-                <img src={config.logo_url} alt="Logo" style={{ width: 52, height: 52, objectFit: "contain" }} className="flex-shrink-0" />
-              ) : (
-                <div className="rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: tema, width: 52, height: 52 }}>
-                  <span className="text-white font-bold text-base">SM</span>
-                </div>
-              )}
-              <div className="min-w-0">
-                <p className="text-xs text-gray-500 font-medium uppercase tracking-wide truncate">
-                  {config.subtitulo || "Secretaria de Saúde de Moiporá - GO"}
-                </p>
-                <h1 className="text-base md:text-xl font-bold text-gray-900 truncate">
-                  {config.titulo_principal || "Portal de Transparência"}
-                </h1>
-              </div>
-            </Link>
+      {/* Cabeçalho principal */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between gap-4 py-3">
+          <Link to="/" className="flex items-center gap-3 min-w-0" aria-label="Página inicial do Portal da Saúde">
+            {config.logo_url ? (
+              <img src={config.logo_url} alt="Brasão da Prefeitura de Moiporá" className="w-12 h-12 object-contain flex-shrink-0" />
+            ) : (
+              <span className="w-12 h-12 rounded-lg bg-institucional text-institucional-foreground font-semibold flex items-center justify-center flex-shrink-0">SMS</span>
+            )}
+            <span className="min-w-0">
+              <span className="block text-base md:text-lg font-semibold text-gray-900 truncate">Secretaria Municipal de Saúde</span>
+              <span className="block text-xs md:text-sm text-gray-500 truncate">Portal de Transparência e Serviços</span>
+            </span>
+          </Link>
 
-            <div className="flex items-center gap-2">
-              {onSearch && (
-                <button onClick={onSearch} className="hidden md:flex items-center gap-2 px-4 py-2.5 bg-gray-50 hover:bg-gray-100 rounded-xl border border-gray-200 text-sm text-gray-500 transition-colors w-64">
-                  <Search className="w-4 h-4 text-gray-400" />
-                  <span>Pesquisar no portal...</span>
-                  <kbd className="ml-auto px-1.5 py-0.5 text-xs bg-white text-gray-500 rounded border border-gray-200">Ctrl K</kbd>
-                </button>
-              )}
-              {onSearch && (
-                <button onClick={onSearch} className="md:hidden p-2.5 rounded-xl border border-gray-200 text-gray-500 hover:bg-gray-50">
-                  <Search className="w-5 h-5" />
-                </button>
-              )}
-              <button onClick={() => setMobileOpen(!mobileOpen)} className="lg:hidden p-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50">
-                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <div className="flex items-center gap-2 print:hidden">
+            {onSearch && (
+              <button onClick={onSearch} className="hidden md:flex items-center gap-2 h-11 px-4 bg-gray-50 hover:bg-gray-100 rounded-lg border border-gray-200 text-sm text-gray-500 w-72 focus-visible:ring-2 focus-visible:ring-institucional">
+                <Search className="w-4 h-4" aria-hidden="true" />
+                <span>Buscar no portal</span>
+                <kbd className="ml-auto px-1.5 py-0.5 text-xs bg-white rounded border border-gray-200">Ctrl K</kbd>
               </button>
-            </div>
+            )}
+            {onSearch && (
+              <button onClick={onSearch} aria-label="Buscar no portal" className="md:hidden w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600">
+                <Search className="w-5 h-5" />
+              </button>
+            )}
+            <Link
+              to="/"
+              onClick={() => {
+                onNavigate?.("dashboard");
+                setTimeout(() => document.getElementById("transparencia")?.scrollIntoView({ behavior: "smooth" }), 300);
+              }}
+              className="hidden sm:inline-flex h-11 px-4 items-center rounded-lg bg-institucional text-institucional-foreground text-sm font-medium hover:opacity-90"
+            >
+              Transparência
+            </Link>
+            <button onClick={() => setMobileOpen(!mobileOpen)} aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={mobileOpen}
+              className="lg:hidden w-11 h-11 flex items-center justify-center rounded-lg border border-gray-200 text-gray-600">
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
           </div>
         </div>
 
-        {/* Nav bar - desktop */}
-        <nav className="hidden lg:block border-t border-gray-100">
-          <div className="max-w-7xl mx-auto px-4">
-            <div className="flex items-center gap-1 py-2 overflow-x-auto">
-              {NAV_ITEMS.map((item) => renderNavItem(item))}
-            </div>
+        <nav aria-label="Menu principal" className="hidden lg:block border-t border-gray-100 print:hidden">
+          <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 py-1.5">
+            <PortalNav activeTab={activeTab} onNavigate={onNavigate} />
           </div>
         </nav>
 
-        {/* Nav bar - mobile */}
         {mobileOpen && (
-          <nav className="lg:hidden border-t border-gray-100 bg-white">
-            <div className="max-w-7xl mx-auto px-4 py-3 space-y-1">
-              {NAV_ITEMS.map((item) => renderNavItem(item))}
+          <nav aria-label="Menu principal" className="lg:hidden border-t border-gray-100 bg-white">
+            <div className="max-w-7xl mx-auto px-4 py-3 flex flex-col gap-1">
+              <PortalNav activeTab={activeTab} onNavigate={onNavigate} onItem={() => setMobileOpen(false)} vertical />
             </div>
           </nav>
         )}
       </div>
 
-      {/* Breadcrumb */}
-      {breadcrumb && breadcrumb.length > 0 && (
-        <div className="bg-gray-50 border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 py-2.5">
-            <Breadcrumb items={breadcrumb} />
-          </div>
+      {breadcrumb && breadcrumb.length > 1 && (
+        <div className="bg-gray-50 border-b border-gray-200 print:hidden">
+          <div className="max-w-7xl mx-auto px-4 py-2.5"><Breadcrumb items={breadcrumb} /></div>
         </div>
       )}
     </header>

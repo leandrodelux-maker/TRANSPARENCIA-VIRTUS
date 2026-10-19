@@ -6,6 +6,9 @@ import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend } from "recha
 import { Skeleton } from "@/components/ui/skeleton";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import HeroInstitucional from "./home/HeroInstitucional";
+import EscalasHojeResumo from "./home/EscalasHojeResumo";
+import TransparenciaDestaque from "./home/TransparenciaDestaque";
 
 const CORES_GRAFICO = ["#16a34a", "#f59e0b", "#ef4444"];
 
@@ -31,7 +34,7 @@ function IndicatorCard({ icon: Icon, label, value, color, onClick, loading }) {
   return (
     <button
       onClick={onClick}
-      className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex items-center gap-4 text-left hover:shadow-md hover:border-green-200 transition-all cursor-pointer w-full"
+      className="bg-white rounded-xl border border-gray-200 p-5 flex items-center gap-4 text-left hover:border-institucional/40 transition-colors cursor-pointer w-full focus-visible:ring-2 focus-visible:ring-institucional"
     >
       <div className={`p-3 rounded-xl flex-shrink-0 ${COR_MAP[color]}`}>
         <Icon className="w-6 h-6" />
@@ -113,29 +116,12 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
 
   return (
     <div className="space-y-10">
-      {/* Hero institucional */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-green-700 via-green-600 to-teal-600 text-white shadow-lg">
-        <div className="absolute inset-0 opacity-10" style={{ backgroundImage: "radial-gradient(circle at 20% 50%, white 1px, transparent 1px)", backgroundSize: "32px 32px" }} />
-        <div className="relative px-6 md:px-10 py-10 md:py-14">
-          <div className="flex items-center gap-2 mb-3">
-            <Activity className="w-5 h-5 opacity-80" />
-            <span className="text-sm font-medium uppercase tracking-wide opacity-80">Portal de Dados Abertos</span>
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-2">
-            {config.titulo_principal || "Transparência Saúde"}
-          </h1>
-          <p className="text-lg md:text-xl opacity-90 mb-4">
-            {config.subtitulo || "Secretaria Municipal de Saúde de Moiporá"}
-          </p>
-          <p className="text-sm md:text-base opacity-80 max-w-3xl leading-relaxed">
-            Informações públicas atualizadas sobre servidores, escalas, frota, unidades de saúde e medicamentos da Farmácia Básica.
-          </p>
-        </div>
-      </section>
+      <HeroInstitucional onNavigate={onNavigate} />
+      <EscalasHojeResumo onNavigate={onNavigate} />
 
       {/* Indicadores gerais */}
       <section>
-        <h2 className="text-lg font-bold text-gray-900 mb-4">Indicadores</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-4">Indicadores da rede</h2>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <IndicatorCard
             icon={Users}
@@ -172,28 +158,7 @@ export default function DashboardTransparencia({ config = {}, onNavigate }) {
         </div>
       </section>
 
-      {/* Consulte as informações */}
-      <section>
-        <h2 className="text-lg font-bold text-gray-900 mb-4">Consulte as informações</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {ATALHOS.map((atalho) => (
-            <button
-              key={atalho.tab}
-              onClick={() => onNavigate?.(atalho.tab)}
-              className="group bg-white rounded-2xl border border-gray-100 shadow-sm p-6 text-left hover:shadow-md hover:border-green-200 transition-all cursor-pointer"
-            >
-              <div className="flex items-start justify-between mb-3">
-                <div className={`p-3 rounded-xl ${COR_MAP[atalho.cor]}`}>
-                  <atalho.icon className="w-7 h-7" />
-                </div>
-                <ArrowRight className="w-5 h-5 text-gray-300 group-hover:text-green-600 group-hover:translate-x-1 transition-all" />
-              </div>
-              <h3 className="font-bold text-gray-900 mb-1">{atalho.titulo}</h3>
-              <p className="text-sm text-gray-500 leading-relaxed">{atalho.descricao}</p>
-            </button>
-          ))}
-        </div>
-      </section>
+      <TransparenciaDestaque onNavigate={onNavigate} />
 
       {/* Situação da Farmácia Básica */}
       <section className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 md:p-8">
