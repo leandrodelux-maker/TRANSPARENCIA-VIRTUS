@@ -6,7 +6,7 @@ import { codigoDaEscala } from "@/lib/codigosEscala";
 
 const MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
 
-export default function ExportarGradePDF({ profissionais, dias, mapa, categoriaLabel, ano, mes }) {
+export default function ExportarGradePDF({ grupos, dias, mapa, categoriaLabel, unidadeNome, ano, mes }) {
   const gerar = () => {
     const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
     const W = 297;
@@ -19,21 +19,27 @@ export default function ExportarGradePDF({ profissionais, dias, mapa, categoriaL
     doc.text("Poder Executivo", W / 2, 31, { align: "center" });
     doc.text("Secretaria Municipal de Saúde", W / 2, 37, { align: "center" });
     doc.setFont("helvetica", "bold"); doc.setFontSize(11);
-    doc.text(`ESCALA DE ${MESES[mes - 1]} DE ${ano} - ${categoriaLabel.toUpperCase()}`, W / 2, 50, { align: "center" });
+    doc.text(`ESCALA DE ${MESES[mes - 1]} DE ${ano} - ${categoriaLabel.toUpperCase()}`, W / 2, 47, { align: "center" });
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10);
+    doc.text(unidadeNome || "", W / 2, 53, { align: "center" });
 
     const x0 = 8, nomeW = 38, catW = 28, rowH = 11, headH = 8;
     const cw = (W - 16 - nomeW - catW) / dias.length;
-    let y = 56;
+    let y = 57;
     const fds = (d) => d.dow === 0 || d.dow === 6;
     const cell = (x, yy, w, h, fill) => { if (fill) { doc.setFillColor(150, 150, 150); doc.rect(x, yy, w, h, "FD"); } else doc.rect(x, yy, w, h); };
 
-    doc.setFontSize(7);
+    grupos.filter(g => g.profissionais.length).forEach((g) => {
+    if (y + headH + rowH + 8 > 185) { doc.addPage(); y = 15; }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+    doc.text(g.titulo.toUpperCase(), x0, y + 4); y += 6;
+    doc.setFont("helvetica", "normal"); doc.setFontSize(7);
     cell(x0, y, nomeW, headH); doc.text("Profissionais", x0 + nomeW / 2, y + 5, { align: "center" });
     cell(x0 + nomeW, y, catW, headH); doc.text("Categoria / Registro", x0 + nomeW + catW / 2, y + 5, { align: "center" });
     dias.forEach((d, i) => { const x = x0 + nomeW + catW + i * cw; cell(x, y, cw, headH, fds(d)); doc.text(String(d.n), x + cw / 2, y + 5, { align: "center" }); });
     y += headH;
 
-    profissionais.forEach((f) => {
+    g.profissionais.forEach((f) => {
       if (y + rowH > 185) { doc.addPage(); y = 15; }
       doc.setFont("helvetica", "bold"); doc.setFontSize(6.5);
       cell(x0, y, nomeW, rowH);
@@ -49,6 +55,8 @@ export default function ExportarGradePDF({ profissionais, dias, mapa, categoriaL
       });
       y += rowH;
     });
+    y += 5;
+    });
 
     y = Math.min(y + 8, 182);
     doc.setFontSize(7);
@@ -60,7 +68,7 @@ export default function ExportarGradePDF({ profissionais, dias, mapa, categoriaL
   };
 
   return (
-    <Button variant="outline" onClick={gerar} disabled={!profissionais.length}>
+    <Button variant="outline" onClick={gerar} disabled={!grupos.some(g => g.profissionais.length)}>
       <FileDown className="w-4 h-4 mr-2" /> Exportar PDF ({categoriaLabel})
     </Button>
   );
