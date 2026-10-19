@@ -26,7 +26,7 @@ export default function HeroInstitucional({ onNavigate }) {
     </>
   );
   return (
-    <section className="-mx-4 -mt-8 mb-2">
+    <section className="relative w-screen left-1/2 -translate-x-1/2 -mt-8 mb-2">
       <div className="bg-portal-hero text-white px-4 pt-12 pb-28 md:pt-16 md:pb-32">
         <div className="max-w-7xl mx-auto">
           <span className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-medium text-teal-100">

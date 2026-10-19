@@ -76,7 +76,7 @@ export default function Transparencia() {
       ];
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
+    <div className="min-h-screen bg-gray-50 flex flex-col overflow-x-hidden">
       <a href="#conteudo-principal" className="skip-link">Pular para o conteúdo</a>
       <Acessibilidade />
       <PortalHeader

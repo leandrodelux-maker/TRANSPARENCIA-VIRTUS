@@ -49,7 +49,7 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
     );
     return (
       <DropdownMenu key={item.label}>
-        <DropdownMenuTrigger className={cls(item.children.some(ativo))}>
+        <DropdownMenuTrigger className={cls(item.children.some((c) => !c.hash && ativo(c)))}>
           {conteudo(item)}<ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-64 rounded-xl p-1.5">
