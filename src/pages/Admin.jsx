@@ -116,18 +116,18 @@ export default function Admin() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
+      <header className="bg-portal-hero">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
-          <div className="flex items-center justify-between h-16">
+          <div className="flex items-center justify-between h-20">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-700 shrink-0">
-                <Shield className="h-5 w-5 text-white" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 shadow-lg shrink-0">
+                <Shield className="h-5 w-5 text-gray-900" />
               </div>
               <div className="min-w-0">
-                <h1 className="text-base font-bold text-gray-900 leading-tight truncate">
+                <h1 className="text-lg font-bold text-white leading-tight truncate">
                   Painel Administrativo
                 </h1>
-                <p className="text-xs text-gray-500 leading-tight truncate">
+                <p className="text-xs text-teal-200 leading-tight truncate">
                   Secretaria de Saúde de Moiporá
                 </p>
               </div>
@@ -135,8 +135,8 @@ export default function Admin() {
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-2">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-green-800 font-semibold text-sm shrink-0">
+                <button className="flex items-center gap-3 rounded-full pl-1.5 pr-3 py-1.5 bg-white/10 hover:bg-white/15 border border-white/15 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white [&_p]:!text-white [&_p+p]:!text-teal-200">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400 text-gray-900 font-bold text-sm shrink-0">
                     {user.full_name?.charAt(0)?.toUpperCase() || "U"}
                   </div>
                   <div className="text-right hidden sm:block">
@@ -165,7 +165,8 @@ export default function Admin() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <div className="bg-portal-hero h-14" />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pb-8">
         <PerfilUsuario user={user} open={perfilOpen} onClose={() => setPerfilOpen(false)} />
         
         <PesquisaGlobal 
@@ -175,7 +176,7 @@ export default function Admin() {
         />
         
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <nav className="mb-6 bg-white rounded-xl border border-gray-200 shadow-sm p-1.5 sticky top-16 z-40 overflow-x-auto" aria-label="Navegação principal">
+          <nav className="-mt-14 mb-8 bg-white rounded-2xl border border-gray-100 shadow-xl shadow-black/5 p-2 relative z-40 overflow-x-auto" aria-label="Navegação principal">
             <div className="flex flex-wrap items-center gap-0.5 min-w-min">
               {/* Pesquisa Global */}
               <button
@@ -195,7 +196,7 @@ export default function Admin() {
                   onClick={() => setActiveTab("dashboard")}
                   className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
                     activeTab === "dashboard"
-                      ? "bg-green-50 text-green-700 font-medium"
+                      ? "bg-institucional text-white font-medium shadow-md"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                   }`}
                 >
@@ -210,7 +211,7 @@ export default function Admin() {
                   onClick={() => setActiveTab("relatorios")}
                   className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
                     activeTab === "relatorios"
-                      ? "bg-green-50 text-green-700 font-medium"
+                      ? "bg-institucional text-white font-medium shadow-md"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                   }`}
                 >
@@ -225,7 +226,7 @@ export default function Admin() {
                   <DropdownMenuTrigger asChild>
                     <button className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
                       ["unidades", "funcionarios", "escalas"].includes(activeTab)
-                        ? "bg-green-50 text-green-700 font-medium"
+                        ? "bg-institucional text-white font-medium shadow-md"
                         : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                     }`}>
                       <Building2 className="w-4 h-4" />
@@ -262,7 +263,7 @@ export default function Admin() {
                   <DropdownMenuTrigger asChild>
                     <button className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
                       ["veiculos", "viagens", "finalidades", "manutencoes"].includes(activeTab)
-                        ? "bg-green-50 text-green-700 font-medium"
+                        ? "bg-institucional text-white font-medium shadow-md"
                         : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                     }`}>
                       <Car className="w-4 h-4" />
@@ -305,7 +306,7 @@ export default function Admin() {
                   <DropdownMenuTrigger asChild>
                     <button className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors relative ${
                       ["medicamentos", "movimentacoes", "consulta-medicamentos", "relatorios-medicamentos"].includes(activeTab)
-                        ? "bg-green-50 text-green-700 font-medium"
+                        ? "bg-institucional text-white font-medium shadow-md"
                         : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                     }`}>
                       <Pill className="w-4 h-4" />
@@ -348,7 +349,7 @@ export default function Admin() {
                 onClick={() => setActiveTab("ouvidoria")}
                 className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
                   activeTab === "ouvidoria"
-                    ? "bg-green-50 text-green-700 font-medium"
+                    ? "bg-institucional text-white font-medium shadow-md"
                     : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                 }`}
               >
@@ -362,7 +363,7 @@ export default function Admin() {
                   <DropdownMenuTrigger asChild>
                     <button className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
                       ["usuarios", "perfis", "auditoria", "config-transparencia", "paginas"].includes(activeTab)
-                        ? "bg-green-50 text-green-700 font-medium"
+                        ? "bg-institucional text-white font-medium shadow-md"
                         : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                     }`}>
                       <Shield className="w-4 h-4" />

@@ -17,6 +17,7 @@ import { toast } from "sonner";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import PageHeader from "./ui/PageHeader";
+import ConvidarUsuario from "./ConvidarUsuario";
 import StatCard from "./ui/StatCard";
 
 const MODULOS_SISTEMA = [
@@ -347,7 +348,9 @@ export default function AdminUsuarios({ currentUser }) {
 
   return (
     <div>
-      <PageHeader title="Gerenciamento de Usuários" description="Aprove solicitações e gerencie permissões de acesso." />
+      <PageHeader title="Gerenciamento de Usuários" description="Aprove solicitações e gerencie permissões de acesso.">
+        <ConvidarUsuario />
+      </PageHeader>
 
       {usuariosPendentes.length > 0 && (
         <Card className="mb-6 border-yellow-300 bg-yellow-50">
