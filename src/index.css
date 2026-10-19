@@ -108,6 +108,22 @@
     color: rgb(75 85 99);
   }
 
+  /* Cores institucionais (portal público) */
+  .bg-institucional { background-color: #0b4f5f; }
+  .bg-institucional-dark { background-color: #073b47; }
+  .bg-institucional-soft { background-color: #e8f3f5; }
+  .text-institucional { color: #0b4f5f; }
+  .text-institucional-foreground { color: #ffffff; }
+  .border-institucional { border-color: #0b4f5f; }
+  .ring-institucional { --tw-ring-color: #0b4f5f; }
+  .bg-portal-hero {
+    background-color: #073b47;
+    background-image:
+      radial-gradient(circle at 85% 20%, rgba(45, 212, 191, 0.25), transparent 45%),
+      radial-gradient(circle at 10% 90%, rgba(56, 189, 248, 0.2), transparent 40%),
+      linear-gradient(135deg, #073b47 0%, #0b4f5f 55%, #0e6b74 100%);
+  }
+
   /* Link de pular para conteúdo */
   .skip-link {
     position: absolute;

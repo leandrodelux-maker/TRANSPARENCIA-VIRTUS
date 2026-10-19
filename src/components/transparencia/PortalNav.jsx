@@ -1,40 +1,43 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Home, Building2, CalendarClock, Users, Pill, FileBarChart, MessageSquare } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export const NAV_ITEMS = [
-  { label: "Início", tab: "dashboard" },
-  { label: "Unidades de Saúde", tab: "unidades" },
-  { label: "Escalas e Plantões", tab: "escalas" },
-  { label: "Profissionais", tab: "funcionarios" },
-  { label: "Medicamentos", tab: "medicamentos" },
-  { label: "Transparência", children: [
-    { label: "Frota", tab: "frota" },
+  { label: "Início", tab: "dashboard", icon: Home },
+  { label: "Unidades de Saúde", tab: "unidades", icon: Building2 },
+  { label: "Escalas e Plantões", tab: "escalas", icon: CalendarClock },
+  { label: "Profissionais", tab: "funcionarios", icon: Users },
+  { label: "Medicamentos", tab: "medicamentos", icon: Pill },
+  { label: "Transparência", icon: FileBarChart, children: [
+    { label: "Frota de veículos", tab: "frota" },
     { label: "Informações por assunto", tab: "dashboard", hash: "transparencia" },
     { label: "Acesso à Informação", to: "/Ouvidoria" },
   ] },
-  { label: "Ouvidoria", to: "/Ouvidoria" },
+  { label: "Ouvidoria", to: "/Ouvidoria", icon: MessageSquare },
 ];
 
 export default function PortalNav({ activeTab, onNavigate, onItem, vertical = false }) {
   const location = useLocation();
   const ativo = (i) => (i.tab ? i.tab === activeTab && location.pathname === "/" : location.pathname === i.to);
-  const cls = (a) => `px-3 min-h-[44px] rounded-lg text-sm font-medium inline-flex items-center gap-1 transition-colors focus-visible:ring-2 focus-visible:ring-institucional ${
-    a ? "text-institucional bg-institucional-soft" : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"} ${vertical ? "w-full" : "whitespace-nowrap"}`;
+  const cls = (a) => vertical
+    ? `w-full px-3 min-h-[48px] rounded-xl text-sm font-medium inline-flex items-center gap-3 ${a ? "bg-institucional text-white" : "text-gray-700 hover:bg-gray-100"}`
+    : `px-3.5 h-10 rounded-full text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-white ${
+        a ? "bg-white text-institucional shadow-md" : "text-white/85 hover:text-white hover:bg-white/10"}`;
 
   const ir = (i) => {
     if (i.tab && onNavigate) {
       onNavigate(i.tab);
-      if (i.hash) setTimeout(() => document.getElementById(i.hash)?.scrollIntoView({ behavior: "smooth" }), 100);
+      if (i.hash) setTimeout(() => document.getElementById(i.hash)?.scrollIntoView({ behavior: "smooth" }), 150);
     }
     onItem?.();
   };
+  const conteudo = (i) => <>{i.icon && <i.icon className="w-4 h-4" aria-hidden="true" />}{i.label}</>;
   const render = (i) => i.to
-    ? <Link key={i.label} to={i.to} className={cls(ativo(i))} onClick={onItem}>{i.label}</Link>
+    ? <Link key={i.label} to={i.to} className={cls(ativo(i))} onClick={onItem}>{conteudo(i)}</Link>
     : onNavigate
-      ? <button key={i.label} type="button" className={cls(ativo(i))} onClick={() => ir(i)} aria-current={ativo(i) ? "page" : undefined}>{i.label}</button>
-      : <Link key={i.label} to={i.tab === "dashboard" ? "/" : `/?tab=${i.tab}`} className={cls(false)} onClick={onItem}>{i.label}</Link>;
+      ? <button key={i.label} type="button" className={cls(ativo(i))} onClick={() => ir(i)} aria-current={ativo(i) ? "page" : undefined}>{conteudo(i)}</button>
+      : <Link key={i.label} to={i.tab === "dashboard" ? "/" : `/?tab=${i.tab}`} className={cls(false)} onClick={onItem}>{conteudo(i)}</Link>;
 
   return NAV_ITEMS.map((item) => {
     if (!item.children) return render(item);
@@ -47,11 +50,11 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
     return (
       <DropdownMenu key={item.label}>
         <DropdownMenuTrigger className={cls(item.children.some(ativo))}>
-          {item.label}<ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+          {conteudo(item)}<ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-60">
+        <DropdownMenuContent align="start" className="w-64 rounded-xl p-1.5">
           {item.children.map((c) => (
-            <DropdownMenuItem key={c.label} asChild className="min-h-[40px] cursor-pointer">
+            <DropdownMenuItem key={c.label} asChild className="min-h-[42px] cursor-pointer rounded-lg">
               {c.to ? <Link to={c.to}>{c.label}</Link> : <button type="button" className="w-full" onClick={() => ir(c)}>{c.label}</button>}
             </DropdownMenuItem>
           ))}
