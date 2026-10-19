@@ -5,7 +5,7 @@ import { CODIGOS, codigoDaEscala } from "@/lib/codigosEscala";
 export default function GradeCelula({ escala, fimDeSemana, canEdit, onEscolher }) {
   const cod = escala ? codigoDaEscala(escala) : null;
   const classe = cod && CODIGOS[cod] ? CODIGOS[cod].classe : cod ? "bg-gray-100 text-gray-700 border-gray-300" : "";
-  const base = `w-9 h-9 rounded-md border text-xs font-bold flex items-center justify-center ${classe || (fimDeSemana ? "bg-gray-200 border-gray-300" : "bg-white border-gray-200")}`;
+  const base = `w-7 h-7 md:w-9 md:h-9 rounded md:rounded-md border text-[10px] md:text-xs leading-none font-bold flex items-center justify-center ${classe || (fimDeSemana ? "bg-gray-200 border-gray-300" : "bg-white border-gray-200")}`;
   const titulo = escala ? `${escala.hora_entrada} - ${escala.hora_saida}` : "Sem escala";
 
   if (!canEdit) return <div className={base} title={titulo}>{cod}</div>;
