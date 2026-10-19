@@ -1,7 +1,7 @@
 import React from "react";
 import { Car } from "lucide-react";
 
-export const TURNOS = { manha: "Manhã", tarde: "Tarde", noite: "Noite", plantao_12h: "Plantão 12h", plantao_24h: "Plantão 24h" };
+export const TURNOS = { manha: "Manhã", tarde: "Tarde", manha_tarde: "Manhã e Tarde", noite: "Noite", plantao_12h: "Plantão 12h", plantao_24h: "Plantão 24h" };
 
 const Linha = ({ cls, children }) => (
   <span className={`block truncate rounded px-1.5 py-0.5 text-[11px] font-medium ${cls}`}>{children}</span>

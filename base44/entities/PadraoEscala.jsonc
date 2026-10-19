@@ -36,11 +36,20 @@
       "type": "string",
       "description": "Hor\u00e1rio padr\u00e3o de sa\u00edda"
     },
+    "intervalo_inicio": {
+      "type": "string",
+      "description": "In\u00edcio do intervalo (HH:MM)"
+    },
+    "intervalo_fim": {
+      "type": "string",
+      "description": "Fim do intervalo (HH:MM)"
+    },
     "turno": {
       "type": "string",
       "enum": [
         "manha",
         "tarde",
+        "manha_tarde",
         "noite",
         "plantao_12h",
         "plantao_24h"

@@ -23,6 +23,7 @@
       "enum": [
         "manha",
         "tarde",
+        "manha_tarde",
         "noite",
         "plantao_24h"
       ],
@@ -35,6 +36,14 @@
     "hora_saida": {
       "type": "string",
       "description": "Formato HH:MM"
+    },
+    "intervalo_inicio": {
+      "type": "string",
+      "description": "In\u00edcio do intervalo (HH:MM)"
+    },
+    "intervalo_fim": {
+      "type": "string",
+      "description": "Fim do intervalo (HH:MM)"
     },
     "unidade_id": {
       "type": "string",

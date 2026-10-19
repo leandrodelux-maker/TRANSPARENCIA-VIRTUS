@@ -22,9 +22,17 @@ export default function CriarEscalasMensais() {
   const [diasSelecionados, setDiasSelecionados] = useState([]);
   const [horarioPadrao, setHorarioPadrao] = useState({
     hora_entrada: "07:00",
-    hora_saida: "13:00",
-    turno: "manha"
+    hora_saida: "17:00",
+    intervalo_inicio: "11:00",
+    intervalo_fim: "13:00",
+    turno: "manha_tarde"
   });
+
+  const HORARIOS_TURNO = {
+    manha: { hora_entrada: "07:00", hora_saida: "11:00", intervalo_inicio: "", intervalo_fim: "" },
+    tarde: { hora_entrada: "13:00", hora_saida: "17:00", intervalo_inicio: "", intervalo_fim: "" },
+    manha_tarde: { hora_entrada: "07:00", hora_saida: "17:00", intervalo_inicio: "11:00", intervalo_fim: "13:00" },
+  };
   
   const [padraoSelecionado, setPadraoSelecionado] = useState("");
   const [modoDistribuicao, setModoDistribuicao] = useState("fixo");
@@ -127,6 +135,8 @@ export default function CriarEscalasMensais() {
     setHorarioPadrao({
       hora_entrada: padrao.horario_entrada,
       hora_saida: padrao.horario_saida,
+      intervalo_inicio: padrao.intervalo_inicio || "",
+      intervalo_fim: padrao.intervalo_fim || "",
       turno: padrao.turno
     });
     setModoDistribuicao(padrao.modo_distribuicao);
@@ -255,6 +265,8 @@ export default function CriarEscalasMensais() {
         dias_semana: diasSemana,
         horario_entrada: horarioPadrao.hora_entrada,
         horario_saida: horarioPadrao.hora_saida,
+        intervalo_inicio: horarioPadrao.intervalo_inicio,
+        intervalo_fim: horarioPadrao.intervalo_fim,
         turno: horarioPadrao.turno,
         unidade_id: tipoEscala === "saude" ? formDataSaude.unidade_id : formDataMotorista.unidade_id,
         categoria: tipoEscala === "saude" ? formDataSaude.categoria : undefined,
@@ -543,9 +555,10 @@ export default function CriarEscalasMensais() {
             <div className="grid grid-cols-3 gap-4">
               <div>
                 <Label>Turno</Label>
-                <Select value={horarioPadrao.turno} onValueChange={(value) => setHorarioPadrao({ ...horarioPadrao, turno: value })}>
+                <Select value={horarioPadrao.turno} onValueChange={(value) => setHorarioPadrao({ ...horarioPadrao, ...(HORARIOS_TURNO[value] || { intervalo_inicio: "", intervalo_fim: "" }), turno: value })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="manha_tarde">Manhã e Tarde (com intervalo)</SelectItem>
                     <SelectItem value="manha">Manhã</SelectItem>
                     <SelectItem value="tarde">Tarde</SelectItem>
                     <SelectItem value="noite">Noite</SelectItem>
@@ -563,6 +576,19 @@ export default function CriarEscalasMensais() {
                 <Input type="time" value={horarioPadrao.hora_saida} onChange={(e) => setHorarioPadrao({ ...horarioPadrao, hora_saida: e.target.value })} />
               </div>
             </div>
+            {horarioPadrao.turno === "manha_tarde" && (
+              <div className="grid grid-cols-3 gap-4 mt-4">
+                <div className="flex items-end text-sm text-gray-500 pb-2">Intervalo (almoço)</div>
+                <div>
+                  <Label>Saída para intervalo</Label>
+                  <Input type="time" value={horarioPadrao.intervalo_inicio} onChange={(e) => setHorarioPadrao({ ...horarioPadrao, intervalo_inicio: e.target.value })} />
+                </div>
+                <div>
+                  <Label>Retorno do intervalo</Label>
+                  <Input type="time" value={horarioPadrao.intervalo_fim} onChange={(e) => setHorarioPadrao({ ...horarioPadrao, intervalo_fim: e.target.value })} />
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="border-t pt-4">
