@@ -25,6 +25,7 @@ import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguraca
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 import AdminOuvidoria from "../components/admin/AdminOuvidoria";
 import AdminPaginas from "../components/admin/AdminPaginas";
+import CalendarioIntegrado from "../components/admin/calendario/CalendarioIntegrado";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 
 export default function Admin() {
@@ -217,6 +218,18 @@ export default function Admin() {
                 >
                   <FileText className="w-4 h-4" />
                   <span className="hidden sm:inline">Relatórios</span>
+                </button>
+              )}
+
+              {(hasAccess("escalas") || hasAccess("viagens")) && (
+                <button
+                  onClick={() => setActiveTab("calendario")}
+                  className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors shrink-0 ${
+                    activeTab === "calendario" ? "bg-institucional text-white font-medium shadow-md" : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
+                  }`}
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span className="hidden sm:inline">Calendário</span>
                 </button>
               )}
 
@@ -425,6 +438,12 @@ export default function Admin() {
           {hasAccess("viagens") && (
             <TabsContent value="viagens">
               <AdminViagens canEdit={canEdit()} />
+            </TabsContent>
+          )}
+
+          {(hasAccess("escalas") || hasAccess("viagens")) && (
+            <TabsContent value="calendario">
+              <CalendarioIntegrado />
             </TabsContent>
           )}
 
