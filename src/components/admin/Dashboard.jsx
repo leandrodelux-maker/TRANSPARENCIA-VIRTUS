@@ -9,6 +9,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { startOfMonth, endOfMonth, startOfYear, endOfYear, isWithinInterval, differenceInDays } from "date-fns";
 import StatCard from "./ui/StatCard";
+import GraficoEstoqueCritico from "./dashboard/GraficoEstoqueCritico";
+import GraficoAtendimentosMensais from "./dashboard/GraficoAtendimentosMensais";
 
 const CHART_COLORS = ["#16a34a", "#3b82f6", "#8b5cf6", "#f59e0b", "#ef4444", "#14b8a6", "#6366f1", "#94a3b8"];
 
@@ -260,6 +262,12 @@ export default function Dashboard() {
             </ResponsiveContainer>
           </CardContent>
         </Card>
+      </div>
+
+      {/* Medicamentos e Atendimentos */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <GraficoEstoqueCritico />
+        <GraficoAtendimentosMensais />
       </div>
 
       {/* Status Cards */}
