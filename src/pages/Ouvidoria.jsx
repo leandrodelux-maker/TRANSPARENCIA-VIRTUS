@@ -175,7 +175,7 @@ export default function Ouvidoria() {
       <PortalHeader config={config} breadcrumb={breadcrumb} />
 
       {/* Page hero */}
-      <div className="bg-gradient-to-r from-green-700 to-teal-600 text-white">
+      <div className="bg-portal-hero text-white border-b-4 border-amber-400">
         <div className="max-w-7xl mx-auto px-4 py-10">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">Ouvidoria</h1>
           <p className="opacity-90 max-w-2xl">
@@ -189,7 +189,7 @@ export default function Ouvidoria() {
           <Card className="lg:col-span-2 border-gray-100 shadow-sm">
             <CardContent className="p-6">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-2 mb-6">
+                <TabsList className="grid w-full grid-cols-2 mb-6 h-12 rounded-xl [&>button]:rounded-lg [&>button[data-state=active]]:bg-institucional [&>button[data-state=active]]:text-white">
                   <TabsTrigger value="nova">Nova Manifestação</TabsTrigger>
                   <TabsTrigger value="consultar">Consultar Protocolo</TabsTrigger>
                 </TabsList>
@@ -199,7 +199,7 @@ export default function Ouvidoria() {
                     <div className="text-center py-12 space-y-6">
                       <div className="flex justify-center">
                         <div className="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center">
-                          <CheckCircle2 className="w-12 h-12 text-green-600" />
+                          <CheckCircle2 className="w-12 h-12 text-institucional" />
                         </div>
                       </div>
                       
@@ -228,7 +228,7 @@ export default function Ouvidoria() {
                       </div>
 
                       <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
-                        <Button onClick={() => setShowSuccess(false)} className="bg-green-700 hover:bg-green-800 w-full sm:w-auto">
+                        <Button onClick={() => setShowSuccess(false)} className="bg-institucional hover:opacity-90 text-white w-full sm:w-auto">
                           <Send className="w-4 h-4 mr-2" />
                           Enviar nova mensagem
                         </Button>
@@ -338,7 +338,7 @@ export default function Ouvidoria() {
                       </div>
                     </div>
 
-                    <Button type="submit" className="w-full bg-green-700 hover:bg-green-800" disabled={criarManifestacaoMutation.isPending}>
+                    <Button type="submit" className="w-full bg-institucional hover:opacity-90 text-white" disabled={criarManifestacaoMutation.isPending}>
                       <Send className="w-4 h-4 mr-2" />
                       {criarManifestacaoMutation.isPending ? "Enviando..." : "Enviar Manifestação"}
                     </Button>
@@ -411,7 +411,7 @@ export default function Ouvidoria() {
             <Card className="border-gray-100 shadow-sm">
               <CardHeader>
                 <CardTitle className="text-lg flex items-center gap-2">
-                  <Phone className="w-5 h-5 text-green-600" />
+                  <Phone className="w-5 h-5 text-institucional" />
                   Contatos
                 </CardTitle>
               </CardHeader>
@@ -432,7 +432,7 @@ export default function Ouvidoria() {
                   <div>
                     <div className="text-sm font-semibold text-gray-600 mb-1">E-mail</div>
                     <div className="text-sm flex items-center gap-2">
-                      <Mail className="w-4 h-4 text-green-600" />
+                      <Mail className="w-4 h-4 text-institucional" />
                       {config.contato_email_ouvidoria}
                     </div>
                   </div>
@@ -441,7 +441,7 @@ export default function Ouvidoria() {
                   <div>
                     <div className="text-sm font-semibold text-gray-600 mb-1">Endereço</div>
                     <div className="text-sm flex items-start gap-2">
-                      <MapPin className="w-4 h-4 text-green-600 mt-1" />
+                      <MapPin className="w-4 h-4 text-institucional mt-1" />
                       <div>
                         {config.contato_endereco && <>{config.contato_endereco}<br /></>}
                         {config.contato_cidade}
@@ -453,7 +453,7 @@ export default function Ouvidoria() {
             </Card>
 
             {config.contato_horario_atendimento && (
-              <Card className="bg-green-50 border-green-200">
+              <Card className="bg-institucional-soft border-teal-100">
                 <CardHeader>
                   <CardTitle className="text-sm">Horário de Atendimento</CardTitle>
                 </CardHeader>

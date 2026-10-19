@@ -53,7 +53,7 @@ export default function PaginaDinamica() {
 
       {slug && isLoading && (
         <div className="flex-1 max-w-3xl mx-auto px-4 py-20 text-center">
-          <div className="w-8 h-8 border-4 border-gray-200 border-t-green-600 rounded-full animate-spin mx-auto"></div>
+          <div className="w-8 h-8 border-4 border-gray-200 border-t-teal-700 rounded-full animate-spin mx-auto"></div>
           <p className="text-gray-500 mt-4">Carregando...</p>
         </div>
       )}
@@ -68,7 +68,7 @@ export default function PaginaDinamica() {
 
       {slug && !isLoading && pagina && (
         <>
-          <div className="bg-gradient-to-r from-green-700 to-teal-600 text-white">
+          <div className="bg-portal-hero text-white border-b-4 border-amber-400">
             <div className="max-w-5xl mx-auto px-4 py-10">
               <h1 className="text-2xl md:text-3xl font-bold mb-2">{pagina.titulo}</h1>
               {pagina.meta_descricao && (

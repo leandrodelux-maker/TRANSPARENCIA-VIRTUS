@@ -31,7 +31,7 @@ export default function Acessibilidade() {
       <PortalHeader config={config} breadcrumb={breadcrumb} />
 
       {/* Page hero */}
-      <div className="bg-gradient-to-r from-green-700 to-teal-600 text-white">
+      <div className="bg-portal-hero text-white border-b-4 border-amber-400">
         <div className="max-w-7xl mx-auto px-4 py-10">
           <h1 className="text-2xl md:text-3xl font-bold mb-2">Acessibilidade</h1>
           <p className="opacity-90 max-w-2xl">
@@ -45,7 +45,7 @@ export default function Acessibilidade() {
           <Card className="border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <Eye className="w-6 h-6 text-green-700" />
+                <Eye className="w-6 h-6 text-institucional" />
                 Compromisso com a Acessibilidade
               </CardTitle>
             </CardHeader>
@@ -64,7 +64,7 @@ export default function Acessibilidade() {
           <Card className="border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <Keyboard className="w-6 h-6 text-green-700" />
+                <Keyboard className="w-6 h-6 text-institucional" />
                 Recursos de Navegação
               </CardTitle>
             </CardHeader>
@@ -106,7 +106,7 @@ export default function Acessibilidade() {
           <Card className="border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <FileText className="w-6 h-6 text-green-700" />
+                <FileText className="w-6 h-6 text-institucional" />
                 Padrões e Diretrizes
               </CardTitle>
             </CardHeader>
@@ -124,7 +124,7 @@ export default function Acessibilidade() {
           <Card className="border-gray-100 shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-3">
-                <Phone className="w-6 h-6 text-green-700" />
+                <Phone className="w-6 h-6 text-institucional" />
                 Entre em Contato
               </CardTitle>
             </CardHeader>
@@ -135,8 +135,8 @@ export default function Acessibilidade() {
               </p>
               <div className="grid sm:grid-cols-2 gap-4 mt-4">
                 {config.contato_email_acessibilidade && (
-                  <div className="flex items-start gap-3 p-4 bg-green-50 rounded-xl">
-                    <Mail className="w-5 h-5 text-green-700 mt-1" />
+                  <div className="flex items-start gap-3 p-4 bg-institucional-soft rounded-xl">
+                    <Mail className="w-5 h-5 text-institucional mt-1" />
                     <div>
                       <p className="font-semibold">E-mail</p>
                       <p className="text-sm">{config.contato_email_acessibilidade}</p>
@@ -144,8 +144,8 @@ export default function Acessibilidade() {
                   </div>
                 )}
                 {config.contato_telefone_principal && (
-                  <div className="flex items-start gap-3 p-4 bg-green-50 rounded-xl">
-                    <Phone className="w-5 h-5 text-green-700 mt-1" />
+                  <div className="flex items-start gap-3 p-4 bg-institucional-soft rounded-xl">
+                    <Phone className="w-5 h-5 text-institucional mt-1" />
                     <div>
                       <p className="font-semibold">Telefone</p>
                       <p className="text-sm">{config.contato_telefone_principal}</p>
