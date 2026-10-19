@@ -47,10 +47,18 @@ const contratoCores = {
   estagiario: "purple",
 };
 
+const SITUACOES = {
+  ativo: { label: "Ativo", status: "success" },
+  licenca: { label: "De licença", status: "warning" },
+  inativo: { label: "Inativo", status: "neutral" },
+};
+const situacaoDe = (f) => f.situacao || (f.ativo === false ? "inativo" : "ativo");
+
 export default function AdminFuncionarios({ canEdit }) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [search, setSearch] = useState("");
+  const [filtroSituacao, setFiltroSituacao] = useState("todos");
   const [formData, setFormData] = useState({
     nome_completo: "",
     setor: "administrativo",
@@ -162,6 +170,8 @@ export default function AdminFuncionarios({ canEdit }) {
   };
 
   const filteredItems = items.filter(item =>
+    (filtroSituacao === "todos" || situacaoDe(item) === filtroSituacao)
+  ).filter(item =>
     !search ||
     item.nome_completo?.toLowerCase().includes(search.toLowerCase()) ||
     item.cargo?.toLowerCase().includes(search.toLowerCase()) ||
@@ -180,6 +190,13 @@ export default function AdminFuncionarios({ canEdit }) {
             className="pl-9 w-56"
           />
         </div>
+        <Select value={filtroSituacao} onValueChange={setFiltroSituacao}>
+          <SelectTrigger className="w-40" aria-label="Filtrar situação"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todas situações</SelectItem>
+            {Object.entries(SITUACOES).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
         <ExportarFuncionariosPDFPremium />
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
@@ -248,6 +265,17 @@ export default function AdminFuncionarios({ canEdit }) {
                       </SelectContent>
                     </Select>
                   </FormField>
+                  <FormField label="Situação">
+                    <Select value={situacaoDe(formData)} onValueChange={(s) => setFormData({ ...formData, situacao: s, ativo: s === "ativo" })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>{Object.entries(SITUACOES).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
+                    </Select>
+                  </FormField>
+                  {situacaoDe(formData) !== "ativo" && (
+                    <FormField label="Motivo / período">
+                      <Input value={formData.situacao_observacao || ""} onChange={(e) => setFormData({ ...formData, situacao_observacao: e.target.value })} placeholder="Ex: Licença maternidade até 15/01/2027" />
+                    </FormField>
+                  )}
                 </FormSection>
 
                 <div className="flex justify-end gap-3 pt-4 border-t">
@@ -292,13 +320,17 @@ export default function AdminFuncionarios({ canEdit }) {
                     </StatusBadge>
                   </TableCell>
                   <TableCell>
-                    <StatusBadge status={item.ativo ? "success" : "neutral"}>
-                      {item.ativo ? "Ativo" : "Inativo"}
-                    </StatusBadge>
+                    {(() => { const s = situacaoDe(item); return (
+                      <StatusBadge status={SITUACOES[s].status}><span title={item.situacao_observacao || ""}>{SITUACOES[s].label}</span></StatusBadge>
+                    ); })()}
                   </TableCell>
                   {canEdit && (
                     <TableCell>
                       <div className="flex gap-1 justify-end">
+                        <Select value={situacaoDe(item)} onValueChange={(s) => updateMutation.mutate({ id: item.id, data: { ...item, situacao: s, ativo: s === "ativo" } })}>
+                          <SelectTrigger className="h-9 w-32" aria-label="Alterar situação"><SelectValue /></SelectTrigger>
+                          <SelectContent>{Object.entries(SITUACOES).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
+                        </Select>
                         <Button size="icon" variant="ghost" onClick={() => handleEdit(item)}><Pencil className="w-4 h-4" /></Button>
                         <Button size="icon" variant="ghost" onClick={() => { if (confirm("Deseja excluir?")) deleteMutation.mutate(item.id); }}><Trash2 className="w-4 h-4 text-red-500" /></Button>
                       </div>
