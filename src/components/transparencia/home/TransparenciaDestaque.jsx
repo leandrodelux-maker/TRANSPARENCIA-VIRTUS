@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Users, Calendar, Building2, Car, Pill, MessageSquare, Accessibility, Info } from "lucide-react";
+import { Users, Calendar, Building2, Car, Pill, MessageSquare, Accessibility, Info, Clock } from "lucide-react";
 
 const ITENS = [
   { tab: "funcionarios", icon: Users, titulo: "Profissionais", desc: "Quadro de servidores por unidade e categoria." },
@@ -10,6 +10,7 @@ const ITENS = [
   { tab: "medicamentos", icon: Pill, titulo: "Medicamentos", desc: "Estoque da Farmácia Básica (Lei 14.654/2023)." },
   { to: "/Ouvidoria", icon: MessageSquare, titulo: "Acesso à Informação", desc: "Pedidos de informação e manifestações (Lei 12.527/2011)." },
   { to: "/Acessibilidade", icon: Accessibility, titulo: "Acessibilidade", desc: "Recursos e compromisso de acessibilidade." },
+  { to: "/PontoEletronico", icon: Clock, titulo: "Ponto Eletrônico", desc: "Jornada e frequência dos servidores." },
 ];
 
 export default function TransparenciaDestaque({ onNavigate }) {
