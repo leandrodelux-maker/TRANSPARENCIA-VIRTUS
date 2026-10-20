@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Clock, MapPin, ChevronDown } from "lucide-react";
+import { Clock, MapPin, ChevronDown, Moon } from "lucide-react";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { TURNOS, CATEGORIA_CORES, viraDia } from "@/lib/escalas";
@@ -7,8 +7,10 @@ import { TURNOS, CATEGORIA_CORES, viraDia } from "@/lib/escalas";
 export default function EscalaCard({ escala: e, compacto = false, mostrarUnidade = true }) {
   const [aberto, setAberto] = useState(false);
   const atualizado = e.updated_date || e.created_date;
+  const plantao = viraDia(e) || String(e.turno || "").startsWith("plantao") || e.turno === "noite";
   return (
-    <div className="bg-white border border-gray-200 rounded-xl">
+    <div className={`rounded-xl border ${plantao ? "bg-indigo-50/60 border-indigo-200 border-l-4 border-l-indigo-500" : "bg-white border-gray-200"}`}>
+      {plantao && <div className="px-3 pt-2 -mb-1"><span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-bold uppercase tracking-wide"><Moon className="w-3 h-3" aria-hidden="true" />Plantão</span></div>}
       <button
         type="button"
         onClick={() => setAberto(!aberto)}
