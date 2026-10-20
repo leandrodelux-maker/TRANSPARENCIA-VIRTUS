@@ -8,6 +8,8 @@
         "documentos",
         "portarias",
         "planos",
+        "normas",
+        "projetos",
         "conselho"
       ],
       "description": "Categoria do documento"

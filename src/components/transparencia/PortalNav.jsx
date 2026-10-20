@@ -13,6 +13,8 @@ export const NAV_ITEMS = [
     { label: "Documentos", tab: "documentos" },
     { label: "Portarias", tab: "portarias" },
     { label: "Planos de Saúde", tab: "planos" },
+    { label: "Normas e POPs", tab: "normas" },
+    { label: "Projetos", tab: "projetos" },
     { label: "Conselho de Saúde", tab: "conselho" },
     { label: "Frota de veículos", tab: "frota" },
     { label: "Informações por assunto", tab: "dashboard", hash: "transparencia" },
