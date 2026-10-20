@@ -25,6 +25,7 @@ import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguraca
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 import AdminOuvidoria from "../components/admin/AdminOuvidoria";
 import AdminPaginas from "../components/admin/AdminPaginas";
+import AdminDocumentos from "@/components/admin/AdminDocumentos";
 import CalendarioIntegrado from "../components/admin/calendario/CalendarioIntegrado";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 
@@ -375,7 +376,7 @@ export default function Admin() {
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <button className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
-                      ["usuarios", "perfis", "auditoria", "config-transparencia", "paginas"].includes(activeTab)
+                      ["usuarios", "perfis", "auditoria", "config-transparencia", "paginas", "documentos"].includes(activeTab)
                         ? "bg-institucional text-white font-medium shadow-md"
                         : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
                     }`}>
@@ -404,6 +405,10 @@ export default function Admin() {
                     <DropdownMenuItem onClick={() => setActiveTab("paginas")}>
                       <FileText className="w-4 h-4 mr-2" />
                       Páginas CMS
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => setActiveTab("documentos")}>
+                      <FileText className="w-4 h-4 mr-2" />
+                      Documentos e Publicações
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -475,6 +480,9 @@ export default function Admin() {
               </TabsContent>
               <TabsContent value="paginas">
                 <AdminPaginas canEdit={true} />
+              </TabsContent>
+              <TabsContent value="documentos">
+                <AdminDocumentos />
               </TabsContent>
             </>
           )}

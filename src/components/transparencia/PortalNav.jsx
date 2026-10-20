@@ -10,6 +10,10 @@ export const NAV_ITEMS = [
   { label: "Profissionais", tab: "funcionarios", icon: Users },
   { label: "Medicamentos", tab: "medicamentos", icon: Pill },
   { label: "Transparência", icon: FileBarChart, children: [
+    { label: "Documentos", tab: "documentos" },
+    { label: "Portarias", tab: "portarias" },
+    { label: "Planos de Saúde", tab: "planos" },
+    { label: "Conselho de Saúde", tab: "conselho" },
     { label: "Frota de veículos", tab: "frota" },
     { label: "Informações por assunto", tab: "dashboard", hash: "transparencia" },
     { label: "Acesso à Informação", to: "/Ouvidoria" },

@@ -1,0 +1,65 @@
+{
+  "name": "DocumentoPublico",
+  "type": "object",
+  "properties": {
+    "categoria": {
+      "type": "string",
+      "enum": [
+        "documentos",
+        "portarias",
+        "planos",
+        "conselho"
+      ],
+      "description": "Categoria do documento"
+    },
+    "titulo": {
+      "type": "string",
+      "description": "T\u00edtulo do documento"
+    },
+    "numero": {
+      "type": "string",
+      "description": "N\u00famero (ex: Portaria n\u00ba 012/2026)"
+    },
+    "descricao": {
+      "type": "string",
+      "description": "Resumo / ementa"
+    },
+    "data_publicacao": {
+      "type": "string",
+      "format": "date"
+    },
+    "arquivo_url": {
+      "type": "string",
+      "description": "URL do arquivo (PDF)"
+    },
+    "arquivo_nome": {
+      "type": "string"
+    },
+    "publicado": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "categoria",
+    "titulo"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
