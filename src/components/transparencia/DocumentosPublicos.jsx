@@ -5,6 +5,7 @@ import { format, parseISO } from "date-fns";
 import { FileText, Download, Search, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { CATEGORIAS_DOC } from "@/lib/documentos";
+import VisualizarDocumento from "./VisualizarDocumento";
 
 export default function DocumentosPublicos({ categoria, onNavigate }) {
   const [busca, setBusca] = useState("");
@@ -50,6 +51,7 @@ export default function DocumentosPublicos({ categoria, onNavigate }) {
                 <p className="text-xs text-gray-500 mt-0.5">{[d.numero, d.data_publicacao && `Publicado em ${format(parseISO(d.data_publicacao), "dd/MM/yyyy")}`].filter(Boolean).join(" · ")}</p>
                 {d.descricao && <p className="text-sm text-gray-600 mt-1.5">{d.descricao}</p>}
               </div>
+              {d.arquivo_url && <VisualizarDocumento doc={d} />}
               {d.arquivo_url && (
                 <a href={d.arquivo_url} target="_blank" rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-institucional text-white text-sm font-medium shrink-0">

@@ -4,6 +4,7 @@ import { base44 } from "@/api/base44Client";
 import { format, parseISO } from "date-fns";
 import { FileText, Download, Loader2 } from "lucide-react";
 import { SUBCATEGORIAS_CONSELHO } from "@/lib/documentos";
+import VisualizarDocumento from "@/components/transparencia/VisualizarDocumento";
 
 export default function ConselhoDocumentos() {
   const [sub, setSub] = useState("atas");
@@ -32,6 +33,7 @@ export default function ConselhoDocumentos() {
                   {d.descricao && <p className="text-sm text-gray-600">{d.descricao}</p>}
                   {d.data_publicacao && <p className="text-xs text-gray-400">{format(parseISO(d.data_publicacao), "dd/MM/yyyy")}</p>}
                 </div>
+                {d.arquivo_url && <VisualizarDocumento doc={d} />}
                 {d.arquivo_url && <a href={d.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg bg-institucional text-white text-sm"><Download className="w-4 h-4" />Baixar</a>}
               </div>
             ))}
