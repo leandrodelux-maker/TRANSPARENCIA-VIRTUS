@@ -14,6 +14,7 @@ import EscalasDinamicas from "@/components/transparencia/escalas/EscalasDinamica
 import MedicamentosEmbed from "@/components/transparencia/MedicamentosEmbed";
 import DocumentosPublicos from "@/components/transparencia/DocumentosPublicos";
 import { CATEGORIAS_DOC } from "@/lib/documentos";
+import ConselhoPublico from "@/components/transparencia/conselho/ConselhoPublico";
 
 const TAB_LABELS = {
   dashboard: "Início",
@@ -97,7 +98,8 @@ export default function Transparencia() {
         {activeTab === "frota" && <FrotaPublica />}
         {activeTab === "escalas" && <EscalasDinamicas />}
         {activeTab === "medicamentos" && <MedicamentosEmbed />}
-        {CATEGORIAS_DOC[activeTab] && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
+        {activeTab === "conselho" && <ConselhoPublico />}
+        {CATEGORIAS_DOC[activeTab] && activeTab !== "conselho" && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
       </main>
 
       <div className="print:hidden"><Footer config={config} /></div>

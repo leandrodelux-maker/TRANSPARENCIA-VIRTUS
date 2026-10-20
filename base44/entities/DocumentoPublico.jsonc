@@ -12,6 +12,18 @@
       ],
       "description": "Categoria do documento"
     },
+    "subcategoria": {
+      "type": "string",
+      "enum": [
+        "atas",
+        "resolucoes",
+        "regimento",
+        "convocacoes",
+        "conferencias",
+        "outros"
+      ],
+      "description": "Tipo de documento do Conselho de Sa\u00fade"
+    },
     "titulo": {
       "type": "string",
       "description": "T\u00edtulo do documento"

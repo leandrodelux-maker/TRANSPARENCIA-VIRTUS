@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2, Upload } from "lucide-react";
-import { CATEGORIAS_DOC } from "@/lib/documentos";
+import { CATEGORIAS_DOC, SUBCATEGORIAS_CONSELHO } from "@/lib/documentos";
 
 export default function DocumentoForm({ inicial, onSalvar, onCancelar }) {
   const [f, setF] = useState(inicial || { categoria: "documentos", titulo: "", publicado: true });
@@ -20,12 +20,19 @@ export default function DocumentoForm({ inicial, onSalvar, onCancelar }) {
   };
 
   return (
-    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSalvar(f); }}>
+    <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); onSalvar(f.categoria === "conselho" ? { ...f, subcategoria: f.subcategoria || "atas" } : f); }}>
       <div><Label>Categoria</Label>
         <select value={f.categoria} onChange={(e) => set("categoria", e.target.value)} className="w-full h-10 border rounded-md px-3 text-sm">
           {Object.entries(CATEGORIAS_DOC).map(([k, c]) => <option key={k} value={k}>{c.label}</option>)}
         </select>
       </div>
+      {f.categoria === "conselho" && (
+        <div><Label>Tipo de documento do Conselho</Label>
+          <select value={f.subcategoria || "atas"} onChange={(e) => set("subcategoria", e.target.value)} className="w-full h-10 border rounded-md px-3 text-sm">
+            {Object.entries(SUBCATEGORIAS_CONSELHO).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </div>
+      )}
       <div><Label>Título *</Label><Input required value={f.titulo} onChange={(e) => set("titulo", e.target.value)} /></div>
       <div className="grid grid-cols-2 gap-3">
         <div><Label>Número</Label><Input value={f.numero || ""} onChange={(e) => set("numero", e.target.value)} placeholder="Ex: 012/2026" /></div>

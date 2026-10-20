@@ -1,0 +1,51 @@
+{
+  "name": "ConselhoSaudeInfo",
+  "type": "object",
+  "properties": {
+    "sobre": {
+      "type": "string",
+      "description": "Apresenta\u00e7\u00e3o do Conselho"
+    },
+    "lei_criacao": {
+      "type": "string"
+    },
+    "endereco": {
+      "type": "string"
+    },
+    "telefone": {
+      "type": "string"
+    },
+    "whatsapp": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "horario_atendimento": {
+      "type": "string"
+    },
+    "reunioes": {
+      "type": "string",
+      "description": "Periodicidade/local das reuni\u00f5es ordin\u00e1rias"
+    }
+  },
+  "required": [],
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
