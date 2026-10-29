@@ -1,6 +1,6 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, Home, Building2, CalendarClock, Users, Pill, FileBarChart, MessageSquare } from "lucide-react";
+import { ChevronDown, Home, Building2, CalendarClock, Users, Pill, FileBarChart, MessageSquare, ShieldCheck } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export const NAV_ITEMS = [
@@ -9,6 +9,7 @@ export const NAV_ITEMS = [
   { label: "Escalas e Plantões", tab: "escalas", icon: CalendarClock },
   { label: "Profissionais", tab: "funcionarios", icon: Users },
   { label: "Medicamentos", tab: "medicamentos", icon: Pill },
+  { label: "Vigilância Sanitária", href: "https://visa.virtusgov.com.br/", icon: ShieldCheck },
   { label: "Transparência", icon: FileBarChart, children: [
     { label: "Documentos", tab: "documentos" },
     { label: "Portarias", tab: "portarias" },
@@ -39,7 +40,9 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
     onItem?.();
   };
   const conteudo = (i) => <>{i.icon && <i.icon className="w-4 h-4" aria-hidden="true" />}{i.label}</>;
-  const render = (i) => i.to
+  const render = (i) => i.href
+    ? <a key={i.label} href={i.href} target="_blank" rel="noopener noreferrer" className={cls(false)} onClick={onItem}>{conteudo(i)}</a>
+    : i.to
     ? <Link key={i.label} to={i.to} className={cls(ativo(i))} onClick={onItem}>{conteudo(i)}</Link>
     : onNavigate
       ? <button key={i.label} type="button" className={cls(ativo(i))} onClick={() => ir(i)} aria-current={ativo(i) ? "page" : undefined}>{conteudo(i)}</button>
