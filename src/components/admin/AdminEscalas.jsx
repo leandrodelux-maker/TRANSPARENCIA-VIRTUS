@@ -26,7 +26,6 @@ const turnoConfig = {
 import { format } from "date-fns";
 import CriarEscalasMensais from "./CriarEscalasMensais";
 import GradeEscalaMensal from "./grade/GradeEscalaMensal";
-import GradeDemaisFuncionarios from "./grade/GradeDemaisFuncionarios";
 import ExportarEscalasPDF from "./ExportarEscalasPDF";
 import ExportarEscalasPDFPremium from "./ExportarEscalasPDFPremium";
 import ExportarEscalasPortal from "./ExportarEscalasPortal";
@@ -506,12 +505,7 @@ export default function AdminEscalas({ canEdit }) {
           <TabsTrigger value="grade">Grade Mensal</TabsTrigger>
           <TabsTrigger value="saude">Profissionais de Saúde</TabsTrigger>
           <TabsTrigger value="motorista">Motoristas/Guardas</TabsTrigger>
-          <TabsTrigger value="demais">Demais Funcionários</TabsTrigger>
         </TabsList>
-
-        <TabsContent value="demais">
-          <GradeDemaisFuncionarios funcionarios={funcionarios} canEdit={canEdit} />
-        </TabsContent>
 
         <TabsContent value="grade">
           <GradeEscalaMensal escalas={escalasSaude} funcionarios={funcionarios} unidades={unidades} canEdit={canEdit} />
