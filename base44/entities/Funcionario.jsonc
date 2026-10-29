@@ -38,6 +38,16 @@
       "type": "number",
       "description": "Horas semanais"
     },
+    "regime_jornada": {
+      "type": "string",
+      "enum": [
+        "40h",
+        "30h",
+        "20h_diario",
+        "20h_2dias"
+      ],
+      "description": "Como a carga hor\u00e1ria \u00e9 distribu\u00edda na semana"
+    },
     "tipo_contrato": {
       "type": "string",
       "enum": [

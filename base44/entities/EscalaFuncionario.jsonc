@@ -1,0 +1,91 @@
+{
+  "name": "EscalaFuncionario",
+  "type": "object",
+  "properties": {
+    "funcionario_id": {
+      "type": "string"
+    },
+    "data": {
+      "type": "string",
+      "format": "date"
+    },
+    "codigo": {
+      "type": "string",
+      "enum": [
+        "D",
+        "6H",
+        "M",
+        "T"
+      ],
+      "description": "C\u00f3digo do turno"
+    },
+    "hora_entrada": {
+      "type": "string"
+    },
+    "hora_saida": {
+      "type": "string"
+    },
+    "intervalo_inicio": {
+      "type": "string"
+    },
+    "intervalo_fim": {
+      "type": "string"
+    },
+    "unidade_id": {
+      "type": "string"
+    },
+    "observacoes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "funcionario_id",
+    "data",
+    "codigo"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "update": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        },
+        {
+          "user_condition": {
+            "role": "user"
+          }
+        }
+      ]
+    }
+  }
+}

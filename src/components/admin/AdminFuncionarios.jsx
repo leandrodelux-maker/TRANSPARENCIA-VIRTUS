@@ -1,3 +1,4 @@
+import { JORNADAS, jornadaDe } from "@/lib/jornadas";
 import React, { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -251,8 +252,11 @@ export default function AdminFuncionarios({ canEdit }) {
                       </SelectContent>
                     </Select>
                   </FormField>
-                  <FormField label="Carga Horária Semanal" required hint="Horas por semana">
-                    <Input type="number" value={formData.carga_horaria_semanal} onChange={(e) => setFormData({ ...formData, carga_horaria_semanal: Number(e.target.value) })} required />
+                  <FormField label="Jornada Semanal" required>
+                    <Select value={jornadaDe(formData)} onValueChange={(j) => setFormData({ ...formData, regime_jornada: j, carga_horaria_semanal: JORNADAS[j].horas })}>
+                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectContent>{Object.entries(JORNADAS).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
+                    </Select>
                   </FormField>
                   <FormField label="Tipo de Contrato" required>
                     <Select value={formData.tipo_contrato} onValueChange={(value) => setFormData({ ...formData, tipo_contrato: value })}>
