@@ -315,48 +315,19 @@ export default function Admin() {
                 </DropdownMenu>
               )}
 
-              {/* Gestão Farmacêutica */}
-              {(hasAccess("medicamentos") || hasAccess("movimentacoes")) && (
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className={`flex items-center gap-1.5 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors relative ${
-                      ["medicamentos", "movimentacoes", "consulta-medicamentos", "relatorios-medicamentos"].includes(activeTab)
-                        ? "bg-institucional text-white font-medium shadow-md"
-                        : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
-                    }`}>
-                      <Pill className="w-4 h-4" />
-                      <span className="hidden sm:inline">Farmácia</span>
-                      <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-                      {alertasFarmacia > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 bg-red-500 text-white text-[10px] font-semibold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
-                          {alertasFarmacia}
-                        </span>
-                      )}
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    {hasAccess("medicamentos") && (
-                      <DropdownMenuItem onClick={() => setActiveTab("medicamentos")}>
-                        <Pill className="w-4 h-4 mr-2" />
-                        Medicamentos
-                      </DropdownMenuItem>
-                    )}
-                    {hasAccess("movimentacoes") && (
-                      <DropdownMenuItem onClick={() => setActiveTab("movimentacoes")}>
-                        <Package className="w-4 h-4 mr-2" />
-                        Movimentações
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem onClick={() => setActiveTab("consulta-medicamentos")}>
-                      <Search className="w-4 h-4 mr-2" />
-                      Consulta Medicamentos
-                    </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => setActiveTab("relatorios-medicamentos")}>
-                      <FileText className="w-4 h-4 mr-2" />
-                      Relatórios Medicamentos
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
+              {/* Documentos */}
+              {user?.role === "admin" && (
+                <button
+                  onClick={() => setActiveTab("documentos")}
+                  className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors ${
+                    activeTab === "documentos"
+                      ? "bg-institucional text-white font-medium shadow-md"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1 shrink-0"
+                  }`}
+                >
+                  <FileText className="w-4 h-4" />
+                  <span className="hidden sm:inline">Documentos</span>
+                </button>
               )}
 
               {/* Ouvidoria */}
