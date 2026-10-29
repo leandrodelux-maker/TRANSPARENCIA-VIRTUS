@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { CalendarDays, Save, Wand2 } from "lucide-react";
 import { toast } from "sonner";
+import FuncionariosCheckList from "@/components/admin/escalas/FuncionariosCheckList";
 import { format, eachDayOfInterval, startOfMonth, endOfMonth, getDay } from "date-fns";
 
 export default function CriarEscalasMensais() {
@@ -74,6 +75,8 @@ export default function CriarEscalasMensais() {
     mutationFn: async (escalas) => {
       if (tipoEscala === "saude") {
         return await base44.entities.EscalaSaude.bulkCreate(escalas);
+      } else if (tipoEscala === "geral") {
+        return await base44.entities.EscalaFuncionario.bulkCreate(escalas);
       } else {
         return await base44.entities.EscalaMotoristaGuarda.bulkCreate(escalas);
       }
@@ -228,6 +231,21 @@ export default function CriarEscalasMensais() {
     
     let escalas = [];
 
+    if (tipoEscala === "geral") {
+      if (!funcionariosSelecionados.length || !diasSelecionados.length) {
+        toast.error("Selecione os funcionários e os dias");
+        return;
+      }
+      const codigo = { manha_tarde: "D", manha: "M", tarde: "T" }[horarioPadrao.turno] || "6H";
+      const { turno, ...horario } = horarioPadrao;
+      const escalasGerais = funcionariosSelecionados.flatMap(id => {
+        const f = funcionarios.find(x => x.id === id);
+        return diasSelecionados.map(data => ({ funcionario_id: id, data, codigo, unidade_id: f?.unidade_id, ...horario }));
+      });
+      createEscalasMutation.mutate(escalasGerais);
+      return;
+    }
+
     if (modoGeracao === "automatico") {
       escalas = gerarEscalasAutomaticas();
       if (escalas.length === 0) return;
@@ -311,6 +329,8 @@ export default function CriarEscalasMensais() {
         if (cat === "tecnico_enfermagem") return tecnico;
         return f.setor === "enfermagem" && !tecnico;
       });
+    } else if (tipoEscala === "geral") {
+      return funcionarios.filter(f => f.ativo !== false && !["enfermagem", "medico", "tecnico_enfermagem"].includes(f.setor));
     } else {
       return funcionarios.filter(f => ["motorista", "guarda"].includes(f.setor));
     }
@@ -369,6 +389,7 @@ export default function CriarEscalasMensais() {
                   <SelectContent>
                     <SelectItem value="saude">Profissionais de Saúde</SelectItem>
                     <SelectItem value="motorista">Motoristas/Guardas</SelectItem>
+                    <SelectItem value="geral">Demais Funcionários</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -386,7 +407,11 @@ export default function CriarEscalasMensais() {
               </div>
             </div>
 
-            <TabsContent value="manual">
+            {tipoEscala === "geral" && (
+              <FuncionariosCheckList funcionarios={funcionariosFiltrados} selecionados={funcionariosSelecionados} onChange={setFuncionariosSelecionados} />
+            )}
+
+            {tipoEscala !== "geral" && <TabsContent value="manual">
               {tipoEscala === "saude" ? (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
@@ -455,9 +480,9 @@ export default function CriarEscalasMensais() {
                   </div>
                 </div>
               )}
-            </TabsContent>
+            </TabsContent>}
 
-            <TabsContent value="automatico">
+            {tipoEscala !== "geral" && <TabsContent value="automatico">
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base flex items-center gap-2">
@@ -555,7 +580,7 @@ export default function CriarEscalasMensais() {
                   </div>
                 </CardContent>
               </Card>
-            </TabsContent>
+            </TabsContent>}
 
           <div className="border-t pt-4">
             <Label className="text-base font-semibold mb-3 block">Horário Padrão</Label>
@@ -690,7 +715,7 @@ export default function CriarEscalasMensais() {
                 Cancelar
               </Button>
               <Button type="submit" className="bg-green-600 hover:bg-green-700">
-                {modoGeracao === "automatico" 
+                {modoGeracao === "automatico" || tipoEscala === "geral"
                   ? `Gerar Escalas (${diasSelecionados.length} dias × ${funcionariosSelecionados.length} funcionários)`
                   : `Criar ${diasSelecionados.length} Escalas`
                 }
