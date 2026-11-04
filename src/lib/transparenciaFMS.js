@@ -42,13 +42,32 @@ export async function buscarTodosFMS(filtro, limite = 20000) {
 // Registros publicados de um conjunto/ano para o portal: os do banco analítico (sincronizados do portal
 // de Moiporá pela função consultarTransparencia) mais os cadastrados à mão no painel. Na mesma chave,
 // vale o do banco. Se a função estiver fora do ar, o portal mostra ao menos os cadastrados no painel.
+async function consultarBanco(dataset, exercicio) {
+  let erro;
+  for (let tentativa = 0; tentativa < 3; tentativa++) {
+    if (tentativa) await new Promise((ok) => setTimeout(ok, 800 * tentativa));
+    try {
+      const r = await base44.functions.invoke("consultarTransparencia", { acao: "registros", conjunto: dataset, exercicio: Number(exercicio) });
+      if (Array.isArray(r?.data?.registros)) return r.data.registros;
+      erro = new Error(r?.data?.error || "Resposta inválida do banco analítico");
+    } catch (e) {
+      // 503: banco ainda não configurado no app. Não adianta repetir.
+      if (e?.response?.status === 503 || e?.status === 503) return null;
+      erro = e;
+    }
+  }
+  throw erro;
+}
+
 export async function buscarRegistrosPublicos(dataset, exercicio) {
-  const [doBanco, doPainel] = await Promise.all([
-    base44.functions.invoke("consultarTransparencia", { acao: "registros", conjunto: dataset, exercicio: Number(exercicio) })
-      .then((r) => (Array.isArray(r?.data?.registros) ? r.data.registros : null))
-      .catch(() => null),
+  const [banco, doPainel] = await Promise.all([
+    consultarBanco(dataset, exercicio).then((v) => ({ ok: true, v }), (e) => ({ ok: false, e })),
     buscarTodosFMS({ tipo: dataset, exercicio: Number(exercicio), publicado: true }).catch(() => []),
   ]);
+  // Falha do banco sem nada no painel: deixa o erro subir, para a tela tentar de novo em vez de
+  // guardar uma lista vazia como se não houvesse dados.
+  if (!banco.ok) { if (doPainel.length) return doPainel; throw banco.e; }
+  const doBanco = banco.v;
   if (!doBanco) return doPainel;
   const chaves = new Set(doBanco.map((r) => r.chave));
   return [...doBanco, ...doPainel.filter((r) => !r.chave || !chaves.has(r.chave))]
