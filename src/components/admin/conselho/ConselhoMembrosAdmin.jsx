@@ -10,7 +10,7 @@ import { SEGMENTOS } from "@/lib/documentos";
 export default function ConselhoMembrosAdmin() {
   const qc = useQueryClient();
   const [edit, setEdit] = useState(null);
-  const { data } = useQuery({ queryKey: ["conselho-membros-admin"], queryFn: async () => (await base44.entities.ConselheiroSaude.filter({}, { sort: "ordem", limit: 200 })).items });
+  const { data } = useQuery({ queryKey: ["conselho-membros-admin"], queryFn: async () => { const r = await base44.entities.ConselheiroSaude.filter({}, { sort: "ordem", limit: 200 }); return Array.isArray(r) ? r : r?.items || []; } });
   const recarregar = () => { qc.invalidateQueries({ queryKey: ["conselho-membros-admin"] }); qc.invalidateQueries({ queryKey: ["conselho-membros"] }); };
   const salvar = async (f) => {
     const { id, created_date, updated_date, created_by_id, created_by, ...d } = f;

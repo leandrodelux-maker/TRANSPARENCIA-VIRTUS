@@ -1,63 +1,80 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Download, ExternalLink, FileText, Loader2, Search, Star } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+import { ArrowRight, ChevronRight, Download, ExternalLink, FileText, Loader2, Search, Star } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { dataBR } from "@/lib/transparenciaFMS";
-import VisualizarDocumento from "../VisualizarDocumento";
+import PainelDocumento from "./painel/PainelDocumento";
 
 const lista = (p) => (Array.isArray(p) ? p : p?.items || []);
 const anoDe = (d) => d.exercicio || (d.data_publicacao ? Number(d.data_publicacao.slice(0, 4)) : null);
 
-export function usePublicacoes(item) {
-  return useQuery({
-    queryKey: ["publicacoes-saude", item.slug],
-    queryFn: async () => {
-      const [novas, legado] = await Promise.all([
-        base44.entities.PublicacaoSaude.filter({ item: item.slug, publicado: true }, { sort: "-data_publicacao", limit: 500 }).then(lista),
-        // Documentos que já estavam cadastrados em "Documentos e Publicações > Conselho de Saúde".
-        item.legado
-          ? base44.entities.DocumentoPublico.filter({ categoria: "conselho", subcategoria: item.legado, publicado: true }, { sort: "-data_publicacao", limit: 500 }).then(lista).catch(() => [])
-          : Promise.resolve([]),
-      ]);
-      return [...novas, ...legado].sort((a, b) => String(b.data_publicacao || "").localeCompare(String(a.data_publicacao || "")));
-    },
-    staleTime: 5 * 60 * 1000,
-  });
+// Publicações de um item do catálogo: as da entidade PublicacaoSaude e as antigas de DocumentoPublico
+// (campo `legado` do item), da mais recente para a mais antiga. Cada uma leva `_item` = slug do item.
+export async function publicacoesDo(item) {
+  const [novas, legado] = await Promise.all([
+    base44.entities.PublicacaoSaude.filter({ item: item.slug, publicado: true }, { sort: "-data_publicacao", limit: 500 }).then(lista),
+    Promise.all((item.legado || []).map((f) =>
+      base44.entities.DocumentoPublico.filter({ ...f, publicado: true }, { sort: "-data_publicacao", limit: 500 }).then(lista).catch(() => []),
+    )).then((l) => l.flat().map((d) => ({ ...d, id: `legado-${d.id}` }))),
+  ]);
+  return [...novas, ...legado].map((d) => ({ ...d, _item: item.slug }))
+    .sort((a, b) => String(b.data_publicacao || "").localeCompare(String(a.data_publicacao || "")));
 }
 
-function Documento({ d, cor }) {
+export function usePublicacoes(item) {
+  return useQuery({ queryKey: ["publicacoes-saude", item.slug], queryFn: () => publicacoesDo(item), staleTime: 5 * 60 * 1000 });
+}
+
+const extensao = (d) => (String(d.arquivo_nome || d.arquivo_url || "").match(/\.([a-z0-9]{2,5})(\?|$)/i)?.[1] || "").toUpperCase();
+
+// Cartão de um documento: abre o painel lateral com a pré-visualização.
+export function Documento({ d, cor, onAbrir }) {
+  const ext = extensao(d);
   return (
-    <article className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col sm:flex-row sm:items-start gap-4 hover:shadow-md transition">
-      <span className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: `${cor}14`, color: cor }}>
-        <FileText className="w-5 h-5" aria-hidden="true" />
-      </span>
-      <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-gray-900">{d.titulo}</h3>
-        <p className="text-xs text-gray-500 mt-0.5">
-          {[d.numero, d.periodo, d.data_publicacao && `Publicado em ${dataBR(d.data_publicacao)}`].filter(Boolean).join(" · ")}
-        </p>
-        {d.descricao && <p className="text-sm text-gray-600 mt-1.5 leading-relaxed">{d.descricao}</p>}
-      </div>
-      <div className="flex gap-2 shrink-0">
-        {d.arquivo_url && <VisualizarDocumento doc={d} />}
-        {d.arquivo_url && (
-          <a href={d.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg text-white text-sm font-medium" style={{ backgroundColor: cor }}>
-            <Download className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">Baixar</span>
-          </a>
-        )}
-        {!d.arquivo_url && d.link && (
-          <a href={d.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-3 min-h-[44px] rounded-lg border text-sm font-medium text-gray-700 hover:bg-gray-50">
-            <ExternalLink className="w-4 h-4" aria-hidden="true" />Abrir
-          </a>
-        )}
-      </div>
+    <article className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-stretch overflow-hidden">
+      <button type="button" onClick={() => onAbrir(d)} className="flex-1 min-w-0 text-left p-4 flex items-start gap-4">
+        <span className="relative w-11 h-12 rounded-lg flex flex-col items-center justify-center shrink-0" style={{ backgroundColor: `${cor}14`, color: cor }}>
+          <FileText className="w-5 h-5" aria-hidden="true" />
+          {ext && <span className="text-[9px] font-bold leading-none mt-0.5">{ext}</span>}
+        </span>
+        <span className="flex-1 min-w-0">
+          <span className="flex items-start gap-2">
+            <span className="font-semibold text-gray-900 group-hover:underline underline-offset-2">{d.titulo}</span>
+            {d.destaque && <Star className="w-3.5 h-3.5 mt-1 shrink-0 fill-amber-400 text-amber-500" aria-label="Em vigor" />}
+          </span>
+          <span className="block text-xs text-gray-500 mt-0.5">
+            {[d.numero, d.periodo, d.data_publicacao && `Publicado em ${dataBR(d.data_publicacao)}`].filter(Boolean).join(" · ")}
+          </span>
+          {d.descricao && <span className="block text-sm text-gray-600 mt-1.5 leading-relaxed line-clamp-2">{d.descricao}</span>}
+        </span>
+        <ChevronRight className="w-5 h-5 text-gray-300 self-center shrink-0 transition group-hover:translate-x-0.5" aria-hidden="true" />
+      </button>
+      {(d.arquivo_url || d.link) && (
+        <a href={d.arquivo_url || d.link} target="_blank" rel="noopener noreferrer" aria-label={`Baixar ${d.titulo}`}
+          className="hidden sm:flex w-14 items-center justify-center border-l border-gray-100 text-gray-400 hover:text-white transition"
+          onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = cor; }} onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = ""; }}>
+          {d.arquivo_url ? <Download className="w-4 h-4" aria-hidden="true" /> : <ExternalLink className="w-4 h-4" aria-hidden="true" />}
+        </a>
+      )}
     </article>
   );
+}
+
+// Documento aberto no painel lateral, guardado na URL (?doc=) para poder ser compartilhado.
+export function useDocumentoAberto(docs) {
+  const [params, setParams] = useSearchParams();
+  const id = params.get("doc");
+  const aberto = id ? docs.find((d) => String(d.id) === id) || null : null;
+  const abrir = (d) => setParams((p) => { const n = new URLSearchParams(p); n.set("doc", d.id); return n; }, { replace: true });
+  const fechar = () => setParams((p) => { const n = new URLSearchParams(p); n.delete("doc"); return n; }, { replace: true });
+  return { aberto, abrir, fechar };
 }
 
 export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
   const cor = item.tema.color;
   const { data: docs = [], isLoading } = usePublicacoes(item);
+  const { aberto, abrir, fechar } = useDocumentoAberto(docs);
   const [ano, setAno] = useState("");
   const [busca, setBusca] = useState("");
 
@@ -94,11 +111,11 @@ export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
       {destaques.length > 0 && !ano && !busca && (
         <div className="grid md:grid-cols-2 gap-3">
           {destaques.map((d) => (
-            <a key={d.id} href={d.arquivo_url || d.link || "#"} target="_blank" rel="noopener noreferrer" className="relative rounded-2xl border-2 p-5 bg-white hover:shadow-lg transition" style={{ borderColor: `${cor}55` }}>
+            <button key={d.id} type="button" onClick={() => abrir(d)} className="relative text-left rounded-2xl border-2 p-5 bg-white hover:shadow-lg transition" style={{ borderColor: `${cor}55` }}>
               <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider" style={{ color: cor }}><Star className="w-3.5 h-3.5 fill-current" />Em vigor</span>
               <p className="text-lg font-bold text-gray-900 mt-1">{d.titulo}</p>
               {d.periodo && <p className="text-sm text-gray-500">{d.periodo}</p>}
-            </a>
+            </button>
           ))}
         </div>
       )}
@@ -139,11 +156,12 @@ export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
                 <span className="w-2 h-6 rounded-full" style={{ backgroundColor: cor }} aria-hidden="true" />{a}
                 <span className="text-sm font-normal text-gray-500">{itens.length} {itens.length === 1 ? "documento" : "documentos"}</span>
               </h2>
-              <div className="grid gap-3">{itens.map((d) => <Documento key={d.id} d={d} cor={cor} />)}</div>
+              <div className="grid gap-3">{itens.map((d) => <Documento key={d.id} d={d} cor={cor} onAbrir={abrir} />)}</div>
             </section>
           ))}
         </div>
       )}
+      <PainelDocumento doc={aberto} item={item} onFechar={fechar} />
     </div>
   );
 }

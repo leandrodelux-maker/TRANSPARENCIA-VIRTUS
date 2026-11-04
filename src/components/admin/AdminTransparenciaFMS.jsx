@@ -8,17 +8,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { toast } from "@/components/ui/use-toast";
 import {
-  ArrowRight, Database, Download, ExternalLink, Eye, EyeOff, FileSpreadsheet, FileText, Landmark, Loader2, Pencil, Plus, Search, Star, Trash2, Zap,
+  ArrowRight, Database, Download, Eye, EyeOff, FileSpreadsheet, FileText, Landmark, Loader2, Pencil, Plus, Search, Trash2, Zap,
 } from "lucide-react";
 import PageHeader from "./ui/PageHeader";
 import RegistroForm from "./transparencia/RegistroForm";
 import ImportarPlanilha from "./transparencia/ImportarPlanilha";
-import PublicacaoForm from "./transparencia/PublicacaoForm";
+import PainelDocumentos from "./transparencia/PainelDocumentos";
+import AdminConselho from "./AdminConselho";
 import { PORTAL_PADRAO, TEMAS, findItem, portalUrl } from "@/lib/transparenciaCatalogo";
 import { DATASETS, anosDisponiveis, baixarCSV, brl, buscarTodosFMS, dataBR, excluirEmLote, formatarCampo, somar } from "@/lib/transparenciaFMS";
 
-const ABA_ADMIN_DO_MODULO = { escalas: "escalas", medicamentos: "medicamentos", conselho: "conselho" };
-const TIPO_ROTULO = { dados: "Dados", documentos: "Documentos", modulo: "Automático", rota: "Ao vivo" };
+const ABA_ADMIN_DO_MODULO = { escalas: "escalas", medicamentos: "medicamentos" };
+const TIPO_ROTULO = { dados: "Dados", documentos: "Documentos", modulo: "Automático", rota: "Ao vivo", pagina: "Página" };
 const semMeta = ({ id, created_date, updated_date, created_by_id, created_by, ...resto }) => resto;
 const listaDe = (p) => (Array.isArray(p) ? p : p?.items || []);
 const avisar = (title, description, variant) => toast({ title, description, variant });
@@ -162,92 +163,6 @@ function PainelDados({ item, config }) {
   );
 }
 
-// ---------- Documentos (planos, relatórios, listas, conselho) ----------
-
-function PainelDocumentos({ item }) {
-  const qc = useQueryClient();
-  const [editando, setEditando] = useState(null);
-  const { data: docs = [], isLoading } = useQuery({
-    queryKey: ["publicacoes-admin", item.slug],
-    queryFn: async () => listaDe(await base44.entities.PublicacaoSaude.filter({ item: item.slug }, { sort: "-data_publicacao", limit: 500 })),
-  });
-  const recarregar = () => { qc.invalidateQueries({ queryKey: ["publicacoes-admin", item.slug] }); qc.invalidateQueries({ queryKey: ["publicacoes-saude", item.slug] }); };
-
-  const salvar = async (f) => {
-    try {
-      editando?.id ? await base44.entities.PublicacaoSaude.update(editando.id, semMeta(f)) : await base44.entities.PublicacaoSaude.create(semMeta(f));
-      avisar("Documento salvo"); setEditando(null); recarregar();
-    } catch (e) { avisar("Não foi possível salvar", e?.message, "destructive"); }
-  };
-  const excluir = async (d) => { if (confirm(`Excluir "${d.titulo}"?`)) { await base44.entities.PublicacaoSaude.delete(d.id); recarregar(); } };
-  const alternar = async (d, campo) => { await base44.entities.PublicacaoSaude.update(d.id, { [campo]: !d[campo] }); recarregar(); };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-gray-600">{docs.length} {docs.length === 1 ? "documento" : "documentos"} neste item.</p>
-        <Button onClick={() => setEditando({})}><Plus className="w-4 h-4" />Novo documento</Button>
-      </div>
-      {item.legado && (
-        <p className="text-xs text-gray-600 bg-amber-50 border border-amber-100 rounded-lg p-3">
-          Os documentos já cadastrados em <strong>Admin › Documentos e Publicações › Conselho de Saúde</strong> do tipo "{item.legado === "atas" ? "Atas de Reunião" : "Resoluções"}" também aparecem automaticamente nesta página do portal.
-        </p>
-      )}
-      {item.externo && (
-        <p className="text-xs text-gray-600 bg-sky-50 border border-sky-100 rounded-lg p-3 flex items-center gap-2">
-          <ExternalLink className="w-4 h-4 shrink-0" />O portal mostra em destaque o link para <a href={item.externo.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline">{item.externo.label}</a>. Publique aqui documentos complementares, se houver.
-        </p>
-      )}
-      <div className="admin-card !mb-0">
-        {isLoading ? <div className="p-10 flex justify-center"><Loader2 className="w-6 h-6 animate-spin text-institucional" /></div>
-          : docs.length === 0 ? (
-            <div className="p-10 text-center space-y-3">
-              <FileText className="w-10 h-10 text-gray-300 mx-auto" />
-              <p className="text-gray-600">Nenhum documento publicado em "{item.label}".</p>
-              <Button onClick={() => setEditando({})}><Plus className="w-4 h-4" />Publicar o primeiro</Button>
-            </div>
-          ) : (
-            <table className="w-full">
-              <thead><tr><th className="text-left">Título</th><th className="text-left">Ano</th><th className="text-left">Publicação</th><th className="text-left">Status</th><th /></tr></thead>
-              <tbody>{docs.map((d) => (
-                <tr key={d.id} className="border-t">
-                  <td>
-                    <div className="flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-gray-400 shrink-0" />
-                      <span className="font-medium">{d.titulo}</span>
-                      {d.numero && <span className="text-gray-400">· {d.numero}</span>}
-                      {d.destaque && <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" aria-label="Em destaque" />}
-                    </div>
-                    {d.periodo && <p className="text-xs text-gray-500 pl-6">{d.periodo}</p>}
-                  </td>
-                  <td>{d.exercicio || "—"}</td>
-                  <td>{dataBR(d.data_publicacao)}</td>
-                  <td>
-                    <button type="button" onClick={() => alternar(d, "publicado")} className={`text-xs font-medium px-2 py-1 rounded-full ${d.publicado === false ? "bg-gray-100 text-gray-600" : "bg-emerald-50 text-emerald-700"}`}>
-                      {d.publicado === false ? "Rascunho" : "Publicado"}
-                    </button>
-                  </td>
-                  <td className="text-right whitespace-nowrap">
-                    <Button size="icon" variant="ghost" onClick={() => alternar(d, "destaque")} aria-label="Destacar"><Star className={d.destaque ? "text-amber-500 fill-amber-400" : "text-gray-400"} /></Button>
-                    {(d.arquivo_url || d.link) && <a href={d.arquivo_url || d.link} target="_blank" rel="noopener noreferrer" className="inline-flex p-2 text-gray-400 hover:text-gray-700" aria-label="Abrir"><ExternalLink className="w-4 h-4" /></a>}
-                    <Button size="icon" variant="ghost" onClick={() => setEditando(d)} aria-label="Editar"><Pencil /></Button>
-                    <Button size="icon" variant="ghost" onClick={() => excluir(d)} aria-label="Excluir"><Trash2 className="text-red-500" /></Button>
-                  </td>
-                </tr>
-              ))}</tbody>
-            </table>
-          )}
-      </div>
-      <Dialog open={!!editando} onOpenChange={(o) => !o && setEditando(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{editando?.id ? "Editar documento" : `Novo documento · ${item.label}`}</DialogTitle></DialogHeader>
-          {editando && <PublicacaoForm item={item} inicial={editando.id ? editando : undefined} onSalvar={salvar} onCancelar={() => setEditando(null)} />}
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
 // ---------- Item alimentado por outro módulo ----------
 
 function PainelModulo({ item, onIrPara }) {
@@ -357,8 +272,9 @@ function PainelFundo() {
 
 // ---------- Módulo ----------
 
-export default function AdminTransparenciaFMS({ onIrPara }) {
-  const [selecao, setSelecao] = useState("fundo");
+export default function AdminTransparenciaFMS({ onIrPara, inicial }) {
+  const [selecao, setSelecao] = useState(inicial || "fundo");
+  React.useEffect(() => { if (inicial) setSelecao(inicial); }, [inicial]);
   const { data: configs = [] } = useQuery({ queryKey: ["configuracao-transparencia"], queryFn: () => base44.entities.ConfiguracaoTransparencia.list() });
   const config = configs[0] || {};
   const item = findItem(selecao);
@@ -413,6 +329,7 @@ export default function AdminTransparenciaFMS({ onIrPara }) {
             : item.tipo === "rota" ? <PainelRota item={item} />
             : item.tipo === "dados" ? <PainelDados key={item.slug} item={item} config={config} />
             : item.tipo === "documentos" ? <PainelDocumentos key={item.slug} item={item} />
+            : item.tipo === "pagina" ? <AdminConselho embutido />
             : <PainelModulo item={item} onIrPara={onIrPara} />}
         </section>
       </div>

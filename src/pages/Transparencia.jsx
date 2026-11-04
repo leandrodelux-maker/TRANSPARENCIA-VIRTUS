@@ -14,7 +14,6 @@ import EscalasDinamicas from "@/components/transparencia/escalas/EscalasDinamica
 import MedicamentosEmbed from "@/components/transparencia/MedicamentosEmbed";
 import DocumentosPublicos from "@/components/transparencia/DocumentosPublicos";
 import { CATEGORIAS_DOC } from "@/lib/documentos";
-import ConselhoPublico from "@/components/transparencia/conselho/ConselhoPublico";
 import PortalTransparencia from "@/components/transparencia/fms/PortalTransparencia";
 
 const TAB_LABELS = {
@@ -28,16 +27,21 @@ const TAB_LABELS = {
   ...Object.fromEntries(Object.entries(CATEGORIAS_DOC).map(([k, c]) => [k, c.label])),
 };
 
+const ABAS_MIGRADAS = { conselho: "conselho", normas: "normas", portarias: "portarias", projetos: "projetos" };
+
 export default function Transparencia() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get("tab") || "dashboard";
+  const initialTab = ABAS_MIGRADAS[searchParams.get("tab")] ? "transparencia" : searchParams.get("tab") || "dashboard";
   const [activeTab, setActiveTab] = useState(initialTab);
   const [modalPesquisaAberto, setModalPesquisaAberto] = useState(false);
 
-  // Mantém a aba em sincronia com a URL (botões voltar/avançar do navegador).
+  // Mantém a aba em sincronia com a URL (botões voltar/avançar do navegador). Abas antigas que viraram
+  // páginas do Portal da Transparência são redirecionadas para o item novo.
   React.useEffect(() => {
-    setActiveTab(searchParams.get("tab") || "dashboard");
-  }, [searchParams]);
+    const tab = searchParams.get("tab") || "dashboard";
+    if (ABAS_MIGRADAS[tab]) { setSearchParams({ tab: "transparencia", item: ABAS_MIGRADAS[tab] }, { replace: true }); return; }
+    setActiveTab(tab);
+  }, [searchParams, setSearchParams]);
 
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
@@ -109,8 +113,7 @@ export default function Transparencia() {
         {activeTab === "frota" && <FrotaPublica />}
         {activeTab === "escalas" && <EscalasDinamicas />}
         {activeTab === "medicamentos" && <MedicamentosEmbed />}
-        {activeTab === "conselho" && <ConselhoPublico />}
-        {CATEGORIAS_DOC[activeTab] && activeTab !== "conselho" && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
+        {CATEGORIAS_DOC[activeTab] && !ABAS_MIGRADAS[activeTab] && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
       </main>
 
       <div className="print:hidden"><Footer config={config} /></div>
