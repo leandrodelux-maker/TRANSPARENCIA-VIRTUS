@@ -59,10 +59,11 @@ export default function PortalHeader({ config = {}, activeTab, onNavigate, onSea
               </button>
             )}
             <Link
-              to="/"
-              onClick={() => {
-                onNavigate?.("dashboard");
-                setTimeout(() => document.getElementById("transparencia")?.scrollIntoView({ behavior: "smooth" }), 300);
+              to="/?tab=transparencia"
+              onClick={(e) => {
+                if (!onNavigate) return;
+                e.preventDefault();
+                onNavigate("transparencia");
               }}
               className="hidden sm:inline-flex h-11 px-5 items-center rounded-full bg-amber-400 text-gray-900 text-sm font-semibold hover:bg-amber-300 shadow-lg transition-colors"
             >

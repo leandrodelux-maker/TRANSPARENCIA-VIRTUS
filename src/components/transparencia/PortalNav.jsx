@@ -11,6 +11,9 @@ export const NAV_ITEMS = [
   { label: "Medicamentos", tab: "medicamentos", icon: Pill },
   { label: "Vigilância Sanitária", href: "https://visa.virtusgov.com.br/", icon: ShieldCheck },
   { label: "Transparência", icon: FileBarChart, children: [
+    { label: "Portal da Transparência (FMS)", tab: "transparencia" },
+    { label: "Receitas e Despesas do FMS", tab: "transparencia", item: "receitas" },
+    { label: "Licitações e Contratos", tab: "transparencia", tema: "licitacoes-e-contratos" },
     { label: "Documentos", tab: "documentos" },
     { label: "Portarias", tab: "portarias" },
     { label: "Planos de Saúde", tab: "planos" },
@@ -26,7 +29,12 @@ export const NAV_ITEMS = [
 
 export default function PortalNav({ activeTab, onNavigate, onItem, vertical = false }) {
   const location = useLocation();
-  const ativo = (i) => (i.tab ? i.tab === activeTab && location.pathname === "/" : location.pathname === i.to);
+  const ativo = (i) => (i.tab ? i.tab === activeTab && !i.item && !i.tema && location.pathname === "/" : location.pathname === i.to);
+  const destino = (i) => {
+    if (i.tab === "dashboard") return "/";
+    const q = new URLSearchParams({ tab: i.tab, ...(i.item ? { item: i.item } : {}), ...(i.tema ? { tema: i.tema } : {}) });
+    return `/?${q}`;
+  };
   const cls = (a) => vertical
     ? `w-full px-3 min-h-[48px] rounded-xl text-sm font-medium inline-flex items-center gap-3 ${a ? "bg-institucional text-white" : "text-gray-700 hover:bg-gray-100"}`
     : `px-3.5 h-10 rounded-full text-sm font-medium inline-flex items-center gap-2 whitespace-nowrap transition-all focus-visible:ring-2 focus-visible:ring-white ${
@@ -34,7 +42,7 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
 
   const ir = (i) => {
     if (i.tab && onNavigate) {
-      onNavigate(i.tab);
+      onNavigate(i.tab, i.item ? { item: i.item } : i.tema ? { tema: i.tema } : {});
       if (i.hash) setTimeout(() => document.getElementById(i.hash)?.scrollIntoView({ behavior: "smooth" }), 150);
     }
     onItem?.();
@@ -46,7 +54,7 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
     ? <Link key={i.label} to={i.to} className={cls(ativo(i))} onClick={onItem}>{conteudo(i)}</Link>
     : onNavigate
       ? <button key={i.label} type="button" className={cls(ativo(i))} onClick={() => ir(i)} aria-current={ativo(i) ? "page" : undefined}>{conteudo(i)}</button>
-      : <Link key={i.label} to={i.tab === "dashboard" ? "/" : `/?tab=${i.tab}`} className={cls(false)} onClick={onItem}>{conteudo(i)}</Link>;
+      : <Link key={i.label} to={destino(i)} className={cls(false)} onClick={onItem}>{conteudo(i)}</Link>;
 
   return NAV_ITEMS.map((item) => {
     if (!item.children) return render(item);
@@ -64,7 +72,9 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
         <DropdownMenuContent align="start" className="w-64 rounded-xl p-1.5">
           {item.children.map((c) => (
             <DropdownMenuItem key={c.label} asChild className="min-h-[42px] cursor-pointer rounded-lg">
-              {c.to ? <Link to={c.to}>{c.label}</Link> : <button type="button" className="w-full" onClick={() => ir(c)}>{c.label}</button>}
+              {c.to ? <Link to={c.to}>{c.label}</Link>
+                : onNavigate ? <button type="button" className="w-full" onClick={() => ir(c)}>{c.label}</button>
+                : <Link to={destino(c)}>{c.label}</Link>}
             </DropdownMenuItem>
           ))}
         </DropdownMenuContent>

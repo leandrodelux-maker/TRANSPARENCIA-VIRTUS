@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "transparencia-saude": {
+      "type": "http",
+      "url": "https://transparencia-saude.base44.app/api/mcp"
+    }
+  }
+}

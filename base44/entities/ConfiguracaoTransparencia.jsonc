@@ -271,6 +271,40 @@
     "contato_horario_atendimento": {
       "type": "string",
       "description": "Hor\u00e1rio de atendimento (ex: Segunda a Sexta-feira, 08:00 \u00e0s 17:00)"
+    },
+    "fms_nome": {
+      "type": "string",
+      "default": "Fundo Municipal de Sa\u00fade de Moipor\u00e1",
+      "description": "Nome oficial do Fundo Municipal de Sa\u00fade"
+    },
+    "fms_cnpj": {
+      "type": "string",
+      "description": "CNPJ do Fundo Municipal de Sa\u00fade"
+    },
+    "fms_gestor": {
+      "type": "string",
+      "description": "Gestor(a) do FMS / Secret\u00e1rio(a) de Sa\u00fade"
+    },
+    "fms_portal_url": {
+      "type": "string",
+      "default": "https://acessoainformacao.moipora.go.gov.br",
+      "description": "Endere\u00e7o do portal oficial de acesso \u00e0 informa\u00e7\u00e3o do munic\u00edpio"
+    },
+    "fms_asps_percentual": {
+      "type": "number",
+      "description": "Percentual aplicado em A\u00e7\u00f5es e Servi\u00e7os P\u00fablicos de Sa\u00fade (LC 141/2012, m\u00ednimo 15%)"
+    },
+    "fms_asps_exercicio": {
+      "type": "integer",
+      "description": "Exerc\u00edcio e per\u00edodo de refer\u00eancia do percentual ASPS"
+    },
+    "fms_asps_fonte": {
+      "type": "string",
+      "description": "Fonte do percentual ASPS (ex: RREO 5\u00ba bimestre / SIOPS)"
+    },
+    "fms_observacao": {
+      "type": "string",
+      "description": "Nota exibida no rodap\u00e9 do portal de transpar\u00eancia do FMS"
     }
   },
   "required": [

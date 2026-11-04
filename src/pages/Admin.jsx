@@ -3,7 +3,7 @@ import { base44 } from "@/api/base44Client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings, MessageSquare, Search } from "lucide-react";
+import { Building2, Users, Car, Calendar, Pill, Shield, Bell, Activity, MapPin, Package, User, LogOut, FileText, ChevronDown, Settings, MessageSquare, Search, Landmark } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -27,6 +27,7 @@ import AdminOuvidoria from "../components/admin/AdminOuvidoria";
 import AdminPaginas from "../components/admin/AdminPaginas";
 import AdminDocumentos from "@/components/admin/AdminDocumentos";
 import AdminConselho from "@/components/admin/AdminConselho";
+import AdminTransparenciaFMS from "@/components/admin/AdminTransparenciaFMS";
 import CalendarioIntegrado from "../components/admin/calendario/CalendarioIntegrado";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 
@@ -330,6 +331,21 @@ export default function Admin() {
                 </button>
               )}
 
+              {/* Portal da Transparência do FMS */}
+              {user?.role === "admin" && (
+                <button
+                  onClick={() => setActiveTab("transparencia-fms")}
+                  className={`flex items-center gap-2 px-3 py-2.5 min-h-[44px] rounded-lg text-sm transition-colors shrink-0 ${
+                    activeTab === "transparencia-fms"
+                      ? "bg-institucional text-white font-medium shadow-md"
+                      : "text-gray-600 hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-700 focus-visible:ring-offset-1"
+                  }`}
+                >
+                  <Landmark className="w-4 h-4" />
+                  <span className="hidden sm:inline">Transparência</span>
+                </button>
+              )}
+
               {/* Ouvidoria */}
               <button
                 onClick={() => setActiveTab("ouvidoria")}
@@ -462,6 +478,9 @@ export default function Admin() {
               </TabsContent>
               <TabsContent value="conselho">
                 <AdminConselho />
+              </TabsContent>
+              <TabsContent value="transparencia-fms">
+                <AdminTransparenciaFMS onIrPara={(tab) => { setActiveTab(tab); window.scrollTo({ top: 0 }); }} />
               </TabsContent>
             </>
           )}

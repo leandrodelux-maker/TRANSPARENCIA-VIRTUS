@@ -1,0 +1,56 @@
+name: Sincronizar Transparência do FMS
+
+# Copia do Portal de Acesso à Informação de Moiporá (órgão FMS MOIPORÁ) para o banco analítico:
+# receitas, despesas, folha, diárias, contratos, licitações e avisos. Ver docs/SINCRONIZACAO.md.
+
+on:
+  schedule:
+    - cron: "20 6 * * *"   # todo dia às 06:20 UTC (03:20 em Brasília)
+  workflow_dispatch:
+    inputs:
+      conjunto:
+        description: "Conjunto (receita, despesa, folha, diaria, contrato, licitacao) ou 'todos'"
+        default: "todos"
+        required: true
+      ano:
+        description: "Ano (vazio = ano atual)"
+        default: ""
+        required: false
+
+concurrency:
+  group: sync-transparencia-fms
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    # Fica parado até o banco ser configurado em Settings > Secrets and variables > Actions.
+    if: ${{ vars.TRANSPARENCIA_PGSCHEMA != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FIRECRAWL_API_KEY: ${{ secrets.FIRECRAWL_API_KEY }}
+      TRANSPARENCIA_DATABASE_URL: ${{ secrets.TRANSPARENCIA_DATABASE_URL }}
+      TRANSPARENCIA_PGSCHEMA: ${{ vars.TRANSPARENCIA_PGSCHEMA }}
+      TRANSPARENCIA_PGSSLMODE: ${{ vars.TRANSPARENCIA_PGSSLMODE || 'require' }}
+      TRANSPARENCIA_PORTAL_URL: ${{ vars.TRANSPARENCIA_PORTAL_URL || 'https://acessoainformacao.moipora.go.gov.br' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar dependências dos scripts
+        run: npm ci --prefix scripts/banco --no-audit --no-fund
+      - name: Aplicar migrações pendentes
+        run: node scripts/banco/migrar.mjs
+      - name: Sincronizar
+        run: |
+          CONJUNTO="${{ github.event.inputs.conjunto || 'todos' }}"
+          ANO="${{ github.event.inputs.ano }}"
+          node scripts/banco/sincronizar-portal.mjs "$CONJUNTO" "$ANO"
+      - name: Fechar o ano anterior (1ª quinzena de janeiro)
+        # Em janeiro o portal ainda recebe lançamentos de dezembro: relê o ano que terminou.
+        if: ${{ github.event_name == 'schedule' }}
+        run: |
+          if [ "$(date -u +%m)" = "01" ] && [ "$(date -u +%d)" -le 15 ]; then
+            node scripts/banco/sincronizar-portal.mjs todos "$(( $(date -u +%Y) - 1 ))"
+          fi
