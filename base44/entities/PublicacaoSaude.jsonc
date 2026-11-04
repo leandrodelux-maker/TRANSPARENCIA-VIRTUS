@@ -1,0 +1,28 @@
+{
+  "name": "PublicacaoSaude",
+  "type": "object",
+  "properties": {
+    "item": {
+      "type": "string",
+      "description": "Slug do item do catálogo de transparência (ex: plano-municipal-saude, atas-conselho)"
+    },
+    "titulo": { "type": "string" },
+    "numero": { "type": "string", "description": "Número do documento (ex: Resolução nº 012/2026)" },
+    "exercicio": { "type": "integer", "description": "Ano de referência" },
+    "periodo": { "type": "string", "description": "Período de referência (ex: 2022-2025, 1º quadrimestre)" },
+    "data_publicacao": { "type": "string", "format": "date" },
+    "descricao": { "type": "string", "description": "Resumo / ementa" },
+    "arquivo_url": { "type": "string" },
+    "arquivo_nome": { "type": "string" },
+    "link": { "type": "string", "description": "Link externo, quando o documento está em outro site" },
+    "destaque": { "type": "boolean", "default": false },
+    "publicado": { "type": "boolean", "default": true }
+  },
+  "required": ["item", "titulo"],
+  "rls": {
+    "read": {},
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -15,6 +15,7 @@ import MedicamentosEmbed from "@/components/transparencia/MedicamentosEmbed";
 import DocumentosPublicos from "@/components/transparencia/DocumentosPublicos";
 import { CATEGORIAS_DOC } from "@/lib/documentos";
 import ConselhoPublico from "@/components/transparencia/conselho/ConselhoPublico";
+import PortalTransparencia from "@/components/transparencia/fms/PortalTransparencia";
 
 const TAB_LABELS = {
   dashboard: "Início",
@@ -23,6 +24,7 @@ const TAB_LABELS = {
   frota: "Frota",
   escalas: "Escalas e Plantões",
   medicamentos: "Medicamentos",
+  transparencia: "Portal da Transparência",
   ...Object.fromEntries(Object.entries(CATEGORIAS_DOC).map(([k, c]) => [k, c.label])),
 };
 
@@ -31,6 +33,11 @@ export default function Transparencia() {
   const initialTab = searchParams.get("tab") || "dashboard";
   const [activeTab, setActiveTab] = useState(initialTab);
   const [modalPesquisaAberto, setModalPesquisaAberto] = useState(false);
+
+  // Mantém a aba em sincronia com a URL (botões voltar/avançar do navegador).
+  React.useEffect(() => {
+    setActiveTab(searchParams.get("tab") || "dashboard");
+  }, [searchParams]);
 
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
@@ -72,6 +79,9 @@ export default function Transparencia() {
     window.scrollTo({ top: 0 });
   };
 
+  const itemTp = searchParams.get("item");
+  const temaTp = searchParams.get("tema");
+
   const breadcrumb = activeTab === "dashboard"
     ? [{ label: "Início" }]
     : [
@@ -88,10 +98,11 @@ export default function Transparencia() {
         activeTab={activeTab}
         onNavigate={handleNavigate}
         onSearch={() => setModalPesquisaAberto(true)}
-        breadcrumb={breadcrumb}
+        breadcrumb={activeTab === "transparencia" ? undefined : breadcrumb}
       />
 
-      <main id="conteudo-principal" className="flex-1 max-w-7xl w-full mx-auto px-4 py-8" tabIndex={-1}>
+      <main id="conteudo-principal" className={activeTab === "transparencia" ? "flex-1 w-full" : "flex-1 max-w-7xl w-full mx-auto px-4 py-8"} tabIndex={-1}>
+        {activeTab === "transparencia" && <PortalTransparencia config={config} item={itemTp} tema={temaTp} onNavigate={handleNavigate} />}
         {activeTab === "dashboard" && <DashboardTransparencia config={config} onNavigate={handleNavigate} />}
         {activeTab === "unidades" && <UnidadesPublicas />}
         {activeTab === "funcionarios" && <FuncionariosPublicos />}

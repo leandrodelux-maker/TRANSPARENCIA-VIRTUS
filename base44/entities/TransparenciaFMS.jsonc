@@ -1,0 +1,52 @@
+{
+  "name": "TransparenciaFMS",
+  "type": "object",
+  "properties": {
+    "tipo": {
+      "type": "string",
+      "enum": ["receita", "despesa", "contrato", "licitacao", "aviso_licitacao", "folha", "diaria"],
+      "description": "Conjunto de dados do Fundo Municipal de Saúde"
+    },
+    "exercicio": { "type": "integer", "description": "Ano do exercício" },
+    "data": { "type": "string", "format": "date", "description": "Data principal (lançamento, empenho, assinatura, abertura ou publicação)" },
+    "numero": { "type": "string", "description": "Número do empenho, contrato, licitação ou aviso" },
+    "processo": { "type": "string", "description": "Número do processo administrativo / licitação de origem" },
+    "descricao": { "type": "string", "description": "Descrição, histórico, natureza ou objeto" },
+    "favorecido": { "type": "string", "description": "Favorecido, credor, contratado ou vencedor" },
+    "cpf_cnpj": { "type": "string" },
+    "categoria": { "type": "string", "description": "Natureza da receita ou classificação/elemento da despesa" },
+    "fonte_recurso": { "type": "string", "description": "Fonte de recurso (ex: 1500 - Recursos próprios ASPS, 1600 - SUS União)" },
+    "modalidade": { "type": "string", "description": "Modalidade da licitação" },
+    "situacao": { "type": "string", "description": "Situação (aberta, homologada, vigente, encerrada...)" },
+    "cargo": { "type": "string", "description": "Cargo ou função do servidor" },
+    "lotacao": { "type": "string", "description": "Lotação do servidor" },
+    "vinculo": { "type": "string", "description": "Vínculo (efetivo, comissionado, contratado...)" },
+    "tipo_folha": { "type": "string", "description": "Tipo de folha (vencimentos, férias, 13º...)" },
+    "destino": { "type": "string", "description": "Destino da diária" },
+    "valor_bruto": { "type": "number", "description": "Proventos" },
+    "valor_descontos": { "type": "number", "description": "Descontos" },
+    "valor_liquido": { "type": "number", "description": "Líquido" },
+    "valor_previsto": { "type": "number", "description": "Receita prevista" },
+    "valor_realizado": { "type": "number", "description": "Receita arrecadada" },
+    "valor_empenhado": { "type": "number" },
+    "valor_liquidado": { "type": "number" },
+    "valor_pago": { "type": "number" },
+    "valor": { "type": "number", "description": "Valor do contrato ou valor estimado da licitação" },
+    "data_inicio": { "type": "string", "format": "date", "description": "Início da vigência ou data da sessão pública" },
+    "data_fim": { "type": "string", "format": "date", "description": "Fim da vigência ou encerramento" },
+    "link": { "type": "string", "description": "Link oficial do registro" },
+    "arquivo_url": { "type": "string", "description": "Edital, contrato ou documento anexo" },
+    "arquivo_nome": { "type": "string" },
+    "observacao": { "type": "string" },
+    "chave": { "type": "string", "description": "Chave usada para evitar duplicidade na importação" },
+    "origem": { "type": "string", "enum": ["manual", "importacao"], "default": "manual" },
+    "publicado": { "type": "boolean", "default": true }
+  },
+  "required": ["tipo", "exercicio"],
+  "rls": {
+    "read": {},
+    "create": { "user_condition": { "role": "admin" } },
+    "update": { "user_condition": { "role": "admin" } },
+    "delete": { "user_condition": { "role": "admin" } }
+  }
+}

@@ -1,0 +1,68 @@
+import React, { useState } from "react";
+import { base44 } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Loader2, Upload, X } from "lucide-react";
+import { anosDisponiveis } from "@/lib/transparenciaFMS";
+
+export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) {
+  const [f, setF] = useState(inicial || { item: item.slug, titulo: "", publicado: true, exercicio: new Date().getFullYear() });
+  const [enviando, setEnviando] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+
+  const upload = async (file) => {
+    setEnviando(true);
+    try {
+      const { file_url } = await base44.integrations.Core.UploadPublicFile({ file });
+      setF((p) => ({ ...p, arquivo_url: file_url, arquivo_nome: file.name, titulo: p.titulo || file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ") }));
+    } finally { setEnviando(false); }
+  };
+
+  const enviar = async (e) => {
+    e.preventDefault();
+    setSalvando(true);
+    try { await onSalvar({ ...f, item: item.slug, exercicio: f.exercicio ? Number(f.exercicio) : null }); } finally { setSalvando(false); }
+  };
+
+  return (
+    <form className="space-y-4" onSubmit={enviar}>
+      <div>
+        <Label>Arquivo</Label>
+        <div className="mt-1 flex items-center gap-2">
+          <label className="flex-1 flex items-center gap-2 border border-dashed rounded-lg p-3 cursor-pointer text-sm text-gray-600 hover:bg-gray-50">
+            {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            <span className="truncate">{f.arquivo_nome || (f.arquivo_url ? "Arquivo anexado" : "Selecionar arquivo (PDF, planilha ou imagem)")}</span>
+            <input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.odt,.ods,image/*" className="hidden" onChange={(e) => e.target.files[0] && upload(e.target.files[0])} />
+          </label>
+          {f.arquivo_url && <Button type="button" size="icon" variant="ghost" onClick={() => setF((p) => ({ ...p, arquivo_url: null, arquivo_nome: null }))} aria-label="Remover arquivo"><X className="w-4 h-4" /></Button>}
+        </div>
+      </div>
+      <div><Label htmlFor="pub-titulo">Título *</Label><Input id="pub-titulo" required value={f.titulo} onChange={(e) => set("titulo", e.target.value)} placeholder={`Ex.: ${item.label} 2026`} /></div>
+      <div className="grid grid-cols-2 gap-3">
+        <div><Label htmlFor="pub-numero">Número</Label><Input id="pub-numero" value={f.numero || ""} onChange={(e) => set("numero", e.target.value)} placeholder="Ex.: 012/2026" /></div>
+        <div><Label htmlFor="pub-periodo">Período de referência</Label><Input id="pub-periodo" value={f.periodo || ""} onChange={(e) => set("periodo", e.target.value)} placeholder="Ex.: 2026-2029, 1º quadrimestre" /></div>
+        <div>
+          <Label htmlFor="pub-ano">Ano</Label>
+          <select id="pub-ano" value={f.exercicio || ""} onChange={(e) => set("exercicio", e.target.value)} className="w-full h-10 border rounded-md px-3 text-sm bg-white">
+            <option value="">—</option>
+            {anosDisponiveis(2010).map((a) => <option key={a} value={a}>{a}</option>)}
+          </select>
+        </div>
+        <div><Label htmlFor="pub-data">Data de publicação</Label><Input id="pub-data" type="date" value={f.data_publicacao || ""} onChange={(e) => set("data_publicacao", e.target.value)} /></div>
+      </div>
+      <div><Label htmlFor="pub-desc">Resumo / ementa</Label><Textarea id="pub-desc" value={f.descricao || ""} onChange={(e) => set("descricao", e.target.value)} /></div>
+      <div><Label htmlFor="pub-link">Link externo (opcional)</Label><Input id="pub-link" type="url" value={f.link || ""} onChange={(e) => set("link", e.target.value)} placeholder="https://" /></div>
+      <div className="flex flex-wrap gap-x-6 gap-y-2">
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.publicado !== false} onChange={(e) => set("publicado", e.target.checked)} />Publicado no portal</label>
+        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.destaque} onChange={(e) => set("destaque", e.target.checked)} />Destacar como "em vigor"</label>
+      </div>
+      <div className="flex justify-end gap-2 pt-2 border-t">
+        <Button type="button" variant="outline" onClick={onCancelar}>Cancelar</Button>
+        <Button type="submit" disabled={enviando || salvando || (!f.arquivo_url && !f.link && !f.descricao)}>{salvando && <Loader2 className="w-4 h-4 animate-spin" />}Salvar</Button>
+      </div>
+    </form>
+  );
+}

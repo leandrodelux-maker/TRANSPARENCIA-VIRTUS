@@ -1,0 +1,14 @@
+{
+  "name": "transparencia-fms-banco",
+  "private": true,
+  "type": "module",
+  "description": "Scripts do banco analítico do Portal da Transparência do FMS (migrações e sincronização).",
+  "scripts": {
+    "migrar": "node migrar.mjs",
+    "portal": "node sincronizar-portal.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1",
+    "pg": "^8.23.1"
+  }
+}
