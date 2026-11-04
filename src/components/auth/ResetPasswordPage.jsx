@@ -1,169 +1,71 @@
 import React, { useState } from "react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Lock } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Lock, Eye, EyeOff, Loader2, AlertCircle, Heart, CheckCircle } from "lucide-react";
+import TelaAcesso, { Campo, botaoPrincipal, entrada } from "./TelaAcesso";
+
+// Força da senha: tamanho, letras e números, símbolos.
+function forca(s) {
+  let n = 0;
+  if (s.length >= 8) n++;
+  if (/[a-z]/i.test(s) && /\d/.test(s)) n++;
+  if (/[^a-z0-9]/i.test(s) || s.length >= 12) n++;
+  return [["Fraca", "#E11D48"], ["Razoável", "#D97706"], ["Boa", "#0E8A6A"], ["Forte", "#0E8A6A"]][n];
+}
 
 export default function ResetPasswordPage() {
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
+  const [senha, setSenha] = useState("");
+  const [confirmar, setConfirmar] = useState("");
+  const [ver, setVer] = useState(false);
+  const [carregando, setCarregando] = useState(false);
+  const [erro, setErro] = useState("");
+  const [ok, setOk] = useState(false);
+  const token = new URLSearchParams(window.location.search).get("token");
+  const [rotulo, cor] = forca(senha);
 
-  const resetToken = new URLSearchParams(window.location.search).get("token");
-
-  const handleSubmit = async (e) => {
+  const salvar = async (e) => {
     e.preventDefault();
-    if (loading) return;
-
-    if (password !== confirmPassword) {
-      setError("As senhas não coincidem.");
-      return;
-    }
-    if (password.length < 6) {
-      setError("A senha deve ter pelo menos 6 caracteres.");
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-    try {
-      await base44.auth.resetPassword({ resetToken, newPassword: password });
-      setSuccess(true);
-    } catch (err) {
-      setError("Não foi possível redefinir a senha. O link pode ter expirado.");
-    } finally {
-      setLoading(false);
-    }
+    if (carregando) return;
+    if (senha !== confirmar) { setErro("As senhas não são iguais."); return; }
+    if (senha.length < 6) { setErro("A senha precisa ter pelo menos 6 caracteres."); return; }
+    setCarregando(true); setErro("");
+    try { await base44.auth.resetPassword({ resetToken: token, newPassword: senha }); setOk(true); }
+    catch { setErro("Não foi possível trocar a senha. O link pode ter expirado: peça um novo."); }
+    finally { setCarregando(false); }
   };
 
-  if (!resetToken) {
+  if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-        <div className="w-full max-w-md text-center">
-          <AlertCircle className="h-12 w-12 text-red-500 mx-auto mb-4" />
-          <h2 className="text-xl font-bold text-gray-900 mb-2">Link inválido</h2>
-          <p className="text-gray-500 mb-6">O link de recuperação não é válido ou está incompleto.</p>
-          <Button onClick={() => (window.location.href = "/forgot-password")} className="bg-green-700 hover:bg-green-800">
-            Solicitar nova recuperação
-          </Button>
-        </div>
-      </div>
+      <TelaAcesso icone={AlertCircle} titulo="Link inválido" subtitulo="Este link de recuperação não é válido ou já foi usado.">
+        <a href="/forgot-password" className={botaoPrincipal}>Pedir um novo link</a>
+      </TelaAcesso>
     );
   }
-
+  if (ok) {
+    return (
+      <TelaAcesso icone={CheckCircle2} titulo="Senha alterada" subtitulo="Agora é só entrar com a nova senha.">
+        <a href="/login" className={botaoPrincipal}>Ir para o login</a>
+      </TelaAcesso>
+    );
+  }
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
-      <div className="lg:hidden flex items-center gap-3 p-6 bg-green-800 text-white">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-white/10">
-          <Heart className="h-5 w-5" />
-        </div>
-        <div>
-          <p className="text-sm font-medium">Secretaria de Saúde de Moiporá</p>
-          <p className="text-xs text-green-200">Painel Administrativo</p>
-        </div>
-      </div>
-
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-12">
-        <div className="w-full max-w-md">
-          {success ? (
-            <div className="space-y-6 text-center">
-              <CheckCircle className="h-16 w-16 text-green-600 mx-auto" />
-              <div>
-                <h2 className="text-2xl font-bold text-gray-900">Senha redefinida!</h2>
-                <p className="text-gray-500 mt-1">Sua senha foi alterada com sucesso. Você já pode fazer login.</p>
-              </div>
-              <Button
-                onClick={() => (window.location.href = "/login")}
-                className="w-full h-11 bg-green-700 hover:bg-green-800 text-white font-medium"
-              >
-                Ir para o login
-              </Button>
-            </div>
-          ) : (
-            <>
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-gray-900">Nova Senha</h2>
-                <p className="text-gray-500 mt-1">Defina uma nova senha para sua conta.</p>
-              </div>
-
-              <form onSubmit={handleSubmit} className="space-y-5">
-                {error && (
-                  <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
-                    <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
-                    <span>{error}</span>
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-sm font-medium text-gray-700">Nova senha</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="pl-10 pr-10 h-11"
-                      required
-                      minLength={6}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                    >
-                      {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="confirmPassword" className="text-sm font-medium text-gray-700">Confirmar senha</Label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                    <Input
-                      id="confirmPassword"
-                      type={showPassword ? "text" : "password"}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="pl-10 h-11"
-                      required
-                      minLength={6}
-                    />
-                  </div>
-                </div>
-
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full h-11 bg-green-700 hover:bg-green-800 text-white font-medium"
-                >
-                  {loading ? (
-                    <>
-                      <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                      Redefinindo...
-                    </>
-                  ) : (
-                    "Redefinir senha"
-                  )}
-                </Button>
-              </form>
-            </>
-          )}
-        </div>
-      </div>
-
-      <footer className="p-6 text-center">
-        <p className="text-xs text-gray-400">
-          Secretaria Municipal de Saúde de Moiporá · Ambiente administrativo
-        </p>
-      </footer>
-    </div>
+    <TelaAcesso icone={KeyRound} titulo="Criar nova senha" subtitulo="Escolha uma senha que você não usa em outros sites.">
+      <form onSubmit={salvar} className="space-y-5">
+        {erro && <p role="alert" className="flex items-start gap-2 p-3.5 rounded-xl bg-red-50 border border-red-100 text-sm text-red-700"><AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />{erro}</p>}
+        <Campo id="nova" rotulo="Nova senha" icone={Lock}>
+          <input id="nova" type={ver ? "text" : "password"} required autoFocus value={senha} onChange={(e) => setSenha(e.target.value)} className={`${entrada} pr-12`} autoComplete="new-password" />
+          <button type="button" onClick={() => setVer((v) => !v)} className="absolute right-2 top-1/2 -translate-y-1/2 h-9 w-9 inline-flex items-center justify-center rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100" aria-label={ver ? "Ocultar senha" : "Mostrar senha"}>{ver ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+        </Campo>
+        {senha && (
+          <div className="-mt-2">
+            <div className="flex gap-1">{[0, 1, 2, 3].map((i) => <span key={i} className="h-1.5 flex-1 rounded-full" style={{ backgroundColor: i <= ["Fraca", "Razoável", "Boa", "Forte"].indexOf(rotulo) ? cor : "#e5e7eb" }} />)}</div>
+            <p className="text-xs font-semibold mt-1" style={{ color: cor }}>Senha {rotulo.toLowerCase()}</p>
+          </div>
+        )}
+        <Campo id="confirmar" rotulo="Repita a nova senha" icone={Lock}>
+          <input id="confirmar" type={ver ? "text" : "password"} required value={confirmar} onChange={(e) => setConfirmar(e.target.value)} className={entrada} autoComplete="new-password" />
+        </Campo>
+        <button type="submit" disabled={carregando} className={botaoPrincipal}>{carregando ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}{carregando ? "Salvando..." : "Salvar nova senha"}</button>
+      </form>
+    </TelaAcesso>
   );
 }
