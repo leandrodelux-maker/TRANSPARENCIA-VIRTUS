@@ -1,12 +1,15 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarClock, Download, ExternalLink, FileText, Loader2, Printer, Search, X } from "lucide-react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { CalendarClock, ExternalLink, FileSpreadsheet, FileText, Inbox, LayoutGrid, Search, Table2, X } from "lucide-react";
 import {
-  DATASETS, MESES_LONGOS, anosDisponiveis, baixarCSV, brl, brlCurto, dataBR, diasAte, formatarCampo, porMes, somar, topFavorecidos,
+  DATASETS, MESES_LONGOS, anosDisponiveis, baixarCSV, brl, brlCurto, dataBR, diasAte, porMes, somar, topFavorecidos,
 } from "@/lib/transparenciaFMS";
 import { useRegistrosFMS } from "./comum";
 import TabelaDados from "./TabelaDados";
+import PainelLateral from "./painel/PainelLateral";
+import { FICHAS, situacaoDespesa } from "./painel/fichas";
+import { SeloSituacao } from "./painel/blocos";
 
 const COR_SITUACAO = {
   vigente: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -139,7 +142,7 @@ function Indicadores({ dataset, lista, cor }) {
     );
   }
   if (dataset === "contrato") {
-    const vig = lista.filter((r) => /vigente/i.test(situacaoContrato(r) || ""));
+    const vig = lista.filter((r) => { const d = diasAte(r.data_fim); return d != null ? d >= 0 : /vigente|andamento/i.test(r.situacao || ""); });
     const vencendo = lista.filter((r) => { const d = diasAte(r.data_fim); return d != null && d >= 0 && d <= 60; });
     return (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -263,147 +266,202 @@ function Indicadores({ dataset, lista, cor }) {
   return null;
 }
 
-function Detalhe({ registro, dataset, onFechar, cor }) {
-  const def = DATASETS[dataset];
-  if (!registro) return null;
-  return (
-    <Dialog open onOpenChange={(o) => !o && onFechar()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle className="pr-6">{def.singular[0].toUpperCase() + def.singular.slice(1)} {registro.numero ? `nº ${registro.numero}` : ""}</DialogTitle>
-        </DialogHeader>
-        <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-4 text-sm">
-          <div><dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">Exercício</dt><dd className="text-gray-900 mt-0.5">{registro.exercicio}</dd></div>
-          {def.campos.filter((c) => c.key !== "link" && registro[c.key] != null && registro[c.key] !== "").map((c) => (
-            <div key={c.key} className={c.tipo === "textarea" ? "sm:col-span-2" : ""}>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-gray-500">{c.label}</dt>
-              <dd className={`text-gray-900 mt-0.5 ${c.tipo === "moeda" ? "font-semibold tabular-nums" : ""} whitespace-pre-line`}>
-                {c.key === "situacao" ? <Situacao valor={registro.situacao} /> : formatarCampo(dataset, c.key, registro[c.key])}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        {(registro.arquivo_url || registro.link) && (
-          <div className="flex flex-wrap gap-2 pt-4 border-t mt-2">
-            {registro.arquivo_url && (
-              <a href={registro.arquivo_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl text-white text-sm font-semibold" style={{ backgroundColor: cor }}>
-                <FileText className="w-4 h-4" />{registro.arquivo_nome || def.anexo || "Documento"}
-              </a>
-            )}
-            {registro.link && (
-              <a href={registro.link} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 min-h-[44px] rounded-xl border text-sm font-semibold text-gray-700 hover:bg-gray-50">
-                <ExternalLink className="w-4 h-4" />Ver no portal oficial
-              </a>
-            )}
-          </div>
-        )}
-      </DialogContent>
-    </Dialog>
-  );
-}
+const LOTE = 24;
+const lerVisao = () => { try { return localStorage.getItem("fms-visao") || "cartoes"; } catch { return "cartoes"; } };
 
 export default function ConsultaDados({ item, linkOficial }) {
   const dataset = item.dataset;
   const def = DATASETS[dataset];
+  const ficha = FICHAS[dataset];
   const cor = item.tema.color;
+  const [params, setParams] = useSearchParams();
   const [exercicio, setExercicio] = useState(new Date().getFullYear());
   const [mes, setMes] = useState("");
   const [busca, setBusca] = useState("");
   const [situacao, setSituacao] = useState("");
-  const [detalhe, setDetalhe] = useState(null);
+  const [ordem, setOrdem] = useState("recentes");
+  const [limite, setLimite] = useState(LOTE);
+  const [visao, setVisaoEstado] = useState(lerVisao);
   const { data: registros = [], isLoading, isError, refetch } = useRegistrosFMS(dataset, exercicio);
 
-  const comSituacao = useMemo(() => (dataset === "contrato" ? registros.map((r) => ({ ...r, situacao: situacaoContrato(r) })) : registros), [registros, dataset]);
-  const situacoes = useMemo(() => [...new Set(comSituacao.map((r) => r.situacao).filter(Boolean))].sort(), [comSituacao]);
+  const setVisao = (v) => { setVisaoEstado(v); try { localStorage.setItem("fms-visao", v); } catch { /* sem armazenamento */ } };
+  const comSituacao = useMemo(() => registros.map((r) => ({
+    ...r,
+    situacao: dataset === "contrato" ? situacaoContrato(r) : dataset === "despesa" ? situacaoDespesa(r) : dataset === "folha" ? r.tipo_folha : r.situacao,
+  })), [registros, dataset]);
+  const situacoes = useMemo(() => {
+    const m = new Map();
+    comSituacao.forEach((r) => r.situacao && m.set(r.situacao, (m.get(r.situacao) || 0) + 1));
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [comSituacao]);
 
   const filtrados = useMemo(() => {
-    const termo = busca.trim().toLowerCase();
-    return comSituacao.filter((r) =>
-      (!mes || (r.data && Number(r.data.slice(5, 7)) === Number(mes))) &&
-      (!situacao || r.situacao === situacao) &&
-      (!termo || def.busca.some((k) => String(r[k] || "").toLowerCase().includes(termo))));
-  }, [comSituacao, mes, situacao, busca, def]);
+    const termos = busca.trim().toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").split(/\s+/).filter(Boolean);
+    const lista = comSituacao.filter((r) => {
+      if (mes && !(r.data && Number(r.data.slice(5, 7)) === Number(mes))) return false;
+      if (situacao && r.situacao !== situacao) return false;
+      // Receita sem arrecadação no mês só carrega a previsão anual: fica fora dos cartões.
+      if (dataset === "receita" && !Number(r.valor_realizado)) return false;
+      if (!termos.length) return true;
+      const t = [...def.busca, "descricao", "cpf_cnpj", "numero"].map((k) => r[k] || "").join(" ").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+      return termos.every((p) => t.includes(p));
+    });
+    const valor = (r) => Number(r[def.valorPrincipal]) || 0;
+    const quando = (r) => String(r.data_inicio && dataset === "aviso_licitacao" ? r.data_inicio : r.data || "");
+    const cmp = {
+      recentes: (a, b) => quando(b).localeCompare(quando(a)),
+      antigos: (a, b) => quando(a).localeCompare(quando(b)),
+      maior: (a, b) => valor(b) - valor(a),
+      menor: (a, b) => valor(a) - valor(b),
+      nome: (a, b) => String(a.favorecido || a.descricao || "").localeCompare(String(b.favorecido || b.descricao || ""), "pt-BR"),
+    }[ordem];
+    return [...lista].sort(cmp);
+  }, [comSituacao, mes, situacao, busca, ordem, def, dataset]);
+
+  useEffect(() => setLimite(LOTE), [mes, situacao, busca, ordem, exercicio]);
+  // A folha abre na competência mais recente do exercício (e não com todos os meses misturados).
+  useEffect(() => {
+    if (dataset !== "folha" || !registros.length) return;
+    const ultima = registros.map((r) => r.data).filter(Boolean).sort().pop();
+    if (ultima) setMes(String(Number(ultima.slice(5, 7))));
+  }, [dataset, registros]);
+
+  // Registro aberto no painel lateral fica no endereço (?registro=), para o link poder ser compartilhado.
+  const idAberto = params.get("registro");
+  const aberto = idAberto ? comSituacao.find((r) => String(r.id) === idAberto) || null : null;
+  const abrir = (r) => setParams((p) => { const n = new URLSearchParams(p); n.set("registro", String(r.id)); return n; });
+  const fechar = () => setParams((p) => { const n = new URLSearchParams(p); n.delete("registro"); return n; }, { replace: true });
+  const ctx = useMemo(() => ({ linhas: comSituacao, abrir }), [comSituacao]);  
 
   const colunas = def.colunas.map((key) => {
     const c = def.campos.find((x) => x.key === key);
     const base = { key, label: c.label };
     if (c.tipo === "moeda") return { ...base, align: "right", render: (v) => (key === "valor_pago" && v > 0 ? <span className="font-semibold text-emerald-700">{brl(v)}</span> : brl(v)) };
     if (c.tipo === "data") return { ...base, render: (v) => <span className="whitespace-nowrap">{dataBR(v)}</span> };
-    if (key === "situacao") return { ...base, render: (v) => <Situacao valor={v} /> };
-    if (key === "favorecido") return { ...base, render: (v, r) => <span className="block min-w-[10rem]"><span className="font-medium text-gray-900">{v || "—"}</span>{r.cpf_cnpj && <span className="block text-xs text-gray-500">{r.cpf_cnpj}</span>}</span> };
+    if (key === "situacao" || key === "tipo_folha") return { ...base, render: (v) => <SeloSituacao situacao={v} /> };
+    if (key === "favorecido") return { ...base, render: (v, r) => <span className="block min-w-[10rem]"><span className="font-medium text-gray-900">{v || "—"}</span>{r.cpf_cnpj && dataset !== "folha" && <span className="block text-xs text-gray-500">{r.cpf_cnpj}</span>}</span> };
     if (key === "descricao") return { ...base, render: (v) => <span className="block min-w-[14rem] max-w-md line-clamp-2">{v || "—"}</span> };
-    if (key === "numero") return { ...base, render: (v, r) => <span className="font-semibold whitespace-nowrap" style={{ color: cor }}>{v || "—"}{r.arquivo_url && <FileText className="inline w-3.5 h-3.5 ml-1 opacity-70" aria-label="possui documento" />}</span> };
+    if (key === "numero") return { ...base, render: (v) => <span className="font-semibold whitespace-nowrap" style={{ color: cor }}>{v || "—"}</span> };
     return base;
   });
 
   const filtrosAtivos = [mes, busca, situacao].filter(Boolean).length;
   const limpar = () => { setMes(""); setBusca(""); setSituacao(""); };
   const sel = "h-11 rounded-xl border border-gray-200 bg-white px-3 text-sm font-medium focus:outline-none focus:ring-4 focus:ring-gray-200";
+  const lista = ficha?.layout === "lista";
 
   return (
     <div className="space-y-6">
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col lg:flex-row lg:items-end gap-3 print:hidden">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:flex gap-3">
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-600">Exercício
-            <select value={exercicio} onChange={(e) => setExercicio(Number(e.target.value))} className={sel}>
+      {isLoading ? (
+        <div className="space-y-4" aria-busy="true" aria-label={`Carregando ${def.label.toLowerCase()}`}>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{Array.from({ length: 4 }, (_, i) => <div key={i} className="h-24 rounded-2xl bg-gray-200/60 animate-pulse" />)}</div>
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-48 rounded-3xl bg-gray-200/60 animate-pulse" />)}</div>
+        </div>
+      ) : isError ? (
+        <div className="text-center py-16 bg-white rounded-3xl border border-gray-100">
+          <p className="text-gray-700 font-semibold">Não foi possível carregar os dados agora.</p>
+          <button onClick={() => refetch()} className="mt-4 inline-flex items-center gap-2 h-11 px-5 rounded-xl text-white text-sm font-semibold" style={{ backgroundColor: cor }}>Tentar novamente</button>
+        </div>
+      ) : registros.length === 0 ? (
+        <section className="relative overflow-hidden bg-white border border-gray-100 rounded-3xl p-8 md:p-12 text-center">
+          <span className="absolute inset-x-0 top-0 h-1.5" style={{ backgroundColor: cor }} aria-hidden="true" />
+          <span className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center text-white" style={{ backgroundColor: cor }}><Inbox className="h-6 w-6" aria-hidden="true" /></span>
+          <h2 className="text-2xl font-bold text-gray-900 mt-5">Nenhum registro em {exercicio}</h2>
+          <p className="text-gray-600 mt-2 max-w-xl mx-auto">O portal do município não tem {def.label.toLowerCase()} do Fundo Municipal de Saúde para {exercicio}. Escolha outro exercício ou consulte a fonte oficial.</p>
+          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <select value={exercicio} onChange={(e) => setExercicio(Number(e.target.value))} className={sel} aria-label="Exercício">
               {anosDisponiveis().map((a) => <option key={a} value={a}>{a}</option>)}
             </select>
-          </label>
-          <label className="flex flex-col gap-1 text-xs font-semibold text-gray-600">{def.mesLabel || "Mês"}
-            <select value={mes} onChange={(e) => setMes(e.target.value)} className={sel}>
-              <option value="">Ano inteiro</option>
-              {MESES_LONGOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
-            </select>
-          </label>
-          {situacoes.length > 0 && (
-            <label className="flex flex-col gap-1 text-xs font-semibold text-gray-600">Situação
-              <select value={situacao} onChange={(e) => setSituacao(e.target.value)} className={sel}>
-                <option value="">Todas</option>
-                {situacoes.map((s) => <option key={s}>{s}</option>)}
-              </select>
-            </label>
-          )}
-        </div>
-        <label className="flex-1 flex flex-col gap-1 text-xs font-semibold text-gray-600">Buscar
-          <span className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
-            <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={`Buscar por ${def.busca.map((k) => def.campos.find((c) => c.key === k)?.label.toLowerCase()).slice(0, 3).join(", ")}...`}
-              className={`${sel} w-full pl-9 font-normal`} />
-          </span>
-        </label>
-        <div className="flex gap-2">
-          {filtrosAtivos > 0 && <button onClick={limpar} className="h-11 px-3 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 inline-flex items-center gap-1"><X className="w-4 h-4" />Limpar</button>}
-          <button onClick={() => baixarCSV(`${item.slug}-${exercicio}`, dataset, filtrados)} disabled={!filtrados.length}
-            className="h-11 px-4 rounded-xl text-sm font-semibold text-white inline-flex items-center gap-2 disabled:opacity-40" style={{ backgroundColor: cor }}>
-            <Download className="w-4 h-4" />CSV
-          </button>
-          <button onClick={() => window.print()} aria-label="Imprimir" className="h-11 w-11 rounded-xl border border-gray-200 inline-flex items-center justify-center text-gray-600 hover:bg-gray-50"><Printer className="w-4 h-4" /></button>
-        </div>
-      </div>
-
-      {isLoading ? (
-        <div className="flex flex-col items-center justify-center py-20 text-gray-500 gap-3"><Loader2 className="w-7 h-7 animate-spin" style={{ color: cor }} />Carregando {def.label.toLowerCase()} de {exercicio}...</div>
-      ) : isError ? (
-        <div className="text-center py-16"><p className="text-gray-600">Não foi possível carregar os dados.</p><button onClick={() => refetch()} className="mt-3 text-sm font-semibold underline">Tentar novamente</button></div>
-      ) : registros.length === 0 ? (
-        <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-10 text-center">
-          <p className="font-semibold text-gray-800">Ainda não há {def.label.toLowerCase()} do FMS publicadas para {exercicio}.</p>
-          <p className="text-sm text-gray-500 mt-1">Escolha outro exercício ou consulte a fonte oficial.</p>
-          {linkOficial && <a href={linkOficial} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: cor }}><ExternalLink className="w-4 h-4" />Abrir no portal oficial do município</a>}
-        </div>
+            {linkOficial && <a href={linkOficial} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-white font-semibold text-sm px-6 py-3 rounded-xl" style={{ backgroundColor: cor }}><ExternalLink className="h-4 w-4" aria-hidden="true" />Consultar no portal oficial</a>}
+          </div>
+        </section>
       ) : (
         <>
           <Indicadores dataset={dataset} lista={filtrados} cor={cor} />
-          <div>
-            <div className="flex items-center justify-between mb-3">
-              <p className="text-sm text-gray-600"><strong className="text-gray-900">{filtrados.length.toLocaleString("pt-BR")}</strong> {filtrados.length === 1 ? "registro" : "registros"}{mes ? ` em ${MESES_LONGOS[mes - 1]}` : ""} de {exercicio}</p>
-              <p className="text-xs text-gray-400 hidden sm:block print:hidden">Clique em uma linha para ver todos os detalhes</p>
+
+          <div id="lista-registros" className="scroll-mt-24 space-y-4">
+            <div className="flex flex-wrap items-center gap-3 print:hidden">
+              <select value={exercicio} onChange={(e) => setExercicio(Number(e.target.value))} className={sel} aria-label="Exercício">
+                {anosDisponiveis().map((a) => <option key={a} value={a}>Exercício {a}</option>)}
+              </select>
+              <select value={mes} onChange={(e) => setMes(e.target.value)} className={sel} aria-label={def.mesLabel || "Mês"}>
+                <option value="">{def.mesLabel ? `Todas as competências` : "Ano inteiro"}</option>
+                {MESES_LONGOS.map((m, i) => <option key={m} value={i + 1}>{m}</option>)}
+              </select>
+              {situacoes.length > 1 && (
+                <select value={situacao} onChange={(e) => setSituacao(e.target.value)} className={`${sel} max-w-[15rem]`} aria-label="Situação">
+                  <option value="">Todas as situações ({comSituacao.length})</option>
+                  {situacoes.map(([s, n]) => <option key={s} value={s}>{s} ({n})</option>)}
+                </select>
+              )}
+              <div className="relative flex-1 min-w-full sm:min-w-[14rem]">
+                <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" aria-hidden="true" />
+                <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar"
+                  placeholder={`Buscar por ${def.busca.map((k) => def.campos.find((c) => c.key === k)?.label.toLowerCase()).slice(0, 3).join(", ")}...`}
+                  className={`${sel} w-full pl-10 font-normal`} />
+              </div>
+              <select value={ordem} onChange={(e) => setOrdem(e.target.value)} className={sel} aria-label="Ordenar">
+                <option value="recentes">Mais recentes</option>
+                <option value="antigos">Mais antigos</option>
+                <option value="maior">Maior valor</option>
+                <option value="menor">Menor valor</option>
+                <option value="nome">Nome (A–Z)</option>
+              </select>
+              <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1" role="group" aria-label="Forma de exibição">
+                {[["cartoes", LayoutGrid, "Cartões"], ["tabela", Table2, "Tabela"]].map(([v, Icone, rot]) => (
+                  <button key={v} type="button" onClick={() => setVisao(v)} aria-pressed={visao === v} title={rot}
+                    className={`h-9 px-3 rounded-lg inline-flex items-center gap-1.5 text-sm font-semibold transition ${visao === v ? "text-white" : "text-gray-600 hover:bg-gray-50"}`}
+                    style={visao === v ? { backgroundColor: cor } : undefined}>
+                    <Icone className="w-4 h-4" aria-hidden="true" /><span className="hidden sm:inline">{rot}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-            <TabelaDados colunas={colunas} dados={filtrados} cor={cor} onLinha={setDetalhe} vazio="Nenhum registro com esses filtros." />
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500">
+              <span>
+                <strong className="text-gray-900">{filtrados.length.toLocaleString("pt-BR")}</strong>
+                {filtrados.length !== comSituacao.length ? ` de ${comSituacao.length.toLocaleString("pt-BR")}` : ""} registros · exercício {exercicio}
+                {mes ? ` · ${MESES_LONGOS[mes - 1]}` : ""} · toque em um registro para ver o detalhe
+              </span>
+              <span className="flex items-center gap-4">
+                {filtrosAtivos > 0 && <button onClick={limpar} className="inline-flex items-center gap-1 font-semibold text-gray-600 hover:text-gray-900"><X className="w-3.5 h-3.5" />Limpar filtros</button>}
+                <button onClick={() => baixarCSV(`${item.slug}-${exercicio}`, dataset, filtrados)} disabled={!filtrados.length}
+                  className="inline-flex items-center gap-1 font-semibold text-gray-700 hover:text-gray-900 disabled:opacity-40">
+                  <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />Baixar CSV
+                </button>
+              </span>
+            </div>
+
+            {visao === "tabela" ? (
+              <TabelaDados colunas={colunas} dados={filtrados} cor={cor} onLinha={abrir} vazio="Nenhum registro com esses filtros." />
+            ) : (
+              <>
+                <ul className={lista ? "grid gap-2.5" : "grid md:grid-cols-2 xl:grid-cols-3 gap-4"}>
+                  {filtrados.slice(0, limite).map((r) => (
+                    <li key={r.id} className="min-w-0">
+                      <button type="button" onClick={() => abrir(r)}
+                        className={`group relative w-full h-full min-w-0 text-left bg-white border border-gray-100 hover:shadow-xl hover:border-transparent focus:outline-none focus-visible:ring-4 transition overflow-hidden ${lista ? "rounded-2xl px-4 py-3.5 sm:px-5" : "rounded-3xl p-5 hover:-translate-y-0.5"}`}
+                        style={{ "--tw-ring-color": `${cor}40` }}>
+                        {!lista && <span className="absolute inset-x-0 top-0 h-1 opacity-0 group-hover:opacity-100 transition" style={{ backgroundColor: cor }} aria-hidden="true" />}
+                        <ficha.Cartao r={r} cor={cor} ctx={ctx} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+                {filtrados.length === 0 && <p className="text-center text-gray-500 py-16">Nenhum registro encontrado com esses filtros.</p>}
+                {filtrados.length > limite && (
+                  <button type="button" onClick={() => setLimite((n) => n + LOTE)}
+                    className="mx-auto flex h-11 items-center gap-2 rounded-xl px-6 text-sm font-semibold text-white shadow-md hover:opacity-90 transition" style={{ backgroundColor: cor }}>
+                    Mostrar mais ({(filtrados.length - limite).toLocaleString("pt-BR")} restantes)
+                  </button>
+                )}
+              </>
+            )}
           </div>
         </>
       )}
-      <Detalhe registro={detalhe} dataset={dataset} cor={cor} onFechar={() => setDetalhe(null)} />
+      <PainelLateral item={item} dataset={dataset} registro={aberto} ctx={ctx} linkOficial={linkOficial} onFechar={fechar} />
     </div>
   );
 }

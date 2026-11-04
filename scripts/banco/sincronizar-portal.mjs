@@ -159,6 +159,11 @@ const doc = (s) => {
   return s || null;
 };
 
+const assinatura = (d) => {
+  const f = dataISO(d.data_firmatura), i = dataISO(d.inicio_vigencia);
+  return f && i && f > i ? dataISO(d.data_publicacao) || i : f || dataISO(d.data_publicacao);
+};
+
 const CONJUNTOS = {
   despesa: {
     consultas: () => [{ acao: "despesas_sgp/listar", orgao: ORGAO, datamin: `01/01/${ANO}`, datamax: `31/12/${ANO}` }],
@@ -179,13 +184,29 @@ const CONJUNTOS = {
       valor_orcado: numeroBR(d.valor_orcado), dados_origem: d,
     }),
     // A previsão é anual: fica só na linha do mês mais recente de cada receita, para não ser somada 12 vezes.
-    ajustar: (lista) => {
-      const ultimo = new Map();
-      for (const r of lista) if (!ultimo.has(r.categoria) || r.data > ultimo.get(r.categoria).data) ultimo.set(r.categoria, r);
+    ajustar: (bruta) => {
+      // A API repete cada receita no mesmo mês: as linhas são iguais, menos o orçado (uma traz o valor,
+      // a outra zero). Junta as duas, para o arrecadado não ser somado em dobro.
+      const juntas = new Map();
+      for (const r of bruta) {
+        const k = `${r.categoria}|${r.descricao}|${r.data}`;
+        const j = juntas.get(k);
+        if (!j) { juntas.set(k, { ...r }); continue; }
+        j.valor_realizado = Math.max(Number(j.valor_realizado) || 0, Number(r.valor_realizado) || 0);
+        j.valor_orcado = Math.max(Number(j.valor_orcado) || 0, Number(r.valor_orcado) || 0) || null;
+      }
+      const lista = [...juntas.values()];
+      // O orçado só vem em alguns meses: vale o maior informado no ano para aquela receita.
+      const ultimo = new Map(), orcado = new Map();
+      for (const r of lista) {
+        if (!ultimo.has(r.categoria) || r.data > ultimo.get(r.categoria).data) ultimo.set(r.categoria, r);
+        orcado.set(r.categoria, Math.max(orcado.get(r.categoria) || 0, Number(r.valor_orcado) || 0));
+      }
       const finais = new Set(ultimo.values());
+      // Filtra antes de transformar: a linha final (que leva a previsão) fica mesmo com o mês zerado.
       return lista
-        .map((r) => { const { valor_orcado, ...o } = r; return { ...o, valor_previsto: finais.has(r) ? valor_orcado : null }; })
-        .filter((r) => finais.has(r) || r.valor_realizado);
+        .filter((r) => finais.has(r) || r.valor_realizado)
+        .map((r) => { const { valor_orcado, ...o } = r; return { ...o, valor_previsto: finais.has(r) ? orcado.get(r.categoria) || null : null }; });
     },
     escopo: () => ({ exercicios: [ANO] }),
   },
@@ -217,7 +238,8 @@ const CONJUNTOS = {
     converter: ([, d]) => ({
       exercicio: Number(d.ano) || Number(dataISO(d.data_firmatura)?.slice(0, 4)) || ANO, numero: d.label || d.numero,
       favorecido: d.contratado_nome, cpf_cnpj: doc(d.contratado_documento), descricao: d.objeto, valor: numeroBR(d.valor),
-      data: dataISO(d.data_firmatura), data_inicio: dataISO(d.inicio_vigencia), data_fim: dataISO(d.fim_vigencia),
+      // O portal às vezes traz a firmatura igual ao fim da vigência (depois do início): aí vale a publicação.
+      data: assinatura(d), data_inicio: dataISO(d.inicio_vigencia), data_fim: dataISO(d.fim_vigencia),
       processo: d.numero_processo, situacao: titulo(d.situacao),
       observacao: [d.tipo, d.fiscal_contrato && `Fiscal: ${d.fiscal_contrato}`].filter(Boolean).join(" · ") || null,
       dados_origem: d,
