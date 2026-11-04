@@ -30,7 +30,7 @@ export default function ConsultaServidores({ item, linkOficial, onNavigate }) {
   const [busca, setBusca] = useState("");
   const [cargo, setCargo] = useState("");
   const [pessoa, setPessoa] = useState(null);
-  const { data: folha = [], isLoading } = useRegistrosFMS("folha", exercicio);
+  const { data: folha = [], isLoading, isError, refetch } = useRegistrosFMS("folha", exercicio);
 
   const competencias = useMemo(() => [...new Set(folha.map((r) => r.data).filter(Boolean))].sort().reverse(), [folha]);
   // Servidores: por padrão, a competência mais recente. Férias: o ano inteiro.
@@ -125,6 +125,11 @@ export default function ConsultaServidores({ item, linkOficial, onNavigate }) {
 
       {isLoading ? (
         <div className="flex flex-col items-center justify-center py-20 text-gray-500 gap-3"><Loader2 className="w-7 h-7 animate-spin" style={{ color: cor }} />Carregando a folha de {exercicio}...</div>
+      ) : isError ? (
+        <div className="text-center py-16">
+          <p className="text-gray-600">Não foi possível carregar a folha de pagamento agora.</p>
+          <button onClick={() => refetch()} className="mt-3 text-sm font-semibold underline" style={{ color: cor }}>Tentar novamente</button>
+        </div>
       ) : folha.length === 0 ? (
         <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-10 text-center">
           <p className="font-semibold text-gray-800">A folha de pagamento do FMS de {exercicio} ainda não foi publicada aqui.</p>

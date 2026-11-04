@@ -36,12 +36,28 @@ const URL_BANCO = env("TRANSPARENCIA_DATABASE_URL_LEITURA") || env("TRANSPARENCI
 const SSL = (env("TRANSPARENCIA_PGSSLMODE") || "require") === "disable" ? false : { rejectUnauthorized: env("TRANSPARENCIA_PGSSLMODE") === "verify-full" };
 const ident = (s: string) => `"${s.replace(/"/g, '""')}"`;
 
-let pool: pg.Pool | null = null;
-const banco = () => (pool ??= new pg.Pool({
-  connectionString: URL_BANCO.replace(/[?&]sslmode=[^&]*/, ""),
-  ssl: SSL, max: 3, idleTimeoutMillis: 30000, connectionTimeoutMillis: 10000,
-  options: `-c search_path=${ident(SCHEMA)},public -c statement_timeout=20000 -c default_transaction_read_only=on`,
-}));
+// Uma conexão por requisição, sempre encerrada no fim. O runtime do base44 pausa o processo entre
+// requisições: conexões guardadas num pool morrem nesse intervalo e o erro delas derruba o worker.
+async function consultar(sql: string, params: unknown[] = []) {
+  for (let tentativa = 1; ; tentativa++) {
+    const cliente = new pg.Client({
+      connectionString: URL_BANCO.replace(/[?&]sslmode=[^&]*/, ""),
+      ssl: SSL, connectionTimeoutMillis: 8000, query_timeout: 20000,
+      options: `-c search_path=${ident(SCHEMA)},public -c statement_timeout=20000 -c default_transaction_read_only=on`,
+    });
+    cliente.on("error", (e: Error) => console.error("consultarTransparencia (conexão):", e.message)); // não deixa o erro derrubar o worker
+    try {
+      await cliente.connect();
+      return await cliente.query(sql, params);
+    } catch (e) {
+      if (tentativa >= 2) throw e;
+      console.error("consultarTransparencia: nova tentativa após", (e as Error).message);
+    } finally {
+      cliente.end().catch(() => {});
+    }
+  }
+}
+const banco = () => ({ query: consultar });
 
 const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, authorization", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const responder = (dados: unknown, status = 200, cache = 0) =>
