@@ -129,7 +129,7 @@
     @apply bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden mb-6;
   }
   .admin-card table thead th {
-    @apply px-5 py-3.5 text-xs uppercase tracking-wide text-gray-500;
+    @apply px-5 py-3.5 text-[11px] font-bold uppercase tracking-[0.12em] text-gray-500 bg-gray-50/80 border-b border-gray-100;
   }
   .admin-card table tbody td {
     @apply px-5 py-4 text-sm text-gray-700;

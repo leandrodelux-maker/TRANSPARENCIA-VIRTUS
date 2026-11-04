@@ -8,8 +8,8 @@ import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, C
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   Activity, BarChart3, Bell, Building2, CalendarDays, Car, ChevronRight, ClipboardList, ExternalLink, FileSearch, FileText,
-  Globe, Landmark, Layers, Library, LogOut, MapPin, Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, Pill, Search, Settings,
-  Shield, ShieldCheck, User, Users, UsersRound, Wrench, ArrowLeftRight, LayoutDashboard,
+  Globe, Landmark, Layers, Library, LogOut, MapPin, Menu, MessageSquare, PanelLeftClose, PanelLeftOpen, Search, Settings,
+  Shield, ShieldCheck, User, Users, UsersRound, Wrench, LayoutDashboard,
 } from "lucide-react";
 import Dashboard from "../components/admin/Dashboard";
 import AdminUnidades from "../components/admin/AdminUnidades";
@@ -17,26 +17,23 @@ import AdminFuncionarios from "../components/admin/AdminFuncionarios";
 import AdminVeiculos from "../components/admin/AdminVeiculos";
 import AdminViagens from "../components/admin/AdminViagens";
 import AdminEscalas from "../components/admin/AdminEscalas";
-import AdminMedicamentos from "../components/admin/AdminMedicamentos";
-import AdminMovimentacoes from "../components/admin/AdminMovimentacoes";
-import ConsultaMedicamentos from "../components/admin/ConsultaMedicamentos";
 import AdminFinalidades from "../components/admin/AdminFinalidades";
 import AdminManutencoes from "../components/admin/AdminManutencoes";
 import AdminUsuarios from "../components/admin/AdminUsuarios";
 import AdminPerfis from "../components/admin/AdminPerfis";
 import AdminAuditoria from "../components/admin/AdminAuditoria";
 import AdminRelatorios from "../components/admin/AdminRelatorios";
-import RelatoriosMedicamentos from "../components/admin/RelatoriosMedicamentos";
 import AdminConfiguracaoTransparencia from "../components/admin/AdminConfiguracaoTransparencia";
 import PerfilUsuario from "../components/admin/PerfilUsuario";
 import AdminOuvidoria from "../components/admin/AdminOuvidoria";
 import AdminPaginas from "../components/admin/AdminPaginas";
 import AdminDocumentosSaude from "@/components/admin/AdminDocumentosSaude";
 import AdminConselho from "@/components/admin/AdminConselho";
-import AdminTransparenciaFMS from "@/components/admin/AdminTransparenciaFMS";
+import AdminTransparenciaFMS, { ehManual } from "@/components/admin/AdminTransparenciaFMS";
 import CalendarioIntegrado from "../components/admin/calendario/CalendarioIntegrado";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 import { TODOS_ITENS } from "@/lib/transparenciaCatalogo";
+import { ModuloAdmin } from "@/components/admin/ui/Gaveta";
 
 const lista = (p) => (Array.isArray(p) ? p : p?.items || []);
 const ler = (k, padrao) => { try { return localStorage.getItem(k) ?? padrao; } catch { return padrao; } };
@@ -44,39 +41,33 @@ const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch { /* sem ar
 
 // Grupos e módulos do painel. `acesso` recebe o helper de permissão; `badge` é a chave do contador.
 const GRUPOS = [
-  { id: "geral", rotulo: "Visão geral", modulos: [
+  { id: "geral", cor: "#0b4f5f", rotulo: "Visão geral", modulos: [
     { id: "dashboard", rotulo: "Painel de controle", icon: LayoutDashboard, desc: "Resumo da rede municipal de saúde.", acesso: (h) => h("dashboard") },
     { id: "calendario", rotulo: "Calendário", icon: CalendarDays, desc: "Escalas e viagens num só calendário.", acesso: (h) => h("escalas") || h("viagens") },
-    { id: "relatorios", rotulo: "Relatórios", icon: BarChart3, desc: "Relatórios gerenciais em PDF e planilha.", acesso: (h) => h("unidades") || h("veiculos") || h("medicamentos") },
+    { id: "relatorios", rotulo: "Relatórios", icon: BarChart3, desc: "Relatórios gerenciais em PDF e planilha.", acesso: (h) => h("unidades") || h("veiculos") },
   ] },
-  { id: "rede", rotulo: "Rede de saúde", modulos: [
+  { id: "rede", cor: "#1C93CF", rotulo: "Rede de saúde", modulos: [
     { id: "unidades", rotulo: "Unidades", icon: Building2, desc: "Unidades de saúde, endereços e horários.", acesso: (h) => h("unidades") },
     { id: "funcionarios", rotulo: "Funcionários", icon: Users, desc: "Profissionais da rede e suas lotações.", acesso: (h) => h("funcionarios") },
     { id: "escalas", rotulo: "Escalas e plantões", icon: ClipboardList, desc: "Escalas mensais e plantões das unidades.", acesso: (h) => h("escalas") },
   ] },
-  { id: "farmacia", rotulo: "Farmácia", modulos: [
-    { id: "medicamentos", rotulo: "Medicamentos", icon: Pill, desc: "Cadastro e estoque da Farmácia Básica.", acesso: (h) => h("medicamentos"), badge: "farmacia" },
-    { id: "movimentacoes", rotulo: "Movimentações", icon: ArrowLeftRight, desc: "Entradas, saídas e dispensações.", acesso: (h) => h("movimentacoes") },
-    { id: "consulta-medicamentos", rotulo: "Consulta rápida", icon: FileSearch, desc: "Busca de medicamentos e disponibilidade.", acesso: (h) => h("medicamentos") },
-    { id: "relatorios-medicamentos", rotulo: "Relatórios da farmácia", icon: BarChart3, desc: "Consumo, vencimentos e estoque.", acesso: (h) => h("medicamentos") },
-  ] },
-  { id: "frota", rotulo: "Frota", modulos: [
+  { id: "frota", cor: "#EA580C", rotulo: "Frota", modulos: [
     { id: "veiculos", rotulo: "Veículos", icon: Car, desc: "Frota da Secretaria de Saúde.", acesso: (h) => h("veiculos") },
     { id: "viagens", rotulo: "Viagens", icon: MapPin, desc: "Agenda de viagens e transporte de pacientes.", acesso: (h) => h("viagens") },
     { id: "finalidades", rotulo: "Finalidades", icon: Layers, desc: "Motivos de viagem.", acesso: (h) => h("finalidades") },
     { id: "manutencoes", rotulo: "Manutenções", icon: Wrench, desc: "Revisões, consertos e custos da frota.", acesso: (h) => h("manutencoes") },
   ] },
-  { id: "portal", rotulo: "Portal e transparência", modulos: [
-    { id: "transparencia-fms", rotulo: "Transparência FMS", icon: Landmark, desc: "Receitas, despesas, licitações, contratos, servidores e planos.", acesso: (h, admin) => admin },
+  { id: "portal", cor: "#0E8A6A", rotulo: "Portal e transparência", modulos: [
+    { id: "transparencia-fms", cor: "#0b4f5f", rotulo: "Transparência FMS", icon: Landmark, desc: "Receitas, despesas, licitações, contratos, servidores e planos.", acesso: (h, admin) => admin },
     { id: "documentos", rotulo: "Documentos da Saúde", icon: Library, desc: "Leis, portarias, POPs, normas e protocolos, projetos e laudos.", acesso: (h, admin) => admin },
-    { id: "conselho", rotulo: "Conselho de Saúde", icon: UsersRound, desc: "Membros, reuniões, contatos e documentos do Conselho.", acesso: (h, admin) => admin },
+    { id: "conselho", cor: "#6D4BC3", rotulo: "Conselho de Saúde", icon: UsersRound, desc: "Membros, reuniões, contatos e documentos do Conselho.", acesso: (h, admin) => admin },
     { id: "paginas", rotulo: "Páginas do site", icon: Globe, desc: "Páginas de conteúdo do portal.", acesso: (h, admin) => admin },
     { id: "config-transparencia", rotulo: "Aparência do portal", icon: Settings, desc: "Logo, cores, títulos e botões do portal.", acesso: (h, admin) => admin },
   ] },
-  { id: "atendimento", rotulo: "Atendimento", modulos: [
+  { id: "atendimento", cor: "#D9534F", rotulo: "Atendimento", modulos: [
     { id: "ouvidoria", rotulo: "Ouvidoria", icon: MessageSquare, desc: "Manifestações e pedidos de informação.", acesso: () => true, badge: "ouvidoria" },
   ] },
-  { id: "admin", rotulo: "Administração", modulos: [
+  { id: "admin", cor: "#475569", rotulo: "Administração", modulos: [
     { id: "usuarios", rotulo: "Usuários", icon: Users, desc: "Acessos, aprovações e convites.", acesso: (h, admin) => admin },
     { id: "perfis", rotulo: "Perfis de acesso", icon: ShieldCheck, desc: "Módulos liberados para cada perfil.", acesso: (h, admin) => admin },
     { id: "auditoria", rotulo: "Auditoria", icon: Activity, desc: "Quem fez o quê, e quando.", acesso: (h, admin) => admin },
@@ -142,15 +133,13 @@ export default function Admin() {
   const aba = params.get("aba") || "dashboard";
   const itemTransparencia = params.get("item") || undefined;
 
-  const { data: medicamentos = [] } = useQuery({ queryKey: ["medicamentos"], queryFn: () => base44.entities.Medicamento.filter({ ativo: true }), enabled: !!user });
   const { data: manifestacoes = [] } = useQuery({
     queryKey: ["manifestacoes-pendentes"], enabled: !!user, staleTime: 60 * 1000,
     queryFn: async () => lista(await base44.entities.Manifestacao.filter({ status: "pendente" }, { limit: 200 })).filter(Boolean),
   });
   const contadores = useMemo(() => ({
-    farmacia: lista(medicamentos).filter((m) => m.estoque_atual === 0 || (m.estoque_atual > 0 && m.estoque_atual <= (m.estoque_minimo || 0))).length,
     ouvidoria: manifestacoes.length,
-  }), [medicamentos, manifestacoes]);
+  }), [manifestacoes]);
 
   useEffect(() => {
     (async () => {
@@ -206,16 +195,12 @@ export default function Admin() {
   }
 
   const conteudo = {
-    dashboard: () => <Dashboard />,
+    dashboard: () => <Dashboard onIr={ir} usuario={primeiroNome} />,
     calendario: () => <CalendarioIntegrado />,
     relatorios: () => <AdminRelatorios user={user} hasAccess={hasAccess} />,
     unidades: () => <AdminUnidades canEdit={canEdit} />,
     funcionarios: () => <AdminFuncionarios canEdit={canEdit} />,
     escalas: () => <AdminEscalas canEdit={canEdit} />,
-    medicamentos: () => <AdminMedicamentos canEdit={canEdit} />,
-    movimentacoes: () => <AdminMovimentacoes canEdit={canEdit} />,
-    "consulta-medicamentos": () => <ConsultaMedicamentos />,
-    "relatorios-medicamentos": () => <RelatoriosMedicamentos />,
     veiculos: () => <AdminVeiculos canEdit={canEdit} />,
     viagens: () => <AdminViagens canEdit={canEdit} />,
     finalidades: () => <AdminFinalidades canEdit={canEdit} />,
@@ -298,15 +283,12 @@ export default function Admin() {
             <DropdownMenuTrigger asChild>
               <button type="button" className="relative h-10 w-10 inline-flex items-center justify-center rounded-xl hover:bg-gray-100 text-gray-600" aria-label="Pendências">
                 <Bell className="w-5 h-5" />
-                {contadores.farmacia + contadores.ouvidoria > 0 && <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold inline-flex items-center justify-center">{contadores.farmacia + contadores.ouvidoria}</span>}
+                {contadores.ouvidoria > 0 && <span className="absolute top-1.5 right-1.5 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold inline-flex items-center justify-center">{contadores.ouvidoria}</span>}
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-72 p-2">
               <p className="px-2 py-1.5 text-xs font-bold uppercase tracking-wide text-gray-500">Pendências</p>
-              {contadores.farmacia + contadores.ouvidoria === 0 && <p className="px-2 py-3 text-sm text-gray-500">Tudo em dia por aqui.</p>}
-              {contadores.farmacia > 0 && hasAccess("medicamentos") && (
-                <DropdownMenuItem onClick={() => ir("medicamentos")} className="gap-3 py-2.5"><Pill className="w-4 h-4 text-amber-600" /><span className="flex-1">{contadores.farmacia} medicamentos com estoque baixo ou zerado</span></DropdownMenuItem>
-              )}
+              {contadores.ouvidoria === 0 && <p className="px-2 py-3 text-sm text-gray-500">Tudo em dia por aqui.</p>}
               {contadores.ouvidoria > 0 && (
                 <DropdownMenuItem onClick={() => ir("ouvidoria")} className="gap-3 py-2.5"><MessageSquare className="w-4 h-4 text-sky-600" /><span className="flex-1">{contadores.ouvidoria} manifestações aguardando resposta</span></DropdownMenuItem>
               )}
@@ -318,7 +300,7 @@ export default function Admin() {
         </header>
 
         <main className="flex-1 w-full max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
-          {atual ? <div key={atual.id}>{conteudo[atual.id]?.()}</div> : <p className="text-center text-gray-500 py-20">Seu usuário ainda não tem módulos liberados.</p>}
+          {atual ? <ModuloAdmin.Provider value={{ rotulo: atual.rotulo, grupo: atual.grupo.rotulo, cor: atual.cor || atual.grupo.cor, Icone: atual.icon }}><div key={atual.id}>{conteudo[atual.id]?.()}</div></ModuloAdmin.Provider> : <p className="text-center text-gray-500 py-20">Seu usuário ainda não tem módulos liberados.</p>}
         </main>
       </div>
 
@@ -340,7 +322,7 @@ export default function Admin() {
           ))}
           {admin && (
             <CommandGroup heading="Publicar na transparência">
-              {TODOS_ITENS.filter((i) => i.tipo === "dados" || i.tipo === "documentos").map((i) => (
+              {TODOS_ITENS.filter(ehManual).map((i) => (
                 <CommandItem key={i.slug} value={`publicar ${i.label} ${i.tema.label} ${i.keywords || ""}`} onSelect={() => { setComandoOpen(false); ir("transparencia-fms", { item: i.slug }); }}>
                   <FileText className="mr-2" style={{ color: i.tema.color }} /><span className="flex-1">{i.label}</span><span className="text-xs text-gray-400">{i.tema.menu}</span>
                 </CommandItem>

@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/admin/ui/Gaveta";
 import { toast } from "@/components/ui/use-toast";
 import { CheckCircle2, CloudUpload, ExternalLink, Eye, EyeOff, FileText, Loader2, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import PublicacaoForm from "./PublicacaoForm";
