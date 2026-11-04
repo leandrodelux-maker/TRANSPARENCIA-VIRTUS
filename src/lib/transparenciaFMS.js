@@ -39,6 +39,22 @@ export async function buscarTodosFMS(filtro, limite = 20000) {
   return out;
 }
 
+// Registros publicados de um conjunto/ano para o portal: os do banco analítico (sincronizados do portal
+// de Moiporá pela função consultarTransparencia) mais os cadastrados à mão no painel. Na mesma chave,
+// vale o do banco. Se a função estiver fora do ar, o portal mostra ao menos os cadastrados no painel.
+export async function buscarRegistrosPublicos(dataset, exercicio) {
+  const [doBanco, doPainel] = await Promise.all([
+    base44.functions.invoke("consultarTransparencia", { acao: "registros", conjunto: dataset, exercicio: Number(exercicio) })
+      .then((r) => (Array.isArray(r?.data?.registros) ? r.data.registros : null))
+      .catch(() => null),
+    buscarTodosFMS({ tipo: dataset, exercicio: Number(exercicio), publicado: true }).catch(() => []),
+  ]);
+  if (!doBanco) return doPainel;
+  const chaves = new Set(doBanco.map((r) => r.chave));
+  return [...doBanco, ...doPainel.filter((r) => !r.chave || !chaves.has(r.chave))]
+    .sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+}
+
 export async function criarEmLote(registros, aoProgredir) {
   const ent = base44.entities.TransparenciaFMS;
   const lote = 100;

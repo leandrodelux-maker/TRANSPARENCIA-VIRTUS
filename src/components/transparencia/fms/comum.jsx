@@ -1,13 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Search, ArrowRight, CornerDownLeft } from "lucide-react";
-import { buscarTodosFMS } from "@/lib/transparenciaFMS";
+import { buscarRegistrosPublicos } from "@/lib/transparenciaFMS";
 import { buscarItens } from "@/lib/transparenciaCatalogo";
 
 export function useRegistrosFMS(dataset, exercicio, { enabled = true } = {}) {
   return useQuery({
     queryKey: ["fms-publico", dataset, exercicio],
-    queryFn: () => buscarTodosFMS({ tipo: dataset, exercicio: Number(exercicio), publicado: true }),
+    queryFn: () => buscarRegistrosPublicos(dataset, exercicio),
     enabled: enabled && !!dataset && !!exercicio,
     staleTime: 5 * 60 * 1000,
   });
