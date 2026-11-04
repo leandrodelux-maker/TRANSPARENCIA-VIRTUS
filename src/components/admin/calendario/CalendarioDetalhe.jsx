@@ -1,5 +1,5 @@
 import React from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/admin/ui/Gaveta";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { TURNOS } from "./CalendarioDia";

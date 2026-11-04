@@ -29,6 +29,14 @@ export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) 
 
   return (
     <form className="space-y-4" onSubmit={enviar}>
+      <div className="flex items-center gap-3 rounded-2xl bg-white border border-gray-100 p-3">
+        <span className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0" style={{ backgroundColor: item.tema?.color || "#0b4f5f" }}>{item.tema?.icon ? <item.tema.icon className="w-5 h-5" /> : <Upload className="w-5 h-5" />}</span>
+        <div className="min-w-0 flex-1">
+          <p className="text-[11px] font-bold uppercase tracking-wide text-gray-500">Vai aparecer no portal em</p>
+          <p className="text-sm font-semibold text-gray-900 truncate">Transparência › {item.tema?.menu || "Portal"} › {item.curto || item.label}</p>
+        </div>
+        <a href={`/?tab=transparencia&item=${item.slug}`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-institucional hover:underline shrink-0">Ver página</a>
+      </div>
       <div>
         <Label>Arquivo</Label>
         <div className="mt-1 flex items-center gap-2">
@@ -59,9 +67,10 @@ export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) 
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.publicado !== false} onChange={(e) => set("publicado", e.target.checked)} />Publicado no portal</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.destaque} onChange={(e) => set("destaque", e.target.checked)} />Destacar como "em vigor"</label>
       </div>
-      <div className="flex justify-end gap-2 pt-2 border-t">
+      <div className="sticky bottom-0 -mx-5 sm:-mx-7 -mb-5 sm:-mb-7 px-5 sm:px-7 py-4 bg-white/95 backdrop-blur border-t flex items-center justify-end gap-2">
+        {!f.arquivo_url && !f.link && !f.descricao && <span className="mr-auto text-xs text-gray-500">Anexe um arquivo, um link ou escreva um resumo.</span>}
         <Button type="button" variant="outline" onClick={onCancelar}>Cancelar</Button>
-        <Button type="submit" disabled={enviando || salvando || (!f.arquivo_url && !f.link && !f.descricao)}>{salvando && <Loader2 className="w-4 h-4 animate-spin" />}Salvar</Button>
+        <Button type="submit" disabled={enviando || salvando || (!f.arquivo_url && !f.link && !f.descricao)}>{salvando && <Loader2 className="w-4 h-4 animate-spin" />}{f.publicado === false ? "Salvar rascunho" : "Publicar"}</Button>
       </div>
     </form>
   );

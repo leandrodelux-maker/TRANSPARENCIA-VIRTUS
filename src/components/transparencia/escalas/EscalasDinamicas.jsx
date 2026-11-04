@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Calendar, Info, AlertCircle } from "lucide-react";
+import { Calendar, CalendarClock, AlertCircle } from "lucide-react";
+import Cabecalho from "../fms/Cabecalho";
 import { format, parseISO, addDays, addWeeks, addMonths, startOfWeek, endOfWeek, startOfMonth, endOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -15,7 +16,9 @@ import EscalasPublicas from "../EscalasPublicas";
 const ymd = (d) => format(d, "yyyy-MM-dd");
 const FILTROS_PADRAO = { q: "", unidade: "todas", categoria: "todas", turno: "todos", tipo: "todos" };
 
-export default function EscalasDinamicas() {
+const COR = "#0891B2";
+
+export default function EscalasDinamicas({ onNavigate }) {
   const [params, setParams] = useSearchParams();
   const modo = params.get("modo") || "dia";
   const data = params.get("data") || ymd(new Date());
@@ -47,21 +50,24 @@ export default function EscalasDinamicas() {
   const unidadesOrdenadas = [...unidades].filter((u) => u.ativa !== false).sort((a, b) => a.nome.localeCompare(b.nome));
 
   return (
-    <div className="space-y-6">
-      <header>
-        <div className="flex items-center gap-2 text-institucional mb-1">
-          <Calendar className="w-5 h-5" aria-hidden="true" />
-          <span className="text-sm font-medium">Escalas e Plantões</span>
-        </div>
-        <h2 className="text-2xl font-semibold text-gray-900">Profissionais escalados na rede municipal</h2>
-        <p className="text-gray-600 mt-1">Consulte por dia, semana ou mês e combine filtros por unidade, categoria e turno.</p>
-      </header>
-
-      <div className="flex gap-3 p-4 rounded-xl bg-institucional-soft border border-institucional/15 text-sm text-gray-700">
-        <Info className="w-5 h-5 text-institucional flex-shrink-0" aria-hidden="true" />
-        <p>As escalas exibidas representam a <strong>programação prevista</strong> e podem sofrer alterações. Esta consulta não confirma a presença efetiva do profissional.</p>
-      </div>
-
+    <>
+      <Cabecalho cor={COR} Icone={CalendarClock} onNavigate={onNavigate || (() => {})}
+        trilha={[{ label: "Início", onClick: () => onNavigate?.("dashboard") }, { label: "Escalas e Plantões" }]}
+        eyebrow={<><Calendar className="h-3.5 w-3.5" aria-hidden="true" />Quem está trabalhando</>}
+        titulo="Escalas e Plantões"
+        desc="Profissionais escalados em cada unidade da rede municipal, por dia, semana ou mês. É a programação prevista e pode mudar; não confirma a presença efetiva."
+        lei="Lei 12.527/2011 · Transparência ativa"
+        lado={
+          <div className="grid grid-cols-3 gap-2 text-center">
+            {[["Escalas", filtradas.length], ["Profissionais", new Set(filtradas.map((e) => e.funcionario_id)).size], ["Unidades", new Set(filtradas.map((e) => e.unidade_id).filter(Boolean)).size]].map(([r, v]) => (
+              <div key={r} className="rounded-2xl px-2 py-4 border border-white/15" style={{ backgroundColor: "rgba(255,255,255,.12)" }}>
+                <p className="text-3xl font-bold tabular-nums">{isLoading ? "…" : v}</p><p className="text-[11px] text-white/80 mt-1">{r}</p>
+                <p className="text-[10px] text-white/60">{modo === "mes" ? "no mês" : modo === "semana" ? "na semana" : "no dia"}</p>
+              </div>
+            ))}
+          </div>
+        } />
+      <div className="max-w-7xl mx-auto px-4 py-8 md:py-10 space-y-6">
       <EscalaToolbar modo={modo} titulo={titulo} data={data} escalas={filtradas}
         onModo={(m) => atualizar({ modo: m === "dia" ? "" : m })} onMover={mover} onData={(d) => atualizar({ data: d })}
         onHoje={() => atualizar({ data: "" })} />
@@ -92,6 +98,7 @@ export default function EscalasDinamicas() {
           </p>
         </>
       )}
-    </div>
+      </div>
+    </>
   );
 }

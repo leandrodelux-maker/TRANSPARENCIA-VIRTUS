@@ -7,7 +7,7 @@ import Footer from "../components/transparencia/Footer";
 import Acessibilidade from "../components/transparencia/Acessibilidade";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 import DashboardTransparencia from "../components/transparencia/DashboardTransparencia";
-import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
+import UnidadesModernas from "../components/transparencia/UnidadesModernas";
 import ProfissionaisPublicos from "../components/transparencia/ProfissionaisPublicos";
 import FrotaModerna from "../components/transparencia/FrotaModerna";
 import EscalasDinamicas from "@/components/transparencia/escalas/EscalasDinamicas";
@@ -29,7 +29,7 @@ const TAB_LABELS = {
 
 const ABAS_MIGRADAS = { conselho: "conselho", normas: "normas", portarias: "portarias", projetos: "projetos", planos: "plano-municipal-saude" };
 // Abas que ocupam a largura toda, com o cabeçalho colorido do Portal da Transparência.
-const LARGURA_TOTAL = ["transparencia", "funcionarios", "frota"];
+const LARGURA_TOTAL = ["transparencia", "funcionarios", "frota", "unidades", "escalas", "medicamentos"];
 
 export default function Transparencia() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -110,11 +110,11 @@ export default function Transparencia() {
       <main id="conteudo-principal" className={LARGURA_TOTAL.includes(activeTab) ? "flex-1 w-full" : "flex-1 max-w-7xl w-full mx-auto px-4 py-8"} tabIndex={-1}>
         {activeTab === "transparencia" && <PortalTransparencia config={config} item={itemTp} tema={temaTp} onNavigate={handleNavigate} />}
         {activeTab === "dashboard" && <DashboardTransparencia config={config} onNavigate={handleNavigate} />}
-        {activeTab === "unidades" && <UnidadesPublicas />}
+        {activeTab === "unidades" && <UnidadesModernas onNavigate={handleNavigate} />}
         {activeTab === "funcionarios" && <ProfissionaisPublicos onNavigate={handleNavigate} />}
         {activeTab === "frota" && <FrotaModerna onNavigate={handleNavigate} />}
-        {activeTab === "escalas" && <EscalasDinamicas />}
-        {activeTab === "medicamentos" && <MedicamentosEmbed />}
+        {activeTab === "escalas" && <EscalasDinamicas onNavigate={handleNavigate} />}
+        {activeTab === "medicamentos" && <MedicamentosEmbed onNavigate={handleNavigate} />}
         {CATEGORIAS_DOC[activeTab] && !ABAS_MIGRADAS[activeTab] && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
       </main>
 
