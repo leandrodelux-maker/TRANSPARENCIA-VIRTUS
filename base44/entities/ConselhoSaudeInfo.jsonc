@@ -27,6 +27,20 @@
     "reunioes": {
       "type": "string",
       "description": "Periodicidade/local das reuni\u00f5es ordin\u00e1rias"
+    },
+    "proxima_reuniao": {
+      "type": "string",
+      "description": "Data e hora da pr\u00f3xima reuni\u00e3o (AAAA-MM-DDTHH:MM)"
+    },
+    "proxima_reuniao_local": {
+      "type": "string"
+    },
+    "proxima_reuniao_pauta": {
+      "type": "string",
+      "description": "Pauta da pr\u00f3xima reuni\u00e3o"
+    },
+    "instagram": {
+      "type": "string"
     }
   },
   "required": [],

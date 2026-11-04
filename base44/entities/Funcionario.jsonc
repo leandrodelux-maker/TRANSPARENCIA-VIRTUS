@@ -79,6 +79,18 @@
     "situacao_observacao": {
       "type": "string",
       "description": "Motivo/per\u00edodo da licen\u00e7a ou inativa\u00e7\u00e3o"
+    },
+    "matricula": {
+      "type": "string",
+      "description": "Matr\u00edcula na folha de pagamento"
+    },
+    "lotacao_folha": {
+      "type": "string",
+      "description": "Lota\u00e7\u00e3o informada na folha do FMS"
+    },
+    "folha_competencia": {
+      "type": "string",
+      "description": "\u00daltima compet\u00eancia da folha em que o funcion\u00e1rio foi encontrado (AAAA-MM-DD)"
     }
   },
   "required": [

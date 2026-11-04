@@ -8,19 +8,18 @@ import Acessibilidade from "../components/transparencia/Acessibilidade";
 import PesquisaGlobal from "../components/transparencia/PesquisaGlobal";
 import DashboardTransparencia from "../components/transparencia/DashboardTransparencia";
 import UnidadesPublicas from "../components/transparencia/UnidadesPublicas";
-import FuncionariosPublicos from "../components/transparencia/FuncionariosPublicos";
-import FrotaPublica from "../components/transparencia/FrotaPublica";
+import ProfissionaisPublicos from "../components/transparencia/ProfissionaisPublicos";
+import FrotaModerna from "../components/transparencia/FrotaModerna";
 import EscalasDinamicas from "@/components/transparencia/escalas/EscalasDinamicas";
 import MedicamentosEmbed from "@/components/transparencia/MedicamentosEmbed";
 import DocumentosPublicos from "@/components/transparencia/DocumentosPublicos";
 import { CATEGORIAS_DOC } from "@/lib/documentos";
-import ConselhoPublico from "@/components/transparencia/conselho/ConselhoPublico";
 import PortalTransparencia from "@/components/transparencia/fms/PortalTransparencia";
 
 const TAB_LABELS = {
   dashboard: "Início",
   unidades: "Unidades de Saúde",
-  funcionarios: "Funcionários",
+  funcionarios: "Profissionais da Saúde",
   frota: "Frota",
   escalas: "Escalas e Plantões",
   medicamentos: "Medicamentos",
@@ -28,16 +27,23 @@ const TAB_LABELS = {
   ...Object.fromEntries(Object.entries(CATEGORIAS_DOC).map(([k, c]) => [k, c.label])),
 };
 
+const ABAS_MIGRADAS = { conselho: "conselho", normas: "normas", portarias: "portarias", projetos: "projetos", planos: "plano-municipal-saude" };
+// Abas que ocupam a largura toda, com o cabeçalho colorido do Portal da Transparência.
+const LARGURA_TOTAL = ["transparencia", "funcionarios", "frota"];
+
 export default function Transparencia() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialTab = searchParams.get("tab") || "dashboard";
+  const initialTab = ABAS_MIGRADAS[searchParams.get("tab")] ? "transparencia" : searchParams.get("tab") || "dashboard";
   const [activeTab, setActiveTab] = useState(initialTab);
   const [modalPesquisaAberto, setModalPesquisaAberto] = useState(false);
 
-  // Mantém a aba em sincronia com a URL (botões voltar/avançar do navegador).
+  // Mantém a aba em sincronia com a URL (botões voltar/avançar do navegador). Abas antigas que viraram
+  // páginas do Portal da Transparência são redirecionadas para o item novo.
   React.useEffect(() => {
-    setActiveTab(searchParams.get("tab") || "dashboard");
-  }, [searchParams]);
+    const tab = searchParams.get("tab") || "dashboard";
+    if (ABAS_MIGRADAS[tab]) { setSearchParams({ tab: "transparencia", item: ABAS_MIGRADAS[tab] }, { replace: true }); return; }
+    setActiveTab(tab);
+  }, [searchParams, setSearchParams]);
 
   const { data: configuracoes = [] } = useQuery({
     queryKey: ["configuracao-transparencia"],
@@ -98,19 +104,18 @@ export default function Transparencia() {
         activeTab={activeTab}
         onNavigate={handleNavigate}
         onSearch={() => setModalPesquisaAberto(true)}
-        breadcrumb={activeTab === "transparencia" ? undefined : breadcrumb}
+        breadcrumb={LARGURA_TOTAL.includes(activeTab) ? undefined : breadcrumb}
       />
 
-      <main id="conteudo-principal" className={activeTab === "transparencia" ? "flex-1 w-full" : "flex-1 max-w-7xl w-full mx-auto px-4 py-8"} tabIndex={-1}>
+      <main id="conteudo-principal" className={LARGURA_TOTAL.includes(activeTab) ? "flex-1 w-full" : "flex-1 max-w-7xl w-full mx-auto px-4 py-8"} tabIndex={-1}>
         {activeTab === "transparencia" && <PortalTransparencia config={config} item={itemTp} tema={temaTp} onNavigate={handleNavigate} />}
         {activeTab === "dashboard" && <DashboardTransparencia config={config} onNavigate={handleNavigate} />}
         {activeTab === "unidades" && <UnidadesPublicas />}
-        {activeTab === "funcionarios" && <FuncionariosPublicos />}
-        {activeTab === "frota" && <FrotaPublica />}
+        {activeTab === "funcionarios" && <ProfissionaisPublicos onNavigate={handleNavigate} />}
+        {activeTab === "frota" && <FrotaModerna onNavigate={handleNavigate} />}
         {activeTab === "escalas" && <EscalasDinamicas />}
         {activeTab === "medicamentos" && <MedicamentosEmbed />}
-        {activeTab === "conselho" && <ConselhoPublico />}
-        {CATEGORIAS_DOC[activeTab] && activeTab !== "conselho" && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
+        {CATEGORIAS_DOC[activeTab] && !ABAS_MIGRADAS[activeTab] && <DocumentosPublicos categoria={activeTab} onNavigate={handleNavigate} />}
       </main>
 
       <div className="print:hidden"><Footer config={config} /></div>

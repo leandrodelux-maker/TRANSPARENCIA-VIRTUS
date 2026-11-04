@@ -1,4 +1,4 @@
-import { Wallet, Gavel, HeartPulse, Users, UsersRound } from "lucide-react";
+import { Wallet, Gavel, HeartPulse, Users, UsersRound, Library } from "lucide-react";
 
 // Catálogo único do Portal da Transparência do Fundo Municipal de Saúde (FMS).
 // Mesmo modelo do portal legislativo (legis-luxe): temas com cor, itens em linguagem do cidadão.
@@ -9,6 +9,8 @@ import { Wallet, Gavel, HeartPulse, Users, UsersRound } from "lucide-react";
 //   "documentos" publicações (entidade PublicacaoSaude), filtradas pelo slug do item
 //   "modulo"     página que já existe no portal e é alimentada por outro módulo (campo `tab`)
 //   "rota"       outra página do site (campo `to`), ex.: Ponto Eletrônico
+//   "pagina"     página própria do portal (ex.: a página do Conselho de Saúde)
+// legado: documentos antigos da entidade DocumentoPublico que também aparecem no item ({ categoria, subcategoria }).
 // derivado: o item é calculado a partir de outro conjunto (ex.: servidores e férias saem da folha).
 // portal: caminho da página equivalente no portal oficial de Moiporá (NucleoGov).
 // externo: link de outro órgão exibido em destaque (ex.: regulação estadual).
@@ -80,7 +82,7 @@ export const TEMAS = [
     icon: HeartPulse,
     color: "#1C7FC4",
     items: [
-      { slug: "plano-municipal-saude", tipo: "documentos", label: "Plano Municipal de Saúde", desc: "Plano quadrienal com as diretrizes, objetivos e metas da saúde no município.", portal: O + "plano_municipal_saude", lei: "LC 141/2012 · Portaria 2.135/2013", keywords: "pms plano quadrienal metas diretrizes", popular: true },
+      { slug: "plano-municipal-saude", tipo: "documentos", legado: [{ categoria: "planos" }], label: "Plano Municipal de Saúde", desc: "Plano quadrienal com as diretrizes, objetivos e metas da saúde no município.", portal: O + "plano_municipal_saude", lei: "LC 141/2012 · Portaria 2.135/2013", keywords: "pms plano quadrienal metas diretrizes", popular: true },
       { slug: "programacao-anual-saude", tipo: "documentos", label: "Programação Anual da Saúde", desc: "PAS: ações e metas do ano para cumprir o Plano Municipal de Saúde.", portal: O + "programacao_anual_saude", lei: "LC 141/2012", keywords: "pas programação anual metas" },
       { slug: "relatorio-gestao-saude", tipo: "documentos", label: "Relatório de Gestão da Saúde", desc: "RAG e RDQA: resultados alcançados, recursos aplicados e prestação de contas.", portal: O + "relatoriosanualdegestao", lei: "LC 141/2012, art. 36", keywords: "rag rdqa relatório quadrimestral prestação de contas audiência pública" },
       { slug: "servicos-saude-escalas", tipo: "modulo", tab: "escalas", label: "Serviços de Saúde (Escalas)", desc: "Escalas dos profissionais e plantões das unidades de saúde.", portal: O + "escalasmedicas", lei: "Lei 12.527/2011", keywords: "escala plantão médico enfermeiro horário" },
@@ -100,11 +102,31 @@ export const TEMAS = [
     icon: UsersRound,
     color: "#6D4BC3",
     items: [
-      { slug: "conselho", tipo: "modulo", tab: "conselho", label: "Conselho de Saúde", desc: "Composição, segmentos representados e informações do Conselho.", portal: O + "conselhos", lei: "Lei 8.142/1990", keywords: "conselheiros composição membros controle social" },
-      { slug: "atas-conselho", tipo: "documentos", legado: "atas", label: "Atas do Conselho de Saúde", desc: "Registros das reuniões ordinárias e extraordinárias.", portal: O + "atas_conselhos", keywords: "ata reunião conselho" },
-      { slug: "resolucoes-conselho", tipo: "documentos", legado: "resolucoes", label: "Resoluções do Conselho de Saúde", desc: "Deliberações aprovadas pelo plenário do Conselho.", portal: O + "resolucoes_conselhos_saude", keywords: "resolução deliberação aprovação" },
-      { slug: "pareceres-conselho", tipo: "documentos", label: "Pareceres do Conselho de Saúde", desc: "Pareceres sobre planos, relatórios de gestão e prestação de contas.", portal: O + "pareceres_conselhos_saude", keywords: "parecer análise prestação de contas rag" },
-      { slug: "relatorios-conselho", tipo: "documentos", label: "Relatórios do Conselho de Saúde", desc: "Relatórios de atividades e de fiscalização do Conselho.", portal: O + "relatorios_conselhos_saude", keywords: "relatório atividades fiscalização" },
+      { slug: "conselho", tipo: "pagina", label: "Conselho de Saúde", desc: "Composição, segmentos representados, próxima reunião e contatos do Conselho.", portal: O + "conselhos", lei: "Lei 8.142/1990", keywords: "conselheiros composição membros controle social reunião" },
+      { slug: "atas-conselho", tipo: "documentos", legado: [{ categoria: "conselho", subcategoria: "atas" }], label: "Atas do Conselho de Saúde", curto: "Atas", desc: "Registros das reuniões ordinárias e extraordinárias.", portal: O + "atas_conselhos", keywords: "ata reunião conselho" },
+      { slug: "resolucoes-conselho", tipo: "documentos", legado: [{ categoria: "conselho", subcategoria: "resolucoes" }], label: "Resoluções do Conselho de Saúde", curto: "Resoluções", desc: "Deliberações aprovadas pelo plenário do Conselho.", portal: O + "resolucoes_conselhos_saude", keywords: "resolução deliberação aprovação" },
+      { slug: "pareceres-conselho", tipo: "documentos", label: "Pareceres do Conselho de Saúde", curto: "Pareceres", desc: "Pareceres sobre planos, relatórios de gestão e prestação de contas.", portal: O + "pareceres_conselhos_saude", keywords: "parecer análise prestação de contas rag" },
+      { slug: "relatorios-conselho", tipo: "documentos", label: "Relatórios do Conselho de Saúde", curto: "Relatórios", desc: "Relatórios de atividades e de fiscalização do Conselho.", portal: O + "relatorios_conselhos_saude", keywords: "relatório atividades fiscalização" },
+      { slug: "convocacoes-conselho", tipo: "documentos", legado: [{ categoria: "conselho", subcategoria: "convocacoes" }], label: "Convocações e Pautas do Conselho", curto: "Convocações e pautas", desc: "Editais de convocação e pautas das próximas reuniões.", keywords: "convocação pauta edital reunião" },
+      { slug: "regimento-conselho", tipo: "documentos", legado: [{ categoria: "conselho", subcategoria: "regimento" }], label: "Regimento e Leis do Conselho", curto: "Regimento e leis", desc: "Lei de criação, regimento interno e alterações.", keywords: "regimento lei criação estatuto" },
+      { slug: "conferencias-saude", tipo: "documentos", legado: [{ categoria: "conselho", subcategoria: "conferencias" }, { categoria: "conselho", subcategoria: "outros" }], label: "Conferências de Saúde", curto: "Conferências", desc: "Conferências municipais de saúde: convocação, propostas aprovadas e relatório final.", keywords: "conferência propostas delegados" },
+    ],
+  },
+  {
+    id: "documentos",
+    menu: "Documentos",
+    label: "Documentos e Normas da Saúde",
+    short: "Biblioteca da saúde",
+    desc: "Leis, portarias, POPs, normas e protocolos, projetos e laudos publicados pela Secretaria Municipal de Saúde.",
+    icon: Library,
+    color: "#0E8A6A",
+    items: [
+      { slug: "leis-saude", tipo: "documentos", label: "Leis e Decretos", curto: "Leis", desc: "Leis municipais e decretos que organizam a saúde do município.", lei: "Lei 12.527/2011, art. 8º", keywords: "lei decreto legislação municipal" },
+      { slug: "pops", tipo: "documentos", label: "POPs · Procedimentos Operacionais Padrão", curto: "POPs", desc: "Como cada serviço é feito, passo a passo: vacinação, curativos, esterilização, acolhimento e mais.", keywords: "pop procedimento operacional padrão protocolo rotina" },
+      { slug: "portarias", tipo: "documentos", legado: [{ categoria: "portarias" }], label: "Portarias", curto: "Portarias", desc: "Portarias da Secretaria Municipal de Saúde: nomeações, designações, regulamentações e atos administrativos.", keywords: "portaria ato administrativo nomeação designação secretaria" },
+      { slug: "normas", tipo: "documentos", legado: [{ categoria: "normas" }], label: "Normas e Protocolos", curto: "Normas e protocolos", desc: "Normas técnicas, notas técnicas e protocolos clínicos adotados na rede municipal.", keywords: "norma protocolo técnica nota técnica resolução fluxo clínico" },
+      { slug: "projetos", tipo: "documentos", legado: [{ categoria: "projetos" }], label: "Projetos e Programas", curto: "Projetos", desc: "Projetos, programas e propostas de investimento da saúde, com objetivos e resultados.", keywords: "projeto programa proposta convênio investimento" },
+      { slug: "laudos", tipo: "documentos", label: "Laudos e Relatórios Técnicos", curto: "Laudos", desc: "Laudos técnicos, vistorias, análises da qualidade da água, AVCB e relatórios de inspeção das unidades.", keywords: "laudo vistoria análise água avcb inspeção relatório técnico" },
     ],
   },
 ];
