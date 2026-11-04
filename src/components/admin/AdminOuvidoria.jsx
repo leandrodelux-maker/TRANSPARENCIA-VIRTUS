@@ -19,21 +19,27 @@ const tipoLabels = {
   reclamacao: "Reclamação",
   sugestao: "Sugestão",
   elogio: "Elogio",
-  denuncia: "Denúncia"
+  denuncia: "Denúncia",
+  solicitacao: "Solicitação",
+  informacao: "Pedido de informação (LAI)"
 };
 
 const tipoIcons = {
   reclamacao: AlertCircle,
   sugestao: MessageSquare,
   elogio: ThumbsUp,
-  denuncia: FileText
+  denuncia: FileText,
+  solicitacao: MessageSquare,
+  informacao: FileText
 };
 
 const tipoCores = {
   reclamacao: "danger",
   sugestao: "info",
   elogio: "success",
-  denuncia: "warning"
+  denuncia: "warning",
+  solicitacao: "info",
+  informacao: "purple"
 };
 
 const statusConfig = {
@@ -191,6 +197,8 @@ export default function AdminOuvidoria({ canEdit }) {
                   <SelectItem value="sugestao">Sugestões</SelectItem>
                   <SelectItem value="elogio">Elogios</SelectItem>
                   <SelectItem value="denuncia">Denúncias</SelectItem>
+                  <SelectItem value="solicitacao">Solicitações</SelectItem>
+                  <SelectItem value="informacao">Pedidos de informação</SelectItem>
                 </SelectContent>
               </Select>
             </div>

@@ -16,6 +16,7 @@ import FormSection from "./ui/FormSection";
 import FormField from "./ui/FormField";
 import StatusBadge from "./ui/StatusBadge";
 import PageHeader from "./ui/PageHeader";
+import SincronizarFolha from "./funcionarios/SincronizarFolha";
 
 const setorLabels = {
   enfermagem: "Enfermagem",
@@ -199,6 +200,7 @@ export default function AdminFuncionarios({ canEdit }) {
           </SelectContent>
         </Select>
         <ExportarFuncionariosPDFPremium />
+        {canEdit && <SincronizarFolha funcionarios={items} />}
         {canEdit && (
           <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
             <DialogTrigger asChild>

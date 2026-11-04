@@ -1,7 +1,8 @@
 import React from "react";
 import { Link, useLocation } from "react-router-dom";
-import { ChevronDown, Home, Building2, CalendarClock, Users, Pill, FileBarChart, MessageSquare, ShieldCheck } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ChevronDown, Home, Building2, CalendarClock, Users, Pill, FileBarChart, MessageSquare, ShieldCheck, Car } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { TEMAS } from "@/lib/transparenciaCatalogo";
 
 export const NAV_ITEMS = [
   { label: "Início", tab: "dashboard", icon: Home },
@@ -11,16 +12,11 @@ export const NAV_ITEMS = [
   { label: "Medicamentos", tab: "medicamentos", icon: Pill },
   { label: "Vigilância Sanitária", href: "https://visa.virtusgov.com.br/", icon: ShieldCheck },
   { label: "Transparência", icon: FileBarChart, children: [
-    { label: "Portal da Transparência (FMS)", tab: "transparencia" },
-    { label: "Receitas e Despesas do FMS", tab: "transparencia", item: "receitas" },
-    { label: "Licitações e Contratos", tab: "transparencia", tema: "licitacoes-e-contratos" },
-    { label: "Documentos: Leis, Portarias, POPs, Normas, Projetos e Laudos", tab: "transparencia", tema: "documentos" },
-    { label: "Conselho de Saúde", tab: "transparencia", item: "conselho" },
-    { label: "Planos de Saúde", tab: "planos" },
-    { label: "Outros documentos", tab: "documentos" },
-    { label: "Frota de veículos", tab: "frota" },
-    { label: "Informações por assunto", tab: "dashboard", hash: "transparencia" },
-    { label: "Acesso à Informação", to: "/Ouvidoria" },
+    { label: "Portal da Transparência", tab: "transparencia", destaque: true },
+    ...TEMAS.map((t) => ({ label: t.label, tab: "transparencia", tema: t.id, cor: t.color, icone: t.icon })),
+    { label: "Profissionais da Saúde", tab: "funcionarios", icone: Users, cor: "#1C93CF" },
+    { label: "Frota da Saúde", tab: "frota", icone: Car, cor: "#EA580C" },
+    { label: "Acesso à Informação (e-SIC)", to: "/Ouvidoria", icone: MessageSquare, cor: "#0b4f5f" },
   ] },
   { label: "Ouvidoria", to: "/Ouvidoria", icon: MessageSquare },
 ];
@@ -67,14 +63,27 @@ export default function PortalNav({ activeTab, onNavigate, onItem, vertical = fa
         <DropdownMenuTrigger className={cls(item.children.some((c) => !c.hash && ativo(c)))}>
           {conteudo(item)}<ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-64 rounded-xl p-1.5">
-          {item.children.map((c) => (
-            <DropdownMenuItem key={c.label} asChild className="min-h-[42px] cursor-pointer rounded-lg">
-              {c.to ? <Link to={c.to}>{c.label}</Link>
-                : onNavigate ? <button type="button" className="w-full" onClick={() => ir(c)}>{c.label}</button>
-                : <Link to={destino(c)}>{c.label}</Link>}
-            </DropdownMenuItem>
-          ))}
+        <DropdownMenuContent align="start" className="w-80 rounded-2xl p-2">
+          {item.children.map((c, n) => {
+            const rotulo = (
+              <span className="flex items-center gap-3 w-full text-left">
+                {c.icone
+                  ? <span className="w-8 h-8 rounded-lg flex items-center justify-center text-white shrink-0" style={{ backgroundColor: c.cor }}><c.icone className="w-4 h-4" aria-hidden="true" /></span>
+                  : <span className="w-8 h-8 rounded-lg flex items-center justify-center bg-amber-400 text-gray-900 shrink-0"><FileBarChart className="w-4 h-4" aria-hidden="true" /></span>}
+                <span className={`flex-1 text-sm ${c.destaque ? "font-bold" : "font-medium"}`}>{c.label}</span>
+              </span>
+            );
+            return (
+              <React.Fragment key={c.label}>
+                {n === 1 && <DropdownMenuSeparator />}
+                <DropdownMenuItem asChild className="min-h-[44px] cursor-pointer rounded-xl">
+                  {c.to ? <Link to={c.to}>{rotulo}</Link>
+                    : onNavigate ? <button type="button" className="w-full" onClick={() => ir(c)}>{rotulo}</button>
+                    : <Link to={destino(c)}>{rotulo}</Link>}
+                </DropdownMenuItem>
+              </React.Fragment>
+            );
+          })}
         </DropdownMenuContent>
       </DropdownMenu>
     );

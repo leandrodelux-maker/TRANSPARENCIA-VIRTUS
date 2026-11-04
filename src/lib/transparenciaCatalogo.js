@@ -82,7 +82,7 @@ export const TEMAS = [
     icon: HeartPulse,
     color: "#1C7FC4",
     items: [
-      { slug: "plano-municipal-saude", tipo: "documentos", label: "Plano Municipal de Saúde", desc: "Plano quadrienal com as diretrizes, objetivos e metas da saúde no município.", portal: O + "plano_municipal_saude", lei: "LC 141/2012 · Portaria 2.135/2013", keywords: "pms plano quadrienal metas diretrizes", popular: true },
+      { slug: "plano-municipal-saude", tipo: "documentos", legado: [{ categoria: "planos" }], label: "Plano Municipal de Saúde", desc: "Plano quadrienal com as diretrizes, objetivos e metas da saúde no município.", portal: O + "plano_municipal_saude", lei: "LC 141/2012 · Portaria 2.135/2013", keywords: "pms plano quadrienal metas diretrizes", popular: true },
       { slug: "programacao-anual-saude", tipo: "documentos", label: "Programação Anual da Saúde", desc: "PAS: ações e metas do ano para cumprir o Plano Municipal de Saúde.", portal: O + "programacao_anual_saude", lei: "LC 141/2012", keywords: "pas programação anual metas" },
       { slug: "relatorio-gestao-saude", tipo: "documentos", label: "Relatório de Gestão da Saúde", desc: "RAG e RDQA: resultados alcançados, recursos aplicados e prestação de contas.", portal: O + "relatoriosanualdegestao", lei: "LC 141/2012, art. 36", keywords: "rag rdqa relatório quadrimestral prestação de contas audiência pública" },
       { slug: "servicos-saude-escalas", tipo: "modulo", tab: "escalas", label: "Serviços de Saúde (Escalas)", desc: "Escalas dos profissionais e plantões das unidades de saúde.", portal: O + "escalasmedicas", lei: "Lei 12.527/2011", keywords: "escala plantão médico enfermeiro horário" },
