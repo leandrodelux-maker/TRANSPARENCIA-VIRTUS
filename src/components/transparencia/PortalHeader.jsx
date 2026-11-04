@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, Menu, X, ExternalLink, Facebook, Instagram, Youtube, Info, MessageSquare, Eye, Landmark } from "lucide-react";
+import { Search, Menu, X, ExternalLink, Facebook, Instagram, Youtube, Info, MessageSquare, Eye, Landmark, LayoutDashboard } from "lucide-react";
+import { base44 } from "@/api/base44Client";
 import Breadcrumb from "./Breadcrumb";
 import PortalNav from "./PortalNav";
 
@@ -8,13 +9,18 @@ const topLink = "inline-flex items-center gap-1.5 text-white/75 hover:text-white
 
 export default function PortalHeader({ config = {}, activeTab, onNavigate, onSearch, breadcrumb }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [logado, setLogado] = useState(false);
+  useEffect(() => { base44.auth.isAuthenticated().then(setLogado).catch(() => {}); }, []);
 
   return (
     <header className="relative z-40 print:static">
       {/* Barra institucional */}
       <div className="bg-institucional-dark text-xs print:hidden">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-between gap-x-5 gap-y-1 py-2">
-          <span className="text-white font-medium">Prefeitura Municipal de Moiporá <span className="text-white/60 font-normal">· Goiás</span></span>
+          <span className="flex items-center gap-3">
+            <span className="text-white font-medium">Prefeitura Municipal de Moiporá <span className="text-white/60 font-normal">· Goiás</span></span>
+            {logado && <a href="/Admin" className="inline-flex items-center gap-1.5 rounded-full bg-amber-400 text-gray-900 font-bold px-2.5 py-0.5 hover:bg-amber-300"><LayoutDashboard className="w-3.5 h-3.5" aria-hidden="true" />Voltar ao painel</a>}
+          </span>
           <nav aria-label="Links institucionais" className="hidden md:flex items-center gap-5">
             <Link to="/Ouvidoria" className={topLink}><Info className="w-3.5 h-3.5" aria-hidden="true" />Acesso à Informação</Link>
             <Link to={config.topnav_link3_url || "/Ouvidoria"} className={topLink}><MessageSquare className="w-3.5 h-3.5" aria-hidden="true" />Ouvidoria</Link>

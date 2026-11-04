@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
-  AlertTriangle, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, ClipboardCheck, Clock, FileText, IdCard, Pill, RefreshCw, Search, Star, X, XCircle,
+  AlertTriangle, ArrowRight, CheckCircle2, ChevronLeft, ChevronRight, LayoutGrid, List, ClipboardCheck, Clock, FileText, IdCard, Pill, RefreshCw, Search, Star, X, XCircle,
 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { buscarMedicamentosFarmacia } from "@/lib/farmaciaApi";
@@ -71,7 +71,9 @@ export default function MedicamentosEmbed({ onNavigate }) {
   const [pagina, setPagina] = useState(1);
   const [aberto, setAberto] = useState(null);
   const [favoritos, setFavoritos] = useState([]);
-  useEffect(() => setFavoritos(lerFav()), []);
+  const [visao, setVisao] = useState("lista");
+  useEffect(() => { setFavoritos(lerFav()); try { setVisao(localStorage.getItem("medicamentos-visao") || "lista"); } catch { /* sem armazenamento */ } }, []);
+  const trocarVisao = (v) => { setVisao(v); try { localStorage.setItem("medicamentos-visao", v); } catch { /* sem armazenamento */ } };
   useEffect(() => { const t = setTimeout(() => { setTermo(busca); setPagina(1); }, 350); return () => clearTimeout(t); }, [busca]);
 
   const resumoQ = useQuery({ queryKey: ["farmacia-resumo"], queryFn: () => buscarMedicamentosFarmacia({ porPagina: 1 }).then((r) => r.resumo), staleTime: 5 * 60 * 1000 });
@@ -129,16 +131,44 @@ export default function MedicamentosEmbed({ onNavigate }) {
                 style={status === k ? { backgroundColor: c } : undefined}>{l}{n != null && <span className="text-xs opacity-75">{n}</span>}</button>
             ))}
           </div>
+          <div className="flex items-center gap-3">
+          <div className="inline-flex p-1 rounded-xl bg-gray-100" role="group" aria-label="Forma de exibir">
+            {[["lista", "Lista", List], ["cartoes", "Cartões", LayoutGrid]].map(([v, r, I]) => (
+              <button key={v} type="button" onClick={() => trocarVisao(v)} aria-pressed={visao === v}
+                className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-xs font-semibold transition ${visao === v ? "bg-white shadow text-gray-900" : "text-gray-500 hover:text-gray-900"}`}><I className="w-3.5 h-3.5" />{r}</button>
+            ))}
+          </div>
           <button type="button" onClick={() => { refetch(); resumoQ.refetch(); }} className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-gray-800 min-h-[40px]">
             <RefreshCw className={`w-3.5 h-3.5 ${isFetching ? "animate-spin" : ""}`} /><Clock className="w-3.5 h-3.5" />
             {dataUpdatedAt ? `Consultado às ${format(dataUpdatedAt, "HH:mm", { locale: ptBR })}` : "Atualizar"}
           </button>
+          </div>
         </div>
 
         {isError ? <p className="rounded-2xl bg-rose-50 text-rose-700 p-4 text-sm">Não foi possível consultar a farmácia agora. Tente de novo em instantes.</p>
           : isLoading ? <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">{Array.from({ length: 6 }, (_, i) => <div key={i} className="h-28 rounded-2xl bg-white border animate-pulse" />)}</div>
           : !itens.length ? <div className="bg-white rounded-3xl border-2 border-dashed border-gray-200 p-12 text-center text-gray-500"><Pill className="w-10 h-10 mx-auto text-gray-300 mb-2" />Nenhum medicamento encontrado com esse nome.</div>
-          : (
+          : visao === "lista" ? (
+            <ul className={`bg-white rounded-3xl border border-gray-100 shadow-sm divide-y divide-gray-100 overflow-hidden transition-opacity ${isFetching ? "opacity-60" : ""}`}>
+              {itens.map((m) => {
+                const s = ST[m.status] || ST.indisponivel;
+                return (
+                  <li key={m.id}>
+                    <button type="button" onClick={() => setAberto(m)} className="group w-full text-left flex items-center gap-4 px-4 sm:px-5 py-3.5 hover:bg-gray-50 transition">
+                      <span className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style={{ backgroundColor: `${s.cor}14`, color: s.cor }}><s.I className="w-5 h-5" aria-hidden="true" /></span>
+                      <span className="flex-1 min-w-0">
+                        <span className="flex items-center gap-1.5"><span className="font-semibold text-gray-900 truncate group-hover:underline underline-offset-2">{m.nome}</span>{ehFav(m) && <Star className="w-3.5 h-3.5 shrink-0 fill-amber-400 text-amber-500" aria-label="Nos meus remédios" />}</span>
+                        <span className="block text-xs text-gray-500 truncate">{[m.principio_ativo !== m.nome && m.principio_ativo, m.concentracao, m.forma_farmaceutica || m.apresentacao].filter(Boolean).join(" · ")}</span>
+                      </span>
+                      <span className={`hidden sm:inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full shrink-0 ${s.c}`}>{s.l}</span>
+                      <span className="hidden md:block w-32 text-right text-xs text-gray-400 shrink-0">{m.atualizado_em ? format(new Date(m.atualizado_em), "dd/MM 'às' HH:mm") : ""}</span>
+                      <ChevronRight className="w-5 h-5 text-gray-300 shrink-0 transition group-hover:translate-x-0.5 group-hover:text-gray-500" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
             <div className={`grid sm:grid-cols-2 lg:grid-cols-3 gap-3 transition-opacity ${isFetching ? "opacity-60" : ""}`}>
               {itens.map((m) => {
                 const s = ST[m.status] || ST.indisponivel;

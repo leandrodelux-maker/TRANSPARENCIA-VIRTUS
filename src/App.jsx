@@ -51,12 +51,11 @@ const AuthenticatedApp = () => {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/ExportarDados" element={<ExportarDados />} />
       <Route path="/PontoEletronico" element={<LayoutWrapper currentPageName="PontoEletronico"><PontoEletronico /></LayoutWrapper>} />
+      {/* O portal é público: quem está logado também pode navegar nele (o atalho "Painel" leva de volta ao admin). */}
       <Route path="/" element={
-        <RedirecionarLogado>
-          <LayoutWrapper currentPageName={mainPageKey}>
-            <MainPage />
-          </LayoutWrapper>
-        </RedirecionarLogado>
+        <LayoutWrapper currentPageName={mainPageKey}>
+          <MainPage />
+        </LayoutWrapper>
       } />
       {Object.entries(Pages).map(([path, Page]) => (
         <Route
