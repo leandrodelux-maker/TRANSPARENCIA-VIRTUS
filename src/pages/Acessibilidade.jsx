@@ -1,191 +1,114 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
+import {
+  Accessibility, ALargeSmall, BadgeCheck, Contrast, Ear, Eye, Hand, Keyboard, Mail, MessageSquare, Phone, ScanLine, Smartphone, Volume2,
+} from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Eye, Keyboard, FileText, Phone, Mail } from "lucide-react";
 import PortalHeader from "../components/transparencia/PortalHeader";
 import Footer from "../components/transparencia/Footer";
+import AcessibilidadeWidget from "../components/transparencia/Acessibilidade";
+import Cabecalho from "../components/transparencia/fms/Cabecalho";
+
+const COR = "#0b4f5f";
+const abrirPainel = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "a", altKey: true, bubbles: true }));
+
+const RECURSOS = [
+  [ALargeSmall, "Texto maior", "Quatro tamanhos de letra, sem quebrar a página."],
+  [Contrast, "Alto contraste", "Fundo escuro com texto claro e links em amarelo."],
+  [ScanLine, "Guia de leitura", "Uma faixa acompanha a linha que você está lendo."],
+  [Volume2, "Ouvir a página", "Leitura em voz alta do conteúdo ou do trecho selecionado."],
+  [Eye, "Fonte legível", "Letras e palavras mais espaçadas, indicadas para dislexia."],
+  [Hand, "Pausar animações", "Para quem sente desconforto com movimento na tela."],
+];
+const ATALHOS = [["Alt + A", "Abrir os recursos de acessibilidade"], ["Alt + 1", "Aumentar o texto"], ["Alt + 2", "Alto contraste"], ["Alt + 3", "Tons de cinza"], ["Ctrl + K", "Buscar no portal"], ["Tab / Shift + Tab", "Avançar / voltar entre os itens"], ["Enter", "Abrir link ou botão"], ["Esc", "Fechar painéis e menus"]];
+const NORMAS = ["WCAG 2.1, nível AA (W3C)", "eMAG 3.1 · Modelo de Acessibilidade em Governo Eletrônico", "Lei Brasileira de Inclusão · Lei 13.146/2015", "Decreto 5.296/2004", "Lei de Acesso à Informação · Lei 12.527/2011, art. 8º, §3º, VIII"];
+const FERRAMENTAS = [
+  [Ear, "Leitores de tela gratuitos", "NVDA (Windows), VoiceOver (iPhone e Mac), TalkBack (Android) e Orca (Linux)."],
+  [Hand, "Libras", "O VLibras, do Governo Federal, traduz o conteúdo do site para Libras: vlibras.gov.br."],
+  [Smartphone, "No celular", "Use o zoom com dois dedos e o modo de leitura do navegador. O portal se ajusta a qualquer tela."],
+];
 
 export default function Acessibilidade() {
-  const { data: configuracoes = [] } = useQuery({
-    queryKey: ["configuracao-transparencia"],
-    queryFn: () => base44.entities.ConfiguracaoTransparencia.list(),
-  });
-
-  const config = configuracoes[0] || {
-    titulo_principal: "Portal de Transparência",
-    subtitulo: "Secretaria de Saúde de Moiporá - GO",
-    cor_fundo_topo: "#16a34a",
-    cor_fundo_navbar: "#16a34a",
-    cor_tema_principal: "#16a34a",
-    logo_url: "",
-  };
-
-  const breadcrumb = [
-    { label: "Início", href: "/" },
-    { label: "Acessibilidade" },
-  ];
+  const navigate = useNavigate();
+  const { data: configuracoes = [] } = useQuery({ queryKey: ["configuracao-transparencia"], queryFn: () => base44.entities.ConfiguracaoTransparencia.list() });
+  const config = (Array.isArray(configuracoes) ? configuracoes : configuracoes.items || [])[0] || {};
+  const irPara = (tab, extra = {}) => navigate(tab === "dashboard" ? "/" : `/?${new URLSearchParams({ tab, ...extra })}`);
 
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col">
-      <PortalHeader config={config} breadcrumb={breadcrumb} />
+      <a href="#conteudo-principal" className="skip-link">Pular para o conteúdo</a>
+      <AcessibilidadeWidget />
+      <PortalHeader config={config} onNavigate={irPara} />
+      <main id="conteudo-principal" className="flex-1" tabIndex={-1}>
+        <Cabecalho cor={COR} Icone={Accessibility} onNavigate={irPara}
+          trilha={[{ label: "Início", onClick: () => irPara("dashboard") }, { label: "Acessibilidade" }]}
+          eyebrow={<><BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />Acesso para todas as pessoas</>}
+          titulo="Acessibilidade"
+          desc="O portal da Saúde de Moiporá foi feito para ser usado por todas as pessoas, com ou sem deficiência, em qualquer aparelho."
+          lei="eMAG · WCAG 2.1 AA · Lei 13.146/2015"
+          lado={
+            <button type="button" onClick={abrirPainel} className="w-full text-left rounded-2xl p-5 bg-amber-400 text-gray-900 hover:bg-amber-300 transition shadow-lg">
+              <Accessibility className="w-8 h-8" aria-hidden="true" />
+              <span className="block text-lg font-bold mt-2">Ajustar o portal agora</span>
+              <span className="block text-sm">Abre o painel com texto maior, contraste, leitura em voz alta e mais. Atalho: Alt + A.</span>
+            </button>
+          } />
 
-      {/* Page hero */}
-      <div className="bg-portal-hero text-white border-b-4 border-amber-400">
-        <div className="max-w-7xl mx-auto px-4 py-10">
-          <h1 className="text-2xl md:text-3xl font-bold mb-2">Acessibilidade</h1>
-          <p className="opacity-90 max-w-2xl">
-            Compromisso com o acesso universal à informação para todos os cidadãos.
-          </p>
-        </div>
-      </div>
+        <div className="max-w-7xl mx-auto px-4 py-8 md:py-10 space-y-10">
+          <section>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-institucional">Recursos do portal</p>
+            <h2 className="text-2xl font-bold text-gray-900 mt-1 mb-4">O que você pode ajustar</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {RECURSOS.map(([I, t, d]) => (
+                <button key={t} type="button" onClick={abrirPainel} className="group text-left bg-white rounded-2xl border border-gray-100 shadow-sm p-5 hover:shadow-md hover:-translate-y-0.5 transition">
+                  <span className="w-11 h-11 rounded-xl bg-institucional-soft text-institucional flex items-center justify-center group-hover:bg-institucional group-hover:text-white transition"><I className="w-5 h-5" aria-hidden="true" /></span>
+                  <span className="block font-semibold text-gray-900 mt-3">{t}</span>
+                  <span className="block text-sm text-gray-500 mt-0.5">{d}</span>
+                </button>
+              ))}
+            </div>
+          </section>
 
-      <div className="flex-1 max-w-5xl w-full mx-auto px-4 py-10">
-        <div className="space-y-6">
-          <Card className="border-gray-100 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3">
-                <Eye className="w-6 h-6 text-institucional" />
-                Compromisso com a Acessibilidade
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-gray-700">
-              <p>
-                O Portal de Transparência da Secretaria de Saúde de Moiporá está comprometido em proporcionar 
-                acesso universal a todos os cidadãos, independentemente de suas limitações físicas ou tecnológicas.
-              </p>
-              <p>
-                Este portal foi desenvolvido seguindo as diretrizes de acessibilidade estabelecidas pelo 
-                governo federal e as melhores práticas internacionais (WCAG 2.1).
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card className="border-gray-100 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3">
-                <Keyboard className="w-6 h-6 text-institucional" />
-                Recursos de Navegação
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-6">
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">Navegação por Teclado</h3>
-                  <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                    <li><strong>TAB:</strong> Avançar para o próximo elemento</li>
-                    <li><strong>SHIFT + TAB:</strong> Retornar para o elemento anterior</li>
-                    <li><strong>ENTER:</strong> Ativar links e botões</li>
-                    <li><strong>ESC:</strong> Fechar diálogos e menus</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">Tamanho de Texto</h3>
-                  <p className="text-gray-700 mb-2">
-                    Você pode ajustar o tamanho da fonte no seu navegador:
-                  </p>
-                  <ul className="list-disc list-inside space-y-2 text-gray-700 ml-4">
-                    <li><strong>CTRL + "+":</strong> Aumentar o tamanho do texto</li>
-                    <li><strong>CTRL + "-":</strong> Diminuir o tamanho do texto</li>
-                    <li><strong>CTRL + 0:</strong> Retornar ao tamanho padrão</li>
-                  </ul>
-                </div>
-
-                <div>
-                  <h3 className="font-semibold text-lg mb-2">Leitores de Tela</h3>
-                  <p className="text-gray-700">
-                    O portal é compatível com os principais leitores de tela do mercado, incluindo NVDA, 
-                    JAWS e VoiceOver. Todas as imagens possuem textos alternativos descritivos.
-                  </p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-gray-100 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3">
-                <FileText className="w-6 h-6 text-institucional" />
-                Padrões e Diretrizes
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-gray-700">
-              <p>Este portal segue as seguintes diretrizes e padrões de acessibilidade:</p>
-              <ul className="list-disc list-inside space-y-2 ml-4">
-                <li>WCAG 2.1 (Web Content Accessibility Guidelines) - Nível AA</li>
-                <li>e-MAG (Modelo de Acessibilidade em Governo Eletrônico)</li>
-                <li>Lei Brasileira de Inclusão (LBI) - Lei nº 13.146/2015</li>
-                <li>Decreto nº 5.296/2004 sobre acessibilidade</li>
-              </ul>
-            </CardContent>
-          </Card>
-
-          <Card className="border-gray-100 shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-3">
-                <Phone className="w-6 h-6 text-institucional" />
-                Entre em Contato
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4 text-gray-700">
-              <p>
-                Se você encontrou alguma barreira de acessibilidade ou tem sugestões para melhorar 
-                a experiência de navegação neste portal, entre em contato conosco:
-              </p>
-              <div className="grid sm:grid-cols-2 gap-4 mt-4">
-                {config.contato_email_acessibilidade && (
-                  <div className="flex items-start gap-3 p-4 bg-institucional-soft rounded-xl">
-                    <Mail className="w-5 h-5 text-institucional mt-1" />
-                    <div>
-                      <p className="font-semibold">E-mail</p>
-                      <p className="text-sm">{config.contato_email_acessibilidade}</p>
-                    </div>
+          <section className="grid lg:grid-cols-[1.2fr_1fr] gap-4 items-start">
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6">
+              <p className="font-semibold text-gray-900 flex items-center gap-2 mb-4"><Keyboard className="w-5 h-5 text-institucional" />Navegar só com o teclado</p>
+              <dl className="divide-y divide-gray-100">
+                {ATALHOS.map(([k, v]) => (
+                  <div key={k} className="flex items-center justify-between gap-4 py-2.5">
+                    <dt><kbd className="text-xs font-bold bg-gray-100 border border-gray-200 rounded-md px-2 py-1 whitespace-nowrap">{k}</kbd></dt>
+                    <dd className="text-sm text-gray-700 text-right">{v}</dd>
                   </div>
-                )}
-                {config.contato_telefone_principal && (
-                  <div className="flex items-start gap-3 p-4 bg-institucional-soft rounded-xl">
-                    <Phone className="w-5 h-5 text-institucional mt-1" />
-                    <div>
-                      <p className="font-semibold">Telefone</p>
-                      <p className="text-sm">{config.contato_telefone_principal}</p>
-                    </div>
-                  </div>
-                )}
+                ))}
+              </dl>
+            </div>
+            <div className="space-y-4">
+              <div className="rounded-3xl p-6 text-white" style={{ background: `linear-gradient(135deg, ${COR}, #0E8A6A)` }}>
+                <p className="font-semibold flex items-center gap-2"><BadgeCheck className="w-5 h-5 text-amber-300" />Normas que seguimos</p>
+                <ul className="mt-3 space-y-2 text-sm text-white/90">{NORMAS.map((n) => <li key={n} className="flex gap-2"><span className="text-amber-300">✓</span>{n}</li>)}</ul>
               </div>
-            </CardContent>
-          </Card>
+              {FERRAMENTAS.map(([I, t, d]) => (
+                <div key={t} className="bg-white rounded-2xl border border-gray-100 p-4 flex gap-3">
+                  <I className="w-5 h-5 text-institucional shrink-0 mt-0.5" aria-hidden="true" />
+                  <div><p className="font-semibold text-gray-900 text-sm">{t}</p><p className="text-sm text-gray-500">{d}</p></div>
+                </div>
+              ))}
+            </div>
+          </section>
 
-          <Card className="border-gray-100 shadow-sm">
-            <CardHeader>
-              <CardTitle>Tecnologias Assistivas Recomendadas</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid sm:grid-cols-2 gap-6 text-gray-700">
-                <div>
-                  <h4 className="font-semibold mb-2">Leitores de Tela Gratuitos:</h4>
-                  <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li>NVDA (Windows)</li>
-                    <li>ORCA (Linux)</li>
-                    <li>VoiceOver (Mac/iOS)</li>
-                    <li>TalkBack (Android)</li>
-                  </ul>
-                </div>
-                <div>
-                  <h4 className="font-semibold mb-2">Ampliadores de Tela:</h4>
-                  <ul className="list-disc list-inside space-y-1 ml-4">
-                    <li>ZoomText</li>
-                    <li>MAGic</li>
-                    <li>Lupa do Windows</li>
-                    <li>Zoom (iOS/Mac)</li>
-                  </ul>
-                </div>
+          <section className="rounded-3xl border-2 border-dashed border-gray-200 p-6 grid md:grid-cols-[1fr_auto] gap-4 items-center">
+            <div>
+              <p className="text-lg font-bold text-gray-900">Encontrou alguma barreira?</p>
+              <p className="text-sm text-gray-600 mt-1">Conte para a gente o que dificultou o seu acesso. Corrigimos e respondemos pela Ouvidoria.</p>
+              <div className="flex flex-wrap gap-4 mt-3 text-sm text-gray-700">
+                {config.contato_email_acessibilidade && <a href={`mailto:${config.contato_email_acessibilidade}`} className="inline-flex items-center gap-1.5 hover:underline"><Mail className="w-4 h-4 text-institucional" />{config.contato_email_acessibilidade}</a>}
+                {config.contato_telefone_principal && <span className="inline-flex items-center gap-1.5"><Phone className="w-4 h-4 text-institucional" />{config.contato_telefone_principal}</span>}
               </div>
-            </CardContent>
-          </Card>
+            </div>
+            <a href="/Ouvidoria" className="inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl bg-institucional text-white font-semibold hover:opacity-90"><MessageSquare className="w-4 h-4" />Falar com a Ouvidoria</a>
+          </section>
         </div>
-      </div>
-
+      </main>
       <Footer config={config} />
     </div>
   );
