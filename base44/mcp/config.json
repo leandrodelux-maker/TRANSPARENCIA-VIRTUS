@@ -1,0 +1,11 @@
+{
+  "auth": "none",
+  "tools": {
+    "entity_overrides": {
+      "Manifestacao": { "operations": [] },
+      "LogAuditoria": { "operations": [] },
+      "PerfilUsuario": { "operations": [] },
+      "DashboardPreferencia": { "operations": [] }
+    }
+  }
+}
