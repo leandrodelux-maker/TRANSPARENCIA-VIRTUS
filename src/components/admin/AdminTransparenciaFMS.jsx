@@ -17,7 +17,9 @@ const ROTULO = { receita: "Receitas", despesa: "Despesas", contrato: "Contratos"
 // No painel aparecem só os itens que dependem de publicação manual (documentos) e a página do Conselho.
 // Os dados financeiros, folha, diárias, licitações e contratos chegam sozinhos do portal de Moiporá.
 // Medicamentos também ficam de fora: a lista e o estoque chegam pela API da farmácia.
-export const ehManual = (i) => (i.tipo === "documentos" || i.tipo === "pagina") && !i.slug.startsWith("medicamentos") && !i.moduloRelacionado;
+// Itens em que a Secretaria publica arquivos pelo admin. `manual: true` inclui um item que também tem
+// dados automáticos (ex.: a REMUME, ao lado do estoque da farmácia que vem pela API).
+export const ehManual = (i) => i.manual || ((i.tipo === "documentos" || i.tipo === "pagina") && !i.moduloRelacionado);
 const MANUAIS = (t) => t.items.filter(ehManual);
 
 // ---------- Sincronização automática ----------
