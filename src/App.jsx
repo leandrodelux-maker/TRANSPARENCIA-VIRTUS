@@ -1,4 +1,5 @@
 import { Toaster } from "@/components/ui/toaster"
+import { Toaster as ToasterSonner } from "@/components/ui/sonner"
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClientInstance } from '@/lib/query-client'
 import NavigationTracker from '@/lib/NavigationTracker'
@@ -84,6 +85,7 @@ function App() {
           <AuthenticatedApp />
         </Router>
         <Toaster />
+        <ToasterSonner theme="light" position="bottom-right" richColors closeButton duration={4000} />
       </QueryClientProvider>
     </AuthProvider>
   )
