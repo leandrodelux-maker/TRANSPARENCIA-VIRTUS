@@ -5,12 +5,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Loader2, Upload, X } from "lucide-react";
+import AnexosEditor, { DadosProjeto } from "./AnexosEditor";
 import { anosDisponiveis } from "@/lib/transparenciaFMS";
 
 export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) {
   const [f, setF] = useState(inicial || { item: item.slug, titulo: "", publicado: true, exercicio: new Date().getFullYear() });
   const [enviando, setEnviando] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [enviandoAnexo, setEnviandoAnexo] = useState(false);
+  const temConteudo = f.arquivo_url || f.link || f.descricao || (f.anexos || []).length > 0;
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
 
   const upload = async (file) => {
@@ -24,7 +27,11 @@ export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) 
   const enviar = async (e) => {
     e.preventDefault();
     setSalvando(true);
-    try { await onSalvar({ ...f, item: item.slug, exercicio: f.exercicio ? Number(f.exercicio) : null }); } finally { setSalvando(false); }
+    try {
+      await onSalvar({ ...f, item: item.slug, exercicio: f.exercicio ? Number(f.exercicio) : null,
+        valor_total: f.valor_total === "" || f.valor_total == null ? null : Number(f.valor_total),
+        anexos: (f.anexos || []).filter((a) => a.arquivo_url || a.link).map((a) => ({ ...a, titulo: a.titulo || a.arquivo_nome || "Anexo" })) });
+    } finally { setSalvando(false); }
   };
 
   return (
@@ -38,7 +45,7 @@ export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) 
         <a href={`/?tab=transparencia&item=${item.slug}`} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-institucional hover:underline shrink-0">Ver página</a>
       </div>
       <div>
-        <Label>Arquivo</Label>
+        <Label>{item.projeto ? "Documento principal do projeto" : "Arquivo"}</Label>
         <div className="mt-1 flex items-center gap-2">
           <label className="flex-1 flex items-center gap-2 border border-dashed rounded-lg p-3 cursor-pointer text-sm text-gray-600 hover:bg-gray-50">
             {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
@@ -62,15 +69,17 @@ export default function PublicacaoForm({ item, inicial, onSalvar, onCancelar }) 
         <div><Label htmlFor="pub-data">Data de publicação</Label><Input id="pub-data" type="date" value={f.data_publicacao || ""} onChange={(e) => set("data_publicacao", e.target.value)} /></div>
       </div>
       <div><Label htmlFor="pub-desc">Resumo / ementa</Label><Textarea id="pub-desc" value={f.descricao || ""} onChange={(e) => set("descricao", e.target.value)} /></div>
+      {item.projeto && <DadosProjeto f={f} set={set} />}
+      <AnexosEditor anexos={f.anexos || []} onChange={(a) => set("anexos", a)} projeto={!!item.projeto} cor={item.tema?.color} onEnviando={setEnviandoAnexo} />
       <div><Label htmlFor="pub-link">Link externo (opcional)</Label><Input id="pub-link" type="url" value={f.link || ""} onChange={(e) => set("link", e.target.value)} placeholder="https://" /></div>
       <div className="flex flex-wrap gap-x-6 gap-y-2">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.publicado !== false} onChange={(e) => set("publicado", e.target.checked)} />Publicado no portal</label>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.destaque} onChange={(e) => set("destaque", e.target.checked)} />Destacar como "em vigor"</label>
       </div>
       <div className="sticky bottom-0 -mx-5 sm:-mx-7 -mb-5 sm:-mb-7 px-5 sm:px-7 py-4 bg-white/95 backdrop-blur border-t flex items-center justify-end gap-2">
-        {!f.arquivo_url && !f.link && !f.descricao && <span className="mr-auto text-xs text-gray-500">Anexe um arquivo, um link ou escreva um resumo.</span>}
+        {!temConteudo && <span className="mr-auto text-xs text-gray-500">Anexe um arquivo, um link ou escreva um resumo.</span>}
         <Button type="button" variant="outline" onClick={onCancelar}>Cancelar</Button>
-        <Button type="submit" disabled={enviando || salvando || (!f.arquivo_url && !f.link && !f.descricao)}>{salvando && <Loader2 className="w-4 h-4 animate-spin" />}{f.publicado === false ? "Salvar rascunho" : "Publicar"}</Button>
+        <Button type="submit" disabled={enviando || enviandoAnexo || salvando || !temConteudo}>{salvando && <Loader2 className="w-4 h-4 animate-spin" />}{f.publicado === false ? "Salvar rascunho" : "Publicar"}</Button>
       </div>
     </form>
   );

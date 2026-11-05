@@ -15,6 +15,27 @@
     "arquivo_url": { "type": "string" },
     "arquivo_nome": { "type": "string" },
     "link": { "type": "string", "description": "Link externo, quando o documento está em outro site" },
+    "anexos": {
+      "type": "array",
+      "description": "Outros arquivos da publicação (ex.: etapas de um projeto). Cada um com título, etapa, arquivo ou link e data.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "titulo": { "type": "string" },
+          "etapa": { "type": "string", "description": "Etapa do projeto (Proposta, Aprovação, Execução, Prestação de contas, Resultados...)" },
+          "arquivo_url": { "type": "string" },
+          "arquivo_nome": { "type": "string" },
+          "link": { "type": "string" },
+          "data": { "type": "string", "format": "date" }
+        }
+      }
+    },
+    "situacao_projeto": { "type": "string", "enum": ["em_elaboracao", "aprovado", "em_execucao", "concluido", "suspenso"], "description": "Só para projetos e programas" },
+    "valor_total": { "type": "number", "description": "Valor do projeto (R$)" },
+    "fonte_recurso": { "type": "string", "description": "Ex.: Emenda parlamentar, Ministério da Saúde, recurso próprio" },
+    "responsavel": { "type": "string", "description": "Setor ou pessoa responsável" },
+    "data_inicio": { "type": "string", "format": "date" },
+    "data_fim": { "type": "string", "format": "date" },
     "destaque": { "type": "boolean", "default": false },
     "publicado": { "type": "boolean", "default": true }
   },

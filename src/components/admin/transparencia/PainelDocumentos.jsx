@@ -7,6 +7,7 @@ import { toast } from "@/components/ui/use-toast";
 import { CheckCircle2, CloudUpload, ExternalLink, Eye, EyeOff, FileText, Loader2, Pencil, Plus, Search, Star, Trash2 } from "lucide-react";
 import PublicacaoForm from "./PublicacaoForm";
 import { dataBR } from "@/lib/transparenciaFMS";
+import { SITUACOES_PROJETO } from "@/lib/projetos";
 
 const semMeta = ({ id, created_date, updated_date, created_by_id, created_by, _item, ...resto }) => resto;
 const listaDe = (p) => (Array.isArray(p) ? p : p?.items || []);
@@ -134,7 +135,7 @@ export default function PainelDocumentos({ item, compacto = false }) {
                     <span className="font-medium text-gray-900 truncate">{d.titulo}</span>
                     {d.destaque && <Star className="w-3.5 h-3.5 shrink-0 text-amber-500 fill-amber-400" aria-label="Em destaque" />}
                   </span>
-                  <span className="block text-xs text-gray-500 truncate">{[d.numero, d.periodo, d.exercicio, d.data_publicacao && `publicado em ${dataBR(d.data_publicacao)}`].filter(Boolean).join(" · ")}</span>
+                  <span className="block text-xs text-gray-500 truncate">{[d.numero, d.periodo, d.exercicio, d.data_publicacao && `publicado em ${dataBR(d.data_publicacao)}`, d.anexos?.length && `${d.anexos.length} ${d.anexos.length === 1 ? "anexo" : "anexos"}`, SITUACOES_PROJETO[d.situacao_projeto]?.rotulo].filter(Boolean).join(" · ")}</span>
                 </button>
                 <button type="button" onClick={() => alternar(d, "publicado")} className={`hidden sm:inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full ${d.publicado === false ? "bg-gray-100 text-gray-600" : "bg-emerald-50 text-emerald-700"}`}>
                   {d.publicado === false ? <><EyeOff className="w-3 h-3" />Rascunho</> : <><Eye className="w-3 h-3" />Publicado</>}
@@ -151,8 +152,8 @@ export default function PainelDocumentos({ item, compacto = false }) {
         )}
 
       <Dialog open={!!editando} onOpenChange={(o) => !o && setEditando(null)}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle>{editando?.id ? "Editar documento" : `Novo documento · ${item.label}`}</DialogTitle></DialogHeader>
+        <DialogContent className={`${item.projeto ? "max-w-2xl" : "max-w-lg"} max-h-[90vh] overflow-y-auto`}>
+          <DialogHeader><DialogTitle>{editando?.id ? (item.projeto ? "Editar projeto" : "Editar documento") : item.projeto ? "Novo projeto ou programa" : `Novo documento · ${item.label}`}</DialogTitle></DialogHeader>
           {editando && <PublicacaoForm item={item} inicial={editando.id ? editando : undefined} onSalvar={salvar} onCancelar={() => setEditando(null)} />}
         </DialogContent>
       </Dialog>
