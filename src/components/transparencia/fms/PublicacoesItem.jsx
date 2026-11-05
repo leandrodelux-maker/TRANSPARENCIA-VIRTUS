@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, ChevronRight, Download, ExternalLink, FileText, Loader2, Search, Star } from "lucide-react";
+import { ArrowRight, ChevronRight, Download, ExternalLink, FileText, Loader2, Paperclip, Search, Star } from "lucide-react";
+import { SITUACOES_PROJETO } from "@/lib/projetos";
 import { base44 } from "@/api/base44Client";
 import { dataBR } from "@/lib/transparenciaFMS";
 import PainelDocumento from "./painel/PainelDocumento";
@@ -31,6 +32,7 @@ const extensao = (d) => (String(d.arquivo_nome || d.arquivo_url || "").match(/\.
 // Cartão de um documento: abre o painel lateral com a pré-visualização.
 export function Documento({ d, cor, onAbrir }) {
   const ext = extensao(d);
+  const sit = SITUACOES_PROJETO[d.situacao_projeto];
   return (
     <article className="group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition flex items-stretch overflow-hidden">
       <button type="button" onClick={() => onAbrir(d)} className="flex-1 min-w-0 text-left p-4 flex items-start gap-4">
@@ -47,6 +49,12 @@ export function Documento({ d, cor, onAbrir }) {
             {[d.numero, d.periodo, d.data_publicacao && `Publicado em ${dataBR(d.data_publicacao)}`].filter(Boolean).join(" · ")}
           </span>
           {d.descricao && <span className="block text-sm text-gray-600 mt-1.5 leading-relaxed line-clamp-2">{d.descricao}</span>}
+          {(sit || d.anexos?.length > 0) && (
+            <span className="flex flex-wrap gap-1.5 mt-2">
+              {sit && <span className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2 py-0.5 rounded-full ${sit.fundo}`}><span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: sit.cor }} />{sit.rotulo}</span>}
+              {d.anexos?.length > 0 && <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600"><Paperclip className="w-3 h-3" aria-hidden="true" />{d.anexos.length} {d.anexos.length === 1 ? "anexo" : "anexos"}</span>}
+            </span>
+          )}
         </span>
         <ChevronRight className="w-5 h-5 text-gray-300 self-center shrink-0 transition group-hover:translate-x-0.5" aria-hidden="true" />
       </button>
@@ -80,7 +88,7 @@ export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
 
   const anos = useMemo(() => [...new Set(docs.map(anoDe).filter(Boolean))].sort((a, b) => b - a), [docs]);
   const filtrados = docs.filter((d) => (!ano || anoDe(d) === Number(ano)) &&
-    (!busca || `${d.titulo} ${d.numero || ""} ${d.descricao || ""}`.toLowerCase().includes(busca.toLowerCase())));
+    (!busca || `${d.titulo} ${d.numero || ""} ${d.descricao || ""} ${(d.anexos || []).map((a) => a.titulo).join(" ")}`.toLowerCase().includes(busca.toLowerCase())));
   const destaques = docs.filter((d) => d.destaque).slice(0, 2);
   const grupos = useMemo(() => {
     const m = new Map();
