@@ -89,7 +89,17 @@ export const TEMAS = [
       { slug: "medicamentos-sus", tipo: "documentos", manual: true, label: "Lista de Medicamentos SUS", desc: "Relação Municipal de Medicamentos Essenciais (REMUME) disponíveis no SUS.", portal: O + "medicamentos_sus", lei: "Lei 14.654/2023", keywords: "remume rename remédio farmácia básica", moduloRelacionado: { tab: "medicamentos", label: "Consultar o estoque da Farmácia Básica" } },
       { slug: "medicamentos-alto-custo", tipo: "documentos", manual: true, label: "Medicamentos de Alto Custo", desc: "Componente Especializado: medicamentos, documentos exigidos e como solicitar.", portal: O + "medicamentos_altocusto", keywords: "alto custo ceaf especializado juarez barbosa" },
       { slug: "estoque-farmacias", tipo: "modulo", tab: "medicamentos", label: "Estoques de Medicamentos das Farmácias Públicas", desc: "Estoque atualizado da Farmácia Básica, em tempo real.", portal: O + "estoque_medicamentos_farmacias", lei: "Lei 14.654/2023", keywords: "estoque remédio disponível farmácia", popular: true },
-      { slug: "regulacao-municipal", tipo: "documentos", label: "Lista de Espera da Regulação Municipal", desc: "Fila de consultas, exames e cirurgias reguladas pelo município, por ordem de classificação.", portal: O + "lista_espera_regulacoes", keywords: "fila espera regulação consulta exame cirurgia", popular: true },
+      { slug: "regulacao-municipal", tipo: "documentos", label: "Lista de Espera da Regulação Municipal", desc: "Moiporá não tem fila própria: consultas, exames e cirurgias são regulados pelo Estado de Goiás.", portal: O + "lista_espera_regulacoes", keywords: "fila espera regulação consulta exame cirurgia", popular: true,
+        aviso: {
+          titulo: "Moiporá não tem lista de espera municipal",
+          texto: "O município não mantém fila própria de regulação. Todas as solicitações de consultas especializadas, exames e cirurgias são encaminhadas à Regulação Estadual, feita pela Secretaria de Estado da Saúde de Goiás (SES-GO).",
+          passos: [
+            ["Atendimento na UBS", "O médico da unidade avalia e pede a consulta, o exame ou a cirurgia."],
+            ["Envio ao Estado", "A Secretaria de Saúde insere o pedido no sistema de regulação da SES-GO."],
+            ["Acompanhe a fila", "A posição e o andamento ficam no painel de regulação do Estado."],
+          ],
+          destino: "regulacao-estadual",
+        } },
       { slug: "regulacao-estadual", tipo: "documentos", label: "Lista de Espera da Regulação Estadual", desc: "Fila de espera dos procedimentos regulados pelo Estado de Goiás.", externo: { label: "Painel de regulação da SES-GO", url: "https://indicadores.saude.go.gov.br/public/transparencia_regulacao.html" }, keywords: "fila estadual ses goiás regulação" },
     ],
   },
@@ -163,7 +173,7 @@ export const PERGUNTAS_CIDADAO = [
   { pergunta: "Quais licitações vão acontecer?", slug: "avisos-licitacao" },
   { pergunta: "Quais empresas têm contrato com a saúde?", slug: "contratos" },
   { pergunta: "Tem o remédio que eu preciso?", slug: "estoque-farmacias" },
-  { pergunta: "Em que posição estou na fila?", slug: "regulacao-municipal" },
+  { pergunta: "Em que posição estou na fila?", slug: "regulacao-estadual" },
   { pergunta: "Quanto ganha um servidor da saúde?", slug: "folha" },
   { pergunta: "Quem está de plantão hoje?", slug: "escalas-plantoes" },
 ];

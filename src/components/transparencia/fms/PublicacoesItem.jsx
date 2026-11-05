@@ -1,7 +1,8 @@
 import React, { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { ArrowRight, ChevronRight, Download, ExternalLink, FileText, Loader2, Paperclip, Search, Star } from "lucide-react";
+import { ArrowRight, ChevronRight, Download, ExternalLink, FileText, Info, Loader2, Paperclip, Search, Star } from "lucide-react";
+import { findItem } from "@/lib/transparenciaCatalogo";
 import { SITUACOES_PROJETO } from "@/lib/projetos";
 import { base44 } from "@/api/base44Client";
 import { dataBR } from "@/lib/transparenciaFMS";
@@ -79,6 +80,43 @@ export function useDocumentoAberto(docs) {
   return { aberto, abrir, fechar };
 }
 
+// Aviso fixo do item (campo `aviso` do catálogo), ex.: o município não tem fila própria de regulação.
+function AvisoItem({ aviso, cor, onNavigate }) {
+  const destino = aviso.destino && findItem(aviso.destino);
+  return (
+    <section className="rounded-3xl overflow-hidden border border-gray-100 bg-white shadow-sm">
+      <div className="relative p-6 md:p-8 text-white" style={{ background: `linear-gradient(135deg, ${cor}, color-mix(in srgb, ${cor} 60%, #0b1f1a))` }}>
+        <Info className="absolute -right-6 -bottom-8 w-40 h-40 opacity-10" aria-hidden="true" />
+        <p className="relative inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/85 bg-white/15 px-3 py-1 rounded-full"><Info className="w-3.5 h-3.5" aria-hidden="true" />Informação importante</p>
+        <h2 className="relative text-2xl md:text-3xl font-bold mt-3">{aviso.titulo}</h2>
+        <p className="relative text-white/90 mt-2 max-w-3xl leading-relaxed">{aviso.texto}</p>
+        {destino && (
+          <div className="relative flex flex-wrap gap-2 mt-5">
+            <button type="button" onClick={() => onNavigate("transparencia", { item: destino.slug })} className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-white text-gray-900 text-sm font-semibold hover:bg-amber-100">
+              Ver a {destino.label}<ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+            {destino.externo && (
+              <a href={destino.externo.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 h-11 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-sm font-semibold">
+                <ExternalLink className="w-4 h-4" aria-hidden="true" />{destino.externo.label}
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+      {aviso.passos?.length > 0 && (
+        <ol className="grid md:grid-cols-3 gap-3 p-5 md:p-6">
+          {aviso.passos.map(([t, d], i) => (
+            <li key={t} className="flex gap-3 rounded-2xl bg-gray-50 p-4">
+              <span className="w-8 h-8 rounded-full text-white text-sm font-bold flex items-center justify-center shrink-0" style={{ backgroundColor: cor }}>{i + 1}</span>
+              <span><span className="block font-semibold text-gray-900">{t}</span><span className="block text-sm text-gray-600 mt-0.5">{d}</span></span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  );
+}
+
 export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
   const cor = item.tema.color;
   const { data: docs = [], isLoading } = usePublicacoes(item);
@@ -98,6 +136,7 @@ export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
 
   return (
     <div className="space-y-6">
+      {item.aviso && <AvisoItem aviso={item.aviso} cor={cor} onNavigate={onNavigate} />}
       {(item.externo || item.moduloRelacionado) && (
         <div className="grid md:grid-cols-2 gap-3">
           {item.externo && (
@@ -149,7 +188,7 @@ export default function PublicacoesItem({ item, linkOficial, onNavigate }) {
 
       {isLoading ? (
         <div className="flex justify-center py-16"><Loader2 className="w-7 h-7 animate-spin" style={{ color: cor }} /></div>
-      ) : docs.length === 0 ? (
+      ) : docs.length === 0 && item.aviso ? null : docs.length === 0 ? (
         <div className="bg-white rounded-2xl border-2 border-dashed border-gray-200 p-10 text-center">
           <p className="font-semibold text-gray-800">Nenhum documento publicado neste item ainda.</p>
           {linkOficial && <a href={linkOficial} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold" style={{ color: cor }}><ExternalLink className="w-4 h-4" />Consultar no portal oficial do município</a>}
