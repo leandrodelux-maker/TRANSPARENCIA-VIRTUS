@@ -61,6 +61,7 @@ export default function AdminFuncionarios({ canEdit }) {
   const [editingItem, setEditingItem] = useState(null);
   const [search, setSearch] = useState("");
   const [filtroSituacao, setFiltroSituacao] = useState("todos");
+  const [filtroVinculo, setFiltroVinculo] = useState("todos");
   const [formData, setFormData] = useState({
     nome_completo: "",
     setor: "administrativo",
@@ -172,7 +173,8 @@ export default function AdminFuncionarios({ canEdit }) {
   };
 
   const filteredItems = items.filter(item =>
-    (filtroSituacao === "todos" || situacaoDe(item) === filtroSituacao)
+    (filtroSituacao === "todos" || situacaoDe(item) === filtroSituacao) &&
+    (filtroVinculo === "todos" || item.tipo_contrato === filtroVinculo)
   ).filter(item =>
     !search ||
     item.nome_completo?.toLowerCase().includes(search.toLowerCase()) ||
@@ -197,6 +199,13 @@ export default function AdminFuncionarios({ canEdit }) {
           <SelectContent>
             <SelectItem value="todos">Todas situações</SelectItem>
             {Object.entries(SITUACOES).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={filtroVinculo} onValueChange={setFiltroVinculo}>
+          <SelectTrigger className="w-40" aria-label="Filtrar vínculo"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="todos">Todos vínculos</SelectItem>
+            {Object.entries(contratoLabels).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
           </SelectContent>
         </Select>
         <ExportarFuncionariosPDFPremium />
